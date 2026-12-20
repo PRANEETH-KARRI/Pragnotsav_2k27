@@ -62,6 +62,9 @@ Last updated: December 21, 2026
 ### Local environment
 - Browserless API key saved as `BROWSERLESS_API_KEY` in gitignored local `.env`. No code uses it. Rotate the key because it was pasted in chat.
 
+### Git
+- Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).
+
 ## Open Items
 
 - Admin edits save only in this browser. Other visitors will not see changes until a database and backend are added and login moves to the server.
