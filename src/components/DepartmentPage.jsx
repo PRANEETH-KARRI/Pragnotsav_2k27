@@ -105,6 +105,9 @@ export default function DepartmentPage({
 
       {/* Dedicated Branch Hero */}
       <section className="branch-hero">
+        <div className="branch-hero__logo-bg" aria-hidden="true">
+          {dept.logo && <img src={dept.logo} alt="" />}
+        </div>
         <div className="container branch-hero__grid">
           <div>
             <div className="branch-badge-row">
@@ -220,6 +223,18 @@ export default function DepartmentPage({
                   <div key={member.name} className="branch-faculty-chip">
                     <strong>{member.name}</strong>
                     <span>{member.role}</span>
+                  </div>
+                ))}
+              </div>
+
+              <span className="section-pill branch-student-pill">
+                Student coordinators
+              </span>
+              <div className="branch-faculty-list">
+                {(dept.studentCoordinators || []).map((coordinator) => (
+                  <div key={coordinator.name} className="branch-faculty-chip">
+                    <strong>{coordinator.name}</strong>
+                    <span>{coordinator.role}</span>
                   </div>
                 ))}
               </div>

@@ -245,6 +245,17 @@ export default function App() {
     document.title = `${meta.name} | ${meta.edition} Techno-Cultural Fest`;
   }, [meta.name, meta.edition]);
 
+  // Disable right click on the site, but keep it inside admin text fields.
+  useEffect(() => {
+    function onContextMenu(event) {
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      event.preventDefault();
+    }
+    document.addEventListener('contextmenu', onContextMenu);
+    return () => document.removeEventListener('contextmenu', onContextMenu);
+  }, []);
+
   useEffect(() => {
     if (!window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-color-scheme: light)');

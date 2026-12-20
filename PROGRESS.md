@@ -62,6 +62,16 @@ Last updated: December 21, 2026
 ### Local environment
 - Browserless API key saved as `BROWSERLESS_API_KEY` in gitignored local `.env`. No code uses it. Rotate the key because it was pasted in chat.
 
+### Visitor protection
+- Right click context menu is disabled on the site. It stays available inside admin text fields.
+
+### Department coordinators
+- Added `studentCoordinators` (convener and co-ordinator) to all 9 departments in `festData.js`.
+- Department pages now show student coordinators under the faculty section.
+
+### Branch page theme
+- Each department page now uses a blurred logo background in the hero and a page background tinted by the department accent colour.
+
 ### Git
 - Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).
 

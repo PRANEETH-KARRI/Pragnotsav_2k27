@@ -40,6 +40,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. R.V.V. Murali Krishna', role: 'Professor' },
       { name: 'Dr. Rohini A', role: 'Professor' },
     ],
+    studentCoordinators: [
+      { name: 'Aarav Sharma', role: 'Student Convener' },
+      { name: 'Meera Reddy', role: 'Student Co-ordinator' },
+    ],
     events: [
       {
         title: 'CodeSprint 24H Hackathon',
@@ -124,6 +128,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. S. Srinivas', role: 'Associate Professor' },
       { name: 'Dr. T. Vidyavathi', role: 'Associate Professor' },
     ],
+    studentCoordinators: [
+      { name: 'Rohan Verma', role: 'Student Convener' },
+      { name: 'Ananya Iyer', role: 'Student Co-ordinator' },
+    ],
     events: [
       {
         title: 'VLSI & RTL Design Challenge',
@@ -205,6 +213,10 @@ export const DEPARTMENT_FESTS = [
     },
     facultyMembers: [
       { name: 'Prof. G. Raja Rao', role: 'Professor & Dean (Academics)' },
+    ],
+    studentCoordinators: [
+      { name: 'Karthik Naidu', role: 'Student Convener' },
+      { name: 'Divya Sree', role: 'Student Co-ordinator' },
     ],
     events: [
       {
@@ -289,6 +301,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Prof. V. Sridevi', role: 'Professor' },
       { name: 'Dr. Ch. Anil', role: 'Professor' },
       { name: 'Dr. K. China Malakondaiah', role: 'Assistant Professor' },
+    ],
+    studentCoordinators: [
+      { name: 'Suresh Kumar', role: 'Student Convener' },
+      { name: 'Lakshmi Priya', role: 'Student Co-ordinator' },
     ],
     events: [
       {
@@ -375,6 +391,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. N.V.N. Indra Kiran', role: 'Professor & Dean (Exams)' },
       { name: 'Dr. K. Siva Prasad', role: 'Professor' },
     ],
+    studentCoordinators: [
+      { name: 'Arjun Rao', role: 'Student Convener' },
+      { name: 'Sneha Patnaik', role: 'Student Co-ordinator' },
+    ],
     events: [
       {
         title: 'All-Terrain RC Rally & Torque Track',
@@ -457,6 +477,10 @@ export const DEPARTMENT_FESTS = [
     facultyMembers: [
       { name: 'Dr. Ram Prasad Reddy Sadi', role: 'Professor' },
       { name: 'Dr. Pydipala LaxmiKanth', role: 'Professor' },
+    ],
+    studentCoordinators: [
+      { name: 'Vikram Teja', role: 'Student Convener' },
+      { name: 'Pooja Kumari', role: 'Student Co-ordinator' },
     ],
     events: [
       {
@@ -542,6 +566,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. S. Ratan Kumar', role: 'Associate Professor' },
       { name: 'Dr. Appala Srinuvasu Muttipati', role: 'Associate Professor' },
     ],
+    studentCoordinators: [
+      { name: 'Naveen Babu', role: 'Student Convener' },
+      { name: 'Shruthi Reddy', role: 'Student Co-ordinator' },
+    ],
     events: [
       {
         title: 'Agentic AI & LLM Hackathon',
@@ -623,6 +651,10 @@ export const DEPARTMENT_FESTS = [
     },
     facultyMembers: [
       { name: 'Dr. I. Sundara Siva Rao', role: 'Professor' },
+    ],
+    studentCoordinators: [
+      { name: 'Harsha Vardhan', role: 'Student Convener' },
+      { name: 'Keerthi Sree', role: 'Student Co-ordinator' },
     ],
     events: [
       {
@@ -707,6 +739,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. B.N.D. Narasinga Rao', role: 'Professor & Dean (Student Affairs)' },
       { name: 'Dr. P.V.R.K. Reddy', role: 'Associate Professor' },
       { name: 'Dr. Balendra Mouli Marrapu', role: 'Associate Professor' },
+    ],
+    studentCoordinators: [
+      { name: 'Ravi Teja', role: 'Student Convener' },
+      { name: 'Anusha Devi', role: 'Student Co-ordinator' },
     ],
     events: [
       {
