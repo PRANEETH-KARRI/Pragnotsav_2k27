@@ -1,5 +1,5 @@
 import { Calendar, Mail, MapPin } from 'lucide-react';
-import { FEST_META, SOCIAL_LINKS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 
 function InstagramIcon() {
   return (
@@ -22,38 +22,41 @@ function LinkedInIcon() {
 }
 
 export default function Footer() {
+  const { content } = useContent();
+  const { meta, socials, departments } = content;
   return (
     <footer id="council" className="council-section">
       <div className="container">
         <div className="council-grid">
           <div className="council-copy">
-            <span className="section-pill">Central Organizing Body</span>
+            <span className="section-pill">Central organizing body</span>
             <h2 className="council-title">
-              Organized by {FEST_META.organizer}
+              Organized by {meta.organizer}
             </h2>
             <p className="council-desc">
               Pragnotsav 2K27 is organized by the Student Council of{' '}
-              <strong>{FEST_META.institution}</strong>, uniting all nine
-              engineering departments to deliver their respective departmental
-              fests under one Silver Jubilee celebration.
+              <strong>{meta.institution}</strong>, uniting all{' '}
+              {departments.length} engineering departments to deliver their
+              respective departmental fests under one Silver Jubilee
+              celebration.
             </p>
 
             <div className="council-facts">
               <div className="council-fact">
                 <MapPin size={17} />
                 <span>
-                  {FEST_META.institution}, {FEST_META.location}
+                  {meta.institution}, {meta.location}
                 </span>
               </div>
               <div className="council-fact">
                 <Calendar size={17} />
                 <span>
-                  {FEST_META.dates} ({FEST_META.edition})
+                  {meta.dates} ({meta.edition})
                 </span>
               </div>
               <div className="council-fact">
                 <Mail size={17} />
-                <a href={`mailto:${FEST_META.email}`}>{FEST_META.email}</a>
+                <a href={`mailto:${meta.email}`}>{meta.email}</a>
               </div>
             </div>
           </div>
@@ -65,7 +68,7 @@ export default function Footer() {
             </p>
             <div className="social-links" aria-label="Official Social Links">
               <a
-                href={SOCIAL_LINKS.instagram}
+                href={socials.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn social-btn--ig"
@@ -75,7 +78,7 @@ export default function Footer() {
                 <span>Instagram</span>
               </a>
               <a
-                href={SOCIAL_LINKS.linkedin}
+                href={socials.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn social-btn--li"
@@ -90,8 +93,11 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>
-            &copy; 2027 {FEST_META.institution}. All rights reserved.
+            &copy; 2027 {meta.institution}. All rights reserved.
           </span>
+          <a className="footer-admin-link" href="#/admin">
+            Admin login
+          </a>
         </div>
       </div>
     </footer>

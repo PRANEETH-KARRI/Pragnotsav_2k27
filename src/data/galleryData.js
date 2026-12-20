@@ -7,7 +7,7 @@
  *   2. Add an entry to the matching list below:
  *        { src: '/gallery/cse/hackathon.jpg', caption: 'CodeSprint 24H Hackathon' }
  *
- * Until a list has photos, its gallery shows empty "photo coming soon" slots.
+ * Until a list has photos, its gallery shows a short "photos coming soon" note.
  */
 
 // Main Pragnotsav gallery on the home page (public/gallery/fest/)

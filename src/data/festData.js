@@ -5,13 +5,13 @@ export const FEST_META = {
   yearsBadge: '25 Years of Academic Excellence',
   institution: 'Anil Neerukonda Institute of Technology & Sciences (ANITS)',
   location: 'Sangivalasa, Visakhapatnam, Andhra Pradesh',
-  dates: 'January 7 - 9, 2027',
+  dates: 'January 7 - 8, 2027',
   inaugurationLabel: 'January 7, 2027 at 9:00 AM',
   targetIso: '2027-01-07T09:00:00+05:30',
   motto: 'Pragnanam Brahma',
   organizer: 'ANITS Student Council',
   councilTagline: 'Of the Students, For the Students',
-  prizePool: 'INR 4,50,000+',
+  prizePool: 'INR 6,00,000+',
   email: 'pragnotsav2k27@anits.edu.in',
 };
 
@@ -22,6 +22,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Computer Science & Engineering',
     festName: 'CURSORS',
     accent: '#00E5FF',
+    logo: '/assets/logos/cursors.webp',
+    logoTone: 'light',
     totalPrize: 'INR 72,000',
     shortDesc:
       'CURSORS showcases algorithmic programming, 24-hour systems hackathons, interface design, and applied software engineering.',
@@ -84,9 +86,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Systems & Research Paper Expo',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '1 - 3 Members',
-        slot: 'Day 03, 10:30 AM',
+        slot: 'Day 02, 10:30 AM',
         prize: 'INR 10,000',
         format: '8-Minute Presentation + Q&A',
         rules: [
@@ -103,6 +105,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Electronics & Communication Engineering',
     festName: 'ELEKTRA',
     accent: '#38BDF8',
+    logo: '/assets/logos/elektra.webp',
+    logoTone: 'dark',
     totalPrize: 'INR 73,000',
     shortDesc:
       'ELEKTRA highlights silicon-level circuit design, autonomous robotics, RF communications, and embedded systems engineering.',
@@ -166,9 +170,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'IoT & Edge Telemetry Ideathon',
         type: 'Innovation',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '2 - 3 Members',
-        slot: 'Day 03, 10:00 AM',
+        slot: 'Day 02, 10:00 AM',
         prize: 'INR 14,000',
         format: 'Sensor Node Prototype & Pitch',
         rules: [
@@ -185,6 +189,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Electrical & Electronics Engineering',
     festName: 'ARC',
     accent: '#FACC15',
+    logo: '/assets/logos/arc.webp',
+    logoTone: 'dark',
     totalPrize: 'INR 66,000',
     shortDesc:
       'ARC focuses on high-voltage resilience, electric mobility drivetrains, smart microgrids, and PLC industrial control.',
@@ -246,9 +252,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'VoltQuest Technical Quiz',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '2 Members',
-        slot: 'Day 03, 10:30 AM',
+        slot: 'Day 02, 10:30 AM',
         prize: 'INR 10,000',
         format: 'Buzzer & Rapid-Fire Finals',
         rules: [
@@ -265,6 +271,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Chemical Engineering',
     festName: 'CHEM FLARE',
     accent: '#2DD4BF',
+    logo: '/assets/logos/chemflare.webp',
+    logoTone: 'light',
     totalPrize: 'INR 60,000',
     shortDesc:
       'CHEM FLARE brings together reaction kinetics, sustainable process design, green catalysis, and chem-powered vehicles.',
@@ -328,9 +336,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Industrial HAZOP Case Study',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '2 Members',
-        slot: 'Day 03, 10:00 AM',
+        slot: 'Day 02, 10:00 AM',
         prize: 'INR 10,000',
         format: 'Plant Safety Analysis',
         rules: [
@@ -347,6 +355,9 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Mechanical Engineering',
     festName: 'IGNITION',
     accent: '#FF2E63',
+    logo: '/assets/logos/ignition.webp',
+    logoTone: 'dark',
+    logoWide: true,
     totalPrize: 'INR 69,000',
     shortDesc:
       'IGNITION explores precision CAD/CAM kinematics, all-terrain vehicles, thermal propulsion, and workshop fabrication.',
@@ -410,9 +421,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Lathe & Assembly Fabrication',
         type: 'Workshop',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '2 Members',
-        slot: 'Day 03, 09:30 AM',
+        slot: 'Day 02, 09:30 AM',
         prize: 'INR 12,000',
         format: 'Machining Precision Round',
         rules: [
@@ -429,6 +440,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Information Technology',
     festName: 'RADIAN',
     accent: '#A78BFA',
+    logo: '/assets/logos/radian.webp',
+    logoTone: 'dark',
     totalPrize: 'INR 69,000',
     shortDesc:
       'RADIAN champions cloud-native engineering, offensive cybersecurity capture-the-flag contests, and full-stack development.',
@@ -491,9 +504,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Product Strategy & Tech Debate',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '1 - 2 Members',
-        slot: 'Day 03, 11:00 AM',
+        slot: 'Day 02, 11:00 AM',
         prize: 'INR 10,000',
         format: 'Structured Oxford Debate',
         rules: [
@@ -510,6 +523,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'CSE - Artificial Intelligence & Machine Learning',
     festName: 'INVENTUM',
     accent: '#818CF8',
+    logo: '/assets/logos/inventum.webp',
+    logoTone: 'light',
     totalPrize: 'INR 70,000',
     shortDesc:
       'INVENTUM presents autonomous agents, computer vision pipelines, multimodal architectures, and applied AI research.',
@@ -573,9 +588,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'AI Safety & Research Colloquium',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '1 - 3 Members',
-        slot: 'Day 03, 10:00 AM',
+        slot: 'Day 02, 10:00 AM',
         prize: 'INR 10,000',
         format: 'Paper Critique & Defense',
         rules: [
@@ -592,6 +607,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'CSE - Data Science',
     festName: 'SPIRIT',
     accent: '#34D399',
+    logo: '/assets/logos/spirit.webp',
+    logoTone: 'dark',
     totalPrize: 'INR 61,000',
     shortDesc:
       'SPIRIT spotlights statistical inference, large-scale predictive modeling, visual analytics, and decision intelligence.',
@@ -653,9 +670,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Empirical Data Storytelling',
         type: 'Symposium',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '1 - 2 Members',
-        slot: 'Day 03, 10:30 AM',
+        slot: 'Day 02, 10:30 AM',
         prize: 'INR 10,000',
         format: 'Notebook Narrative Presentation',
         rules: [
@@ -672,6 +689,8 @@ export const DEPARTMENT_FESTS = [
     deptName: 'Civil Engineering',
     festName: 'VINIRMITHI',
     accent: '#FB923C',
+    logo: '/assets/logos/vinirmithi.webp',
+    logoTone: 'dark',
     totalPrize: 'INR 62,000',
     shortDesc:
       'VINIRMITHI emphasizes structural resilience, seismic bridge testing, BIM urban planning, and sustainable construction.',
@@ -735,9 +754,9 @@ export const DEPARTMENT_FESTS = [
       {
         title: 'Total Station Surveying Hunt',
         type: 'Fieldwork',
-        day: 'Day 03',
+        day: 'Day 02',
         teamSize: '3 Members',
-        slot: 'Day 03, 09:30 AM',
+        slot: 'Day 02, 09:30 AM',
         prize: 'INR 11,000',
         format: 'Campus Traverse & Leveling',
         rules: [
@@ -782,19 +801,6 @@ export const SCHEDULE_DAYS = [
     date: 'January 8, 2027',
     items: [
       {
-        time: '06:30 PM',
-        title: 'Neon Amphitheatre Pro-Show & Band Night',
-        venue: 'Open Air Amphitheatre',
-        track: 'Cultural',
-      },
-    ],
-  },
-  {
-    id: 'day3',
-    label: 'Day 03',
-    date: 'January 9, 2027',
-    items: [
-      {
         time: '01:30 PM',
         title: 'Final Jury Evaluation & Prototype Inspections',
         venue: 'Innovation Pavilion & Labs',
@@ -805,6 +811,12 @@ export const SCHEDULE_DAYS = [
         title: 'Silver Jubilee Awards & Student Council Valedictory',
         venue: 'Main Auditorium',
         track: 'Ceremonial',
+      },
+      {
+        time: '06:30 PM',
+        title: 'Neon Amphitheatre Pro-Show & Band Night',
+        venue: 'Open Air Amphitheatre',
+        track: 'Cultural',
       },
     ],
   },
@@ -895,7 +907,7 @@ export const FEST_EXPERIENCES = [
   {
     id: 'jubilee-expo',
     title: 'Silver Jubilee Innovation Pavilion',
-    meta: 'Jan 7 - 9 Showcase',
+    meta: 'Jan 7 - 8 Showcase',
     desc: 'Explore 25 years of ANITS alumni prototypes, research posters, autonomous rovers, and live structural demonstrations.',
     accent: '#FACC15',
   },
@@ -905,17 +917,17 @@ export const SILVER_JUBILEE_STATS = [
   { value: '25 Years', label: 'ANITS Academic Legacy' },
   { value: '9 Depts, 1 Fest', label: 'United in Pragnotsav 2K27' },
   { value: '36 Events', label: 'Technical & Design Tracks' },
-  { value: 'INR 4.5L+', label: 'Total Merit Prize Pool' },
+  { value: 'INR 6L+', label: 'Total Merit Prize Pool' },
 ];
 
 export const FEST_FAQS = [
   {
     q: 'Who can participate in Pragnotsav 2K27 departmental fests?',
-    a: 'All undergraduate and postgraduate engineering, science, and diploma students from ANITS and external institutions nationwide are welcome to participate across any of the 9 departmental fests.',
+    a: 'All undergraduate and postgraduate engineering, science, and diploma students from ANITS and external institutions nationwide are welcome to participate across any of our departmental fests.',
   },
   {
     q: 'Can a student participate in events from multiple departments?',
-    a: 'Yes. Use the My Planner tool to bookmark events across CSE, ECE, EEE, Chemical, Mech, IT, CSM, CSD, and Civil while checking Day 01, Day 02, and Day 03 time slots so your rounds do not overlap.',
+    a: 'Yes. Use the My Planner tool to bookmark events across all department fests while checking the day-wise time slots so your rounds do not overlap.',
   },
   {
     q: 'Where is the venue located and how do external delegates reach campus?',
@@ -923,11 +935,11 @@ export const FEST_FAQS = [
   },
   {
     q: 'Are certificates and merit prizes awarded per department fest?',
-    a: 'Yes. Each respective department issues official participation and merit certificates alongside cash awards from the INR 4,50,000+ Silver Jubilee prize pool during the Day 03 Valedictory.',
+    a: 'Yes. Each respective department issues official participation and merit certificates alongside cash awards from the INR 6,00,000+ Silver Jubilee prize pool during the Day 02 Valedictory.',
   },
 ];
 
 export const SOCIAL_LINKS = {
-  instagram: 'https://www.instagram.com/anits_pragnotsav/',
+  instagram: 'https://www.instagram.com/pragnotsav.2027_anits/',
   linkedin: 'https://www.linkedin.com/school/anits-visakhapatnam/',
 };

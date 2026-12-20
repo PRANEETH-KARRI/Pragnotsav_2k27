@@ -1,13 +1,13 @@
 /*
- * "Pragnotsav in numbers" band on the home page.
+ * "Pragnotsav in numbers" band on the home page (mock figures).
  *
- * PLACEHOLDER NUMBERS: footfall, colleges and website views below are
- * sample figures. Replace them with real numbers before launch.
- * (Website views needs a real counter, e.g. from your analytics tool.)
+ * Footfall and colleges are sample numbers for now. Change them in the admin
+ * area (Fest details). Competitions and Engineering Departments are recalculated
+ * from the department data on every render.
  */
 export const HOME_STATS = [
-  { id: 'footfall', value: 12000, suffix: '+', label: 'Expected Footfall', icon: 'users' },
-  { id: 'colleges', value: 150, suffix: '+', label: 'Colleges Participating', icon: 'school' },
-  { id: 'views', value: 48600, suffix: '+', label: 'Website Views', icon: 'eye' },
-  { id: 'events', value: 36, suffix: '', label: 'Competitions', icon: 'trophy' },
+  { id: 'footfall', value: 12000, suffix: '+', label: 'Expected Footfall' },
+  { id: 'colleges', value: 150, suffix: '+', label: 'Colleges Participating' },
+  { id: 'departments', value: 9, suffix: '', label: 'Engineering Departments' },
+  { id: 'events', value: 36, suffix: '', label: 'Competitions' },
 ];

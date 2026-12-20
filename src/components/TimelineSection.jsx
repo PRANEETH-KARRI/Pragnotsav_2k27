@@ -8,7 +8,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { DEPARTMENT_FESTS, SCHEDULE_DAYS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 
 function parseTimeToMinutes(timeStr) {
   const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
@@ -21,30 +21,33 @@ function parseTimeToMinutes(timeStr) {
   return hours * 60 + minutes;
 }
 
-const BRANCH_FILTERS = [
-  'All Events',
-  'Ceremonial & General',
-  ...DEPARTMENT_FESTS.map((d) => d.deptCode),
-];
-
 export default function TimelineSection({
   savedEvents,
   onToggleSaveEvent,
   onOpenBranchPage,
 }) {
-  const [selectedDay, setSelectedDay] = useState('day1');
+  const { content } = useContent();
+  const { departments, scheduleDays } = content;
+  const [selectedDay, setSelectedDay] = useState(
+    () => scheduleDays[0]?.id || 'day1'
+  );
   const [selectedBranch, setSelectedBranch] = useState('All Events');
 
-  const fullTimelineByDay = useMemo(() => {
-    const dayMap = {
-      day1: { id: 'day1', label: 'Day 01', date: 'January 7, 2027', entries: [] },
-      day2: { id: 'day2', label: 'Day 02', date: 'January 8, 2027', entries: [] },
-      day3: { id: 'day3', label: 'Day 03', date: 'January 9, 2027', entries: [] },
-    };
+  const branchFilters = useMemo(
+    () => [
+      'All Events',
+      'Ceremonial & General',
+      ...departments.map((d) => d.deptCode),
+    ],
+    [departments]
+  );
 
-    SCHEDULE_DAYS.forEach((day) => {
-      day.items.forEach((item) => {
-        dayMap[day.id].entries.push({
+  const fullTimelineByDay = useMemo(() => {
+    const days = scheduleDays.map((day) => ({ ...day, entries: [] }));
+
+    days.forEach((day) => {
+      (day.items || []).forEach((item) => {
+        day.entries.push({
           id: `general::${day.id}::${item.time}::${item.title}`,
           dayId: day.id,
           dayLabel: day.label,
@@ -62,18 +65,18 @@ export default function TimelineSection({
       });
     });
 
-    DEPARTMENT_FESTS.forEach((dept) => {
+    departments.forEach((dept) => {
       dept.events.forEach((ev) => {
-        const dayKey =
-          ev.day === 'Day 01' ? 'day1' : ev.day === 'Day 02' ? 'day2' : 'day3';
+        const dayObj = days.find((day) => day.label === ev.day) || days[0];
+        if (!dayObj) return;
         const timePart = ev.slot.includes(',')
           ? ev.slot.split(',')[1].trim()
           : ev.slot;
 
-        dayMap[dayKey].entries.push({
+        dayObj.entries.push({
           id: `${dept.id}::${ev.title}`,
-          dayId: dayKey,
-          dayLabel: ev.day,
+          dayId: dayObj.id,
+          dayLabel: dayObj.label,
           time: timePart,
           sortMinutes: parseTimeToMinutes(timePart),
           title: ev.title,
@@ -91,15 +94,15 @@ export default function TimelineSection({
       });
     });
 
-    Object.values(dayMap).forEach((day) => {
+    days.forEach((day) => {
       day.entries.sort(
         (a, b) =>
           a.sortMinutes - b.sortMinutes || a.deptCode.localeCompare(b.deptCode)
       );
     });
 
-    return [dayMap.day1, dayMap.day2, dayMap.day3];
-  }, []);
+    return days;
+  }, [departments, scheduleDays]);
 
   const matchesBranch = useCallback(
     (entry) => {
@@ -145,8 +148,8 @@ export default function TimelineSection({
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-pill">Three-Day Schedule</span>
-            <h2 className="section-header__title">Event Schedule</h2>
+            <span className="section-pill">Two-day schedule</span>
+            <h2 className="section-header__title">Event schedule</h2>
             <p className="section-header__sub">
               Pick a day to see its ceremonies and competitions in time order.
               Save events to your planner as you go.
@@ -181,7 +184,7 @@ export default function TimelineSection({
             role="tablist"
             aria-label="Filter schedule by department"
           >
-            {BRANCH_FILTERS.map((branch) => (
+            {branchFilters.map((branch) => (
               <button
                 key={branch}
                 type="button"

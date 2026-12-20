@@ -1,4 +1,4 @@
-import { ArrowRight, Award, ScrollText, ShieldCheck, Ticket, Trophy } from 'lucide-react';
+import { ArrowRight, Award, ShieldCheck, Ticket, Trophy } from 'lucide-react';
 import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
 
 const RULE_ICONS = {
@@ -14,11 +14,8 @@ export default function RulesSection({ onNavigateHomeSection }) {
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-pill">
-              <ScrollText size={14} />
-              Rules &amp; Guidelines
-            </span>
-            <h2 className="section-header__title">Before You Participate</h2>
+            <span className="section-pill">Rules and guidelines</span>
+            <h2 className="section-header__title">Before you participate</h2>
             <p className="section-header__sub">
               These rules apply to every department fest. Each competition also
               has its own rules on its fest page.

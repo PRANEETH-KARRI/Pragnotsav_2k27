@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, Compass, HelpCircle } from 'lucide-react';
-import { FEST_FAQS, FEST_META, SILVER_JUBILEE_STATS } from '../data/festData';
+import { ChevronDown } from 'lucide-react';
+import { useContent } from '../content/ContentContext';
 import TiltedCard from './TiltedCard';
 
 export default function AboutFaqSection() {
+  const { content } = useContent();
+  const { meta, faqs, legacyStats, departments } = content;
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   return (
@@ -11,26 +13,23 @@ export default function AboutFaqSection() {
       <div className="container">
         <div className="about-grid">
           <div className="about-legacy">
-            <span className="section-pill">
-              <Compass size={14} />
-              Silver Jubilee Legacy
-            </span>
+            <span className="section-pill">Silver Jubilee legacy</span>
             <h2 className="section-header__title">
-              25 Years of Engineering Excellence at ANITS
+              25 years of engineering at ANITS
             </h2>
             <p className="about-desc">
               Celebrating its Silver Jubilee milestone,{' '}
-              <strong>{FEST_META.institution}</strong> hosts{' '}
-              <strong>{FEST_META.name}</strong> from{' '}
-              <strong>{FEST_META.dates}</strong>. Orchestrated by the ANITS
-              Student Council alongside nine departmental associations, the
+              <strong>{meta.institution}</strong> hosts{' '}
+              <strong>{meta.name}</strong> from{' '}
+              <strong>{meta.dates}</strong>. Orchestrated by {meta.organizer}
+              alongside all {departments.length} departmental associations, the
               symposium bridges software engineering, silicon design, robotics,
               clean energy, chemical catalysis, and structural innovation.
             </p>
 
             <div className="legacy-stats-grid">
-              {SILVER_JUBILEE_STATS.map((stat) => (
-                <TiltedCard key={stat.label} className="legacy-stat" maxTilt={6}>
+              {legacyStats.map((stat) => (
+                <TiltedCard key={stat.label} className="legacy-stat">
                   <strong>{stat.value}</strong>
                   <span>{stat.label}</span>
                 </TiltedCard>
@@ -39,12 +38,9 @@ export default function AboutFaqSection() {
           </div>
 
           <div className="faq-column">
-            <span className="section-pill">
-              <HelpCircle size={14} />
-              Delegate Guide &amp; FAQ
-            </span>
+            <span className="section-pill">Delegate guide and FAQ</span>
             <div className="faq-list">
-              {FEST_FAQS.map((item, idx) => {
+              {faqs.map((item, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
                   <div

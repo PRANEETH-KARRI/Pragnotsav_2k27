@@ -6,14 +6,14 @@ import { createPortal } from 'react-dom';
  * department's own page. Each one has its own character AND its own way to play:
  *
  *   CSE       robot        follows your cursor like a pet, waves when tapped
- *   CSM       idea bulb    hangs on a cord and swings; brush past it or tap it
- *   MECH      race car     drag it back and let go to launch it (tap = rev + zoom)
+ *   CSM       AI chat buddy floats around the screen, follows your cursor, looks at you, tap = burst
+ *   MECH      race car     drag it back and let go to launch it (tap = rev + zoom), faces your cursor
  *   ECE       satellite    orbits your cursor; dish tracks you; tap = signal burst
  *   EEE       battery      press and hold to charge, release to ricochet around
  *   CHEMICAL  flask        bounces with gravity; tap kicks it up
  *   IT        paper plane  flies away from your cursor; catch it to make it loop
- *   CSD       data chart   crawls along the screen edges; tap flips direction
- *   CIVIL     crane truck  drives along the floor; tap drops blocks that stack
+ *   CSD       data drone   hovers across the screen, scans your cursor, tap = spin wobble
+ *   CIVIL     crane truck  drives along the floor; tap drops blocks that stack, turns toward you
  *
  * Every drawing lives in a 160 x 100 viewBox. `look` is the cursor position in
  * those units (it can be outside the box), `hot` means the pointer is on it,
@@ -25,13 +25,13 @@ const VB_H = 100;
 
 const DOODLE_META = {
   cse: 'CSE robot doodle',
-  csm: 'CSM idea bulb doodle',
+  csm: 'CSM AI chat buddy doodle',
   mech: 'Mechanical race car doodle',
   ece: 'ECE satellite doodle',
   eee: 'EEE battery doodle',
   chemical: 'Chemical flask doodle',
   it: 'IT paper plane doodle',
-  csd: 'CSD data chart doodle',
+  csd: 'CSD data drone doodle',
   civil: 'Civil crane truck doodle',
 };
 
@@ -114,64 +114,61 @@ function RobotDoodle({ look, hot, clicks, mood }) {
           <path d={`M${cx - 2} 84.5 L${cx + 2} 84.5`} className="d-ink d-thin" />
         </g>
       ))}
-      <PopWord clicks={clicks} x={126} y={14} words={['hello, world!', 'beep boop', '0101', 'hi human!']} />
+      <PopWord clicks={clicks} x={126} y={14} words={['hello, world', 'beep boop', '0101', 'hi human']} />
     </>
   );
 }
 
-/* ---------- CSM: idea bulb with a tiny neural net inside (hangs from a cord) ---------- */
-const RAYS = [-15, 25, 60, 90, 120, 155, 195];
-const NET_NODES = [
-  [68, 52],
-  [80, 42],
-  [92, 52],
-  [80, 64],
-];
-
-function BulbDoodle({ hot, clicks, mood }) {
-  const lit = hot || mood.lit;
+/* ---------- CSM: floating AI chat buddy that follows your cursor ---------- */
+function NeuralBotDoodle({ look, hot, clicks, mood }) {
+  const lit = hot || mood.near || clicks > 0;
+  const ex = clamp((look.x - 80) / 34, -1, 1) * 3.4;
+  const ey = clamp((look.y - 46) / 34, -1, 1) * 2.8;
+  const happy = lit || mood.happy;
 
   return (
     <>
-      {lit &&
-        RAYS.map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          return (
-            <line
-              key={deg}
-              x1={80 + Math.cos(rad) * 36}
-              y1={54 + Math.sin(rad) * 36}
-              x2={80 + Math.cos(rad) * 45}
-              y2={54 + Math.sin(rad) * 45}
-              className="d-acc doodle-pulse"
-            />
-          );
-        })}
-      <rect x="72" y="2" width="16" height="12" rx="2" className="d-ink d-paper" />
-      <path d="M72 6 L88 6 M72 10 L88 10" className="d-ink d-thin" />
+      {/* AI spark sticker */}
+      <g className={lit ? 'doodle-pulse' : undefined}>
+        <path
+          d="M22 6 L24.5 11 L30 13 L24.5 15 L22 20 L19.5 15 L14 13 L19.5 11 Z"
+          className="d-solid"
+        />
+      </g>
+      {/* chat bubble body with a tail */}
       <path
-        d="M71 14 C71 24 56 30 56 52 C56 70 68 82 80 82 C92 82 104 70 104 52 C104 30 89 24 89 14 Z"
+        d="M42 20 H118 Q130 20 130 32 V58 Q130 70 118 70 H76 L58 88 L62 70 H42 Q30 70 30 58 V32 Q30 20 42 20 Z"
         className={`d-ink ${lit ? 'd-soft' : 'd-paper'}`}
       />
-      <path d="M68 52 L80 42 L92 52 L80 64 Z M68 52 L92 52 M80 42 L80 64" className="d-acc d-thin" />
-      {NET_NODES.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" className="d-solid" />
-      ))}
+      {/* face screen */}
+      <rect x="43" y="30" width="74" height="30" rx="13" className="d-ink d-glass" />
+      <circle cx="66" cy="44" r="7.5" className="d-ink d-paper" />
+      <circle cx="94" cy="44" r="7.5" className="d-ink d-paper" />
+      <g className="doodle-blink">
+        <circle cx={66 + ex} cy={44 + ey} r="3.2" className="d-dot" />
+        <circle cx={94 + ex} cy={44 + ey} r="3.2" className="d-dot" />
+      </g>
+      <path d={happy ? 'M73 53 Q80 59 87 53' : 'M75 54 H85'} className="d-ink" />
+      {/* hover puffs while moving */}
+      {(mood.moving || lit) && (
+        <path d="M50 94 q4 4 8 0 M102 94 q4 4 8 0" className="d-acc d-thin doodle-pulse" />
+      )}
       {clicks > 0 && (
-        <g key={clicks} className="doodle-burst" style={{ transformOrigin: '80px 54px' }}>
-          {[0, 50, 90, 130, 180].map((deg) => {
+        <g key={clicks} className="doodle-burst" style={{ transformOrigin: '80px 48px' }}>
+          <circle cx="80" cy="48" r="38" className="d-acc" strokeDasharray="4 6" />
+          {[0, 60, 120, 180, 240, 300].map((deg) => {
             const rad = (deg * Math.PI) / 180;
             return (
               <path
                 key={deg}
-                d={`M${80 + Math.cos(rad) * 50} ${54 + Math.sin(rad) * 50} l${Math.cos(rad) * 8} ${Math.sin(rad) * 8}`}
+                d={`M${80 + Math.cos(rad) * 48} ${48 + Math.sin(rad) * 48} l${Math.cos(rad) * 8} ${Math.sin(rad) * 8}`}
                 className="d-acc"
               />
             );
           })}
         </g>
       )}
-      <PopWord clicks={clicks} x={134} y={70} words={['idea!', 'aha!', 'ML!', 'eureka']} />
+      <PopWord clicks={clicks} x={130} y={18} words={['learning', 'neural', 'token', 'aha']} />
     </>
   );
 }
@@ -219,7 +216,7 @@ function RaceCarDoodle({ clicks, mood }) {
       </g>
       {wheel(44)}
       {wheel(126)}
-      <PopWord clicks={clicks} x={100} y={26} flip={flip} words={['vroom!', 'zoom!', 'nitro!', 'pit stop!']} />
+      <PopWord clicks={clicks} x={100} y={26} flip={flip} words={['vroom', 'zoom', 'nitro', 'pit stop']} />
     </>
   );
 }
@@ -267,7 +264,7 @@ function SatelliteDoodle({ look, hot, clicks, mood }) {
           </g>
         )}
       </g>
-      <PopWord clicks={clicks} x={128} y={88} words={['ping!', 'signal!', '5G', 'copy that']} />
+      <PopWord clicks={clicks} x={128} y={88} words={['ping', 'signal', '5G', 'copy that']} />
     </>
   );
 }
@@ -308,7 +305,7 @@ function BatteryDoodle({ clicks, mood }) {
       {charging && level >= 3 && (
         <path d="M20 26 L12 20 M18 46 L8 46 M22 70 L14 78" className="d-acc doodle-pulse" />
       )}
-      <PopWord clicks={clicks} x={74} y={92} words={['zap!', 'bzzt!', 'charged!', '100%']} />
+      <PopWord clicks={clicks} x={74} y={92} words={['zap', 'bzzt', 'charged', '100%']} />
     </>
   );
 }
@@ -362,7 +359,7 @@ function FlaskDoodle({ hot, clicks, ids }) {
           ))}
         </g>
       )}
-      <PopWord clicks={clicks} x={126} y={30} words={['pop!', 'fizz!', 'H2O', 'boom!']} />
+      <PopWord clicks={clicks} x={126} y={30} words={['pop', 'fizz', 'H2O', 'boom']} />
     </>
   );
 }
@@ -380,55 +377,52 @@ function PlaneDoodle({ clicks, mood }) {
         x={110}
         y={22}
         flip={mood.facing === -1}
-        words={['sent!', '200 OK', 'synced', 'online']}
+        words={['sent', '200 OK', 'synced', 'online']}
       />
     </>
   );
 }
 
-/* ---------- CSD: data chart with a magnifier ---------- */
-const BAR_SETS = [
-  [30, 48, 62, 40, 54, 26],
-  [56, 34, 44, 66, 30, 50],
-  [22, 38, 50, 58, 64, 70],
-  [64, 52, 36, 46, 28, 40],
-];
-
-function ChartDoodle({ look, hot, clicks }) {
-  const bars = BAR_SETS[clicks % BAR_SETS.length];
-  const mx = hot ? clamp(look.x, 26, 136) : 118;
-  const my = hot ? clamp(look.y, 16, 70) : 28;
-  const focusIdx = hot ? clamp(Math.floor((mx - 24) / 19), 0, 5) : -1;
-  const tops = bars.map((h, i) => [30 + i * 19 + 6, 86 - h - (i === focusIdx ? 10 : 0)]);
+/* ---------- CSD: hovering data drone that scans your cursor ---------- */
+function DataDroneDoodle({ look, hot, clicks, mood }) {
+  const scanning = hot || mood.scanning || clicks > 0;
+  const ex = clamp((look.x - 80) / 36, -1, 1) * 3;
+  const ey = clamp((look.y - 38) / 36, -1, 1) * 2.4;
 
   return (
     <>
-      <path d="M20 12 L20 87 L150 87" className="d-ink" />
-      <path d="M16 18 L20 12 L24 18 M144 83 L150 87 L144 91" className="d-ink" />
-      {bars.map((h, i) => {
-        const boosted = h + (i === focusIdx ? 10 : 0);
-        return (
-          <rect
-            key={i}
-            x={30 + i * 19}
-            y={86 - boosted}
-            width="12"
-            height={boosted}
-            rx="2"
-            className={`d-ink d-geom ${i === focusIdx ? 'd-solid' : 'd-soft'}`}
-          />
-        );
-      })}
-      <polyline
-        points={tops.map(([x, y]) => `${x},${y - 6}`).join(' ')}
-        className="d-acc d-geom-line"
-        strokeDasharray="4 5"
-      />
-      <g transform={`translate(${mx} ${my})`} className={hot ? undefined : 'doodle-float'}>
-        <circle r="12" className="d-ink d-glass" />
-        <path d="M8.5 8.5 L18 18" className="d-ink d-thick" />
+      {scanning && (
+        <g className="doodle-pulse">
+          <path d="M62 68 L46 96 L114 96 L98 68 Z" className="d-beam" />
+          <rect x="70" y="80" width="5" height="11" className="d-solid" />
+          <rect x="78" y="76" width="5" height="15" className="d-solid" />
+          <rect x="86" y="83" width="5" height="8" className="d-solid" />
+        </g>
+      )}
+      <path d="M80 27 L80 17" className="d-ink" />
+      <circle cx="80" cy="14" r="4" className={`d-solid ${scanning ? 'doodle-pulse' : ''}`} />
+      <path d="M54 50 Q58 28 80 26 Q102 28 106 50 Z" className={`d-ink ${scanning ? 'd-soft' : 'd-glass'}`} />
+      <circle cx="80" cy="38" r="8" className="d-ink d-paper" />
+      <circle cx={80 + ex} cy={38 + ey} r="3.2" className="d-dot" />
+      <ellipse cx="80" cy="55" rx="52" ry="14" className="d-ink d-paper" />
+      <ellipse cx="80" cy="53" rx="41" ry="6" className="d-ink d-soft" />
+      <circle cx="47" cy="56" r="4" className="d-ink d-solid" />
+      <circle cx="113" cy="56" r="4" className="d-ink d-solid" />
+      <g>
+        <rect x="70" y="53" width="5" height="9" className="d-solid" />
+        <rect x="78" y="48" width="5" height="14" className="d-solid" />
+        <rect x="86" y="56" width="5" height="6" className="d-solid" />
       </g>
-      <PopWord clicks={clicks} x={60} y={14} words={['insight!', 'R2 0.97', 'trend!', 'outlier']} />
+      {(mood.moving || scanning) && (
+        <path d="M64 74 q-3 6 0 10 M96 74 q3 6 0 10" className="d-acc d-thin doodle-pulse" />
+      )}
+      {clicks > 0 && (
+        <g key={clicks} className="doodle-burst" style={{ transformOrigin: '80px 55px' }}>
+          <circle cx="80" cy="55" r="30" className="d-acc" />
+          <circle cx="80" cy="55" r="42" className="d-acc" strokeDasharray="4 6" />
+        </g>
+      )}
+      <PopWord clicks={clicks} x={128} y={20} words={['scanning', 'cluster', 'trend', 'insight']} />
     </>
   );
 }
@@ -460,20 +454,20 @@ function CraneTruckDoodle({ clicks, mood }) {
           <circle cx={cx} cy="80" r="2.6" className="d-ink" />
         </g>
       ))}
-      <PopWord clicks={clicks} x={60} y={30} flip={flip} words={['thud!', 'stack!', 'built!', 'solid!']} />
+      <PopWord clicks={clicks} x={60} y={30} flip={flip} words={['thud', 'stack', 'built', 'solid']} />
     </>
   );
 }
 
 const ENGINE_MAP = {
   cse: RobotDoodle,
-  csm: BulbDoodle,
+  csm: NeuralBotDoodle,
   mech: RaceCarDoodle,
   ece: SatelliteDoodle,
   eee: BatteryDoodle,
   chemical: FlaskDoodle,
   it: PlaneDoodle,
-  csd: ChartDoodle,
+  csd: DataDroneDoodle,
   civil: CraneTruckDoodle,
 };
 
@@ -620,7 +614,7 @@ function startBottomRight(s, c) {
 const BRAINS = {
   /* CSE robot: a pet that comes to your cursor and waits to be tapped */
   cse: {
-    bubble: "hi! i'll follow you around",
+    bubble: "hi, i'll follow you around",
     init: startBottomRight,
     step(s, dt, c) {
       const m = c.mouse;
@@ -650,69 +644,48 @@ const BRAINS = {
     },
   },
 
-  /* CSM bulb: hangs from a cord under the header and swings */
+  /* CSM neural bot: floaty AI buddy that trails your cursor and beams when tapped */
   csm: {
-    bubble: 'give me a swing!',
-    origin: '50% 4%',
+    bubble: "i'm your AI buddy, lead and i'll follow",
+    origin: '50% 60%',
     init(s, c) {
-      s.L = c.cordLen;
-      // hang from just under the header
-      const header = document.querySelector('.site-header');
-      s.ay = header ? Math.round(header.getBoundingClientRect().bottom) - 2 : 70;
-      s.ax = c.vw * 0.72;
-      s.axT = s.ax;
-      s.av = 0;
-      s.th = 0.55;
-      s.om = 0;
-      s.flash = 0;
-      BRAINS.csm.place(s, c);
-    },
-    place(s, c) {
-      s.x = s.ax + s.L * Math.sin(s.th) - c.w / 2;
-      s.y = s.ay + s.L * Math.cos(s.th) - c.h * 0.04;
-      s.rot = (-s.th * 180) / Math.PI;
+      s.x = clamp(c.vw * 0.68 - c.w / 2, c.b.minX, c.b.maxX);
+      s.y = clamp(c.vh * 0.52 - c.h / 2, c.b.minY, c.b.maxY);
+      s.tx = s.x;
+      s.ty = s.y;
+      s.wait = 1.2;
     },
     step(s, dt, c) {
       const m = c.mouse;
-      const minAx = c.w / 2 + 16 + s.L * 0.5;
-      const maxAx = c.vw - c.w / 2 - 16 - s.L * 0.5;
-      // the anchor drifts slowly; its acceleration makes the bulb swing
-      if (Math.abs(s.axT - s.ax) < 4) {
-        s.wait -= dt;
-        if (s.wait <= 0) {
-          s.axT = rand(minAx, maxAx);
-          s.wait = rand(2.5, 6);
+      const cx = s.x + c.w / 2;
+      const cy = s.y + c.h / 2;
+      let moving = false;
+      if (m.recent) {
+        const close = c.hot || Math.hypot(m.x - cx, m.y - cy) < c.w * 0.8;
+        if (!close) {
+          const side = cx >= m.x ? 1 : -1;
+          s.tx = clamp(m.x + side * (c.w * 0.5 + 44) - c.w / 2, c.b.minX, c.b.maxX);
+          s.ty = clamp(m.y - c.h * 0.55, c.b.minY, c.b.maxY);
+          moving = moveToward(s, dt, 175);
         }
+      } else {
+        moving = idleWander(s, dt, c, 78);
       }
-      s.axT = clamp(s.axT, minAx, maxAx);
-      const prevV = s.av;
-      s.av = ease(s.av, clamp((s.axT - s.ax) * 0.9, -70, 70), dt * 1.5);
-      const acc = (s.av - prevV) / Math.max(dt, 0.001);
-      s.ax += s.av * dt;
-      // brushing past it with the cursor pushes it
-      const bx = s.x + c.w / 2;
-      const by = s.y + c.h / 2;
-      if (m.moving && Math.hypot(m.x - bx, m.y - by) < c.w * 0.6) {
-        s.om += clamp(m.vx / s.L, -9, 9) * dt * 5;
-      }
-      const alpha = -(1600 / s.L) * Math.sin(s.th) - (acc / s.L) * Math.cos(s.th) - 0.5 * s.om;
-      s.om += alpha * dt;
-      s.th = clamp(s.th + s.om * dt, -1.3, 1.3);
-      BRAINS.csm.place(s, c);
-      s.flash -= dt;
-      c.mood({ lit: s.flash > 0 });
+      s.t += dt * 6;
+      s.oy = Math.sin(s.t) * 3 + (moving ? Math.sin(s.t * 2.2) * 1.4 : 0);
+      const lean = m.recent ? clamp((m.x - cx) / 70, -8, 8) : 0;
+      s.rot = ease(s.rot, moving ? (s.dirX || 0) * 4 : lean, dt * 6);
+      c.mood({ moving, near: m.recent, happy: c.hot });
     },
     tap(s, c) {
-      const bx = s.x + c.w / 2;
-      s.om += (c.mouse.x < bx ? 1 : -1) * 5.5;
-      s.flash = 1.4;
-      c.react('flash');
+      s.hv = -280;
+      c.react('pulse');
     },
   },
 
   /* MECH race car: drag it back and let go to launch it */
   mech: {
-    bubble: 'pull me back & let go!',
+    bubble: 'pull me back and let go',
     flip: true,
     drag: true,
     origin: '50% 85%',
@@ -760,7 +733,11 @@ const BRAINS = {
       }
       s.vx = 0;
       const moving = idleWander(s, dt, c, 90, true);
+      const m = c.mouse;
       if (moving) s.facing = s.dirX || s.facing;
+      else if (m.recent && Math.abs(m.x - (s.x + c.w / 2)) < 180) {
+        s.facing = m.x >= s.x + c.w / 2 ? 1 : -1;
+      }
       s.rot = ease(s.rot, 0, dt * 6);
       c.mood({ moving, rev: false, zoom: false, facing: s.facing });
     },
@@ -841,7 +818,7 @@ const BRAINS = {
 
   /* EEE battery: press and hold to charge, let go to ricochet off the walls */
   eee: {
-    bubble: 'hold me down to charge!',
+    bubble: 'hold me down to charge',
     drag: true,
     init(s, c) {
       startBottomRight(s, c);
@@ -937,7 +914,7 @@ const BRAINS = {
 
   /* CHEMICAL flask: a bouncy ball with gravity */
   chemical: {
-    bubble: 'tap me to make me bounce!',
+    bubble: 'tap me to make me bounce',
     origin: '50% 92%',
     init(s, c) {
       startBottomRight(s, c);
@@ -997,7 +974,7 @@ const BRAINS = {
 
   /* IT paper plane: glides around and flies away from your cursor */
   it: {
-    bubble: 'catch me if you can!',
+    bubble: 'catch me if you can',
     flip: true,
     origin: '50% 50%',
     init(s, c) {
@@ -1071,62 +1048,50 @@ const BRAINS = {
     },
   },
 
-  /* CSD chart: crawls around the edges of the screen, feet on the wall */
+  /* CSD data drone: hovers near your cursor and scans it for insights */
   csd: {
-    bubble: 'tap me to turn around!',
-    origin: '50% 50%',
+    bubble: "point at something, i'll scan it",
+    origin: '50% 55%',
     init(s, c) {
-      s.p = null;
-      s.dir = 1;
-      BRAINS.csd.step(s, 0, c);
+      s.x = clamp(c.vw * 0.3 - c.w / 2, c.b.minX, c.b.maxX);
+      s.y = clamp(c.vh * 0.58 - c.h / 2, c.b.minY, c.b.maxY);
+      s.tx = s.x;
+      s.ty = s.y;
+      s.wait = 1;
     },
     step(s, dt, c) {
-      const left = 10 + c.w / 2;
-      const right = c.vw - 10 - c.w / 2;
-      const top = c.b.minY + c.h / 2;
-      const bottom = c.vh - 10 - c.h / 2;
-      const W = Math.max(1, right - left);
-      const H = Math.max(1, bottom - top);
-      const P = 2 * W + 2 * H;
-      if (s.p === null) s.p = W - c.w / 2;
-      if (!c.hot && dt > 0) {
-        s.t += dt * 6;
-        const burst = Math.sin(s.t) > 0 ? 1.8 : 0.1;
-        s.p = (((s.p + s.dir * 95 * burst * dt) % P) + P) % P;
-      }
-      let cx;
-      let cy;
-      let ang;
-      if (s.p < W) {
-        cx = left + s.p;
-        cy = bottom;
-        ang = 0;
-      } else if (s.p < W + H) {
-        cx = right;
-        cy = bottom - (s.p - W);
-        ang = -90;
-      } else if (s.p < 2 * W + H) {
-        cx = right - (s.p - W - H);
-        cy = top;
-        ang = -180;
+      const m = c.mouse;
+      const cx = s.x + c.w / 2;
+      const cy = s.y + c.h / 2;
+      let moving = false;
+      let scanning = false;
+      if (m.recent) {
+        const dist = Math.hypot(m.x - cx, m.y - cy);
+        scanning = c.hot || dist < c.w * 1.1;
+        if (dist > c.w * 0.45) {
+          const side = cx >= m.x ? 1 : -1;
+          s.tx = clamp(m.x + side * (c.w * 0.5 + 34) - c.w / 2, c.b.minX, c.b.maxX);
+          s.ty = clamp(m.y - c.h * 1.05, c.b.minY, c.b.maxY);
+          moving = moveToward(s, dt, 165);
+        }
       } else {
-        cx = left;
-        cy = top + (s.p - 2 * W - H);
-        ang = -270;
+        moving = idleWander(s, dt, c, 72);
       }
-      s.rot = dt > 0 ? easeAngle(s.rot, ang, dt * 8) : ang;
-      s.x = cx - c.w / 2;
-      s.y = cy - c.h / 2;
+      s.t += dt * 5;
+      s.oy = Math.sin(s.t) * 4;
+      const tilt = m.recent ? clamp((m.x - cx) / 40, -9, 9) : (s.dirX || 0) * 5;
+      s.rot = ease(s.rot, tilt * 0.8, dt * 5);
+      c.mood({ moving, scanning });
     },
     tap(s, c) {
-      s.dir = -s.dir;
+      s.hv = -240;
       c.react('shuffle');
     },
   },
 
   /* CIVIL crane truck: drives along the floor; tap to drop a block that stacks */
   civil: {
-    bubble: 'tap me to drop a block!',
+    bubble: 'tap me to drop a block',
     flip: true,
     origin: '50% 90%',
     init(s, c) {
@@ -1144,6 +1109,10 @@ const BRAINS = {
       else {
         moving = idleWander(s, dt, c, 50, true);
         if (moving) s.facing = s.dirX || s.facing;
+      }
+      const m = c.mouse;
+      if (!moving && s.reload <= 0 && m.recent && Math.abs(m.x - (s.x + c.w / 2)) < 170) {
+        s.facing = m.x >= s.x + c.w / 2 ? 1 : -1;
       }
       s.t += dt * 9;
       s.oy = moving ? Math.sin(s.t) * 0.7 : 0;
@@ -1164,7 +1133,7 @@ const BRAINS = {
 /* ================================ ENGINE ================================ */
 
 /* Runs a brain every frame and wires up press / drag / tap / keyboard */
-function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, cordLen, onMood, onLook, onPress, onTapped, dropBlock }) {
+function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, onPress, onTapped, dropBlock }) {
   const reduceMotion = usePrefersReducedMotion();
   const mouseRef = useRef({ x: -9999, y: -9999, vx: 0, vy: 0, t: -99, seen: false });
   const sRef = useRef(null);
@@ -1212,7 +1181,6 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, cordLen, 
       vh: 0,
       now: 0,
       hot: false,
-      cordLen,
       mouse: { x: -9999, y: -9999, vx: 0, vy: 0, recent: false, moving: false },
       mood: onMood,
       react: (name) => playReaction(reactRef.current, name),
@@ -1302,7 +1270,7 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, cordLen, 
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', measure);
     };
-  }, [brain, enabled, elRef, poseRef, reactRef, hotRef, cordLen, onMood, onLook, dropBlock, reduceMotion]);
+  }, [brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, dropBlock, reduceMotion]);
 
   const tap = useCallback(() => {
     const s = sRef.current;
@@ -1390,9 +1358,6 @@ export function RoamingDoodle({ deptId, accent }) {
   const [mood, setMood] = useState({});
   const [look, setLook] = useState({ x: VB_W / 2, y: VB_H / 2 });
   const [blocks, setBlocks] = useState([]);
-  const [cordLen] = useState(() =>
-    deptId === 'csm' ? (typeof window !== 'undefined' && window.innerHeight < 700 ? 60 : 100) : 0
-  );
 
   useEffect(() => {
     const t = setTimeout(() => setShowBubble(false), 6000);
@@ -1463,7 +1428,6 @@ export function RoamingDoodle({ deptId, accent }) {
     poseRef,
     reactRef,
     hotRef,
-    cordLen,
     onMood,
     onLook,
     onPress,
@@ -1515,7 +1479,6 @@ export function RoamingDoodle({ deptId, accent }) {
           {...handlers}
         >
           <div ref={poseRef} className="doodle-pose">
-            {cordLen > 0 && <span className="doodle-cord" style={{ height: cordLen }} />}
             <div ref={reactRef} className="doodle-react">
               <DoodleArt deptId={deptId} look={look} hot={hot} clicks={clicks} mood={mood} />
             </div>

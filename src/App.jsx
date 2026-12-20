@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -6,24 +6,21 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import {
   ArrowRight,
+  ArrowUp,
   Bell,
   BellRing,
   Calendar,
   CalendarPlus,
   Search,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
-import {
-  DEPARTMENT_FESTS,
-  FEST_EXPERIENCES,
-  FEST_META,
-} from './data/festData';
+import { useContent } from './content/ContentContext';
 import Header from './components/Header';
 import HologramCrest from './components/HologramCrest';
 import TiltedCard from './components/TiltedCard';
 import DeptEmblem from './components/DeptEmblem';
-import DepartmentPage from './components/DepartmentPage';
+
+const DepartmentPage = lazy(() => import('./components/DepartmentPage'));
+const AdminPage = lazy(() => import('./components/AdminPage'));
 import TimelineSection from './components/TimelineSection';
 import PlannerModal from './components/PlannerModal';
 import SponsorsSection from './components/SponsorsSection';
@@ -32,6 +29,8 @@ import GallerySection from './components/GallerySection';
 import StatsBand from './components/StatsBand';
 import AboutFaqSection from './components/AboutFaqSection';
 import MouseEffects from './components/MouseEffects';
+import IntroCurtain from './components/IntroCurtain';
+import PageTransition from './components/PageTransition';
 import Footer from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -45,29 +44,149 @@ function getCountdownParts(targetIso) {
   return { days, hours, minutes, seconds };
 }
 
-const GOOGLE_CALENDAR_URL = (() => {
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/* Build a Google Calendar link from the current fest details (2-day fest). */
+function buildCalendarUrl(meta) {
+  let dates = '20270107T090000/20270108T180000';
+  const match = String(meta.targetIso || '').match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/
+  );
+  if (match) {
+    const start = new Date(
+      Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    );
+    const end = new Date(start);
+    end.setUTCDate(end.getUTCDate() + 1);
+    const dayStamp = (d) =>
+      `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}`;
+    dates = `${dayStamp(start)}T${match[4]}${match[5]}00/${dayStamp(end)}T180000`;
+  }
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: 'Pragnotsav 2K27 | Inauguration Ceremony & 3-Day Fest (ANITS)',
-    dates: '20270107T090000/20270109T180000',
+    text: `${meta.name} | Inauguration Ceremony & Fest (ANITS)`,
+    dates,
     ctz: 'Asia/Kolkata',
-    location: 'ANITS Campus, Sangivalasa, Visakhapatnam, Andhra Pradesh',
-    details:
-      'Pragnotsav 2K27 Silver Jubilee Edition organized by ANITS Student Council. Inauguration Ceremony starts January 7, 2027 at 9:00 AM.',
+    location: `${meta.institution}, ${meta.location}`,
+    details: `${meta.name} ${meta.edition} organized by ${meta.organizer}. ${meta.inaugurationLabel}.`,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
-})();
+}
 
-function getDeptIdFromHash() {
+function getDeptIdFromHash(departments) {
   if (typeof window === 'undefined') return null;
   const match = window.location.hash.match(/^#\/fest\/([a-z0-9-]+)$/i);
   if (!match) return null;
-  const found = DEPARTMENT_FESTS.find((d) => d.id === match[1].toLowerCase());
+  const found = departments.find((d) => d.id === match[1].toLowerCase());
   return found ? found.id : null;
 }
 
+function isAdminHash() {
+  return typeof window !== 'undefined' && /^#\/admin/i.test(window.location.hash);
+}
+
+const SECTION_CUT_CARDS = {
+  top: {
+    kicker: 'Silver Jubilee edition',
+    title: 'Pragnotsav 2K27',
+    meta: 'ANITS · January 7 to 8, 2027',
+    watermark: '2K27',
+  },
+  departments: {
+    kicker: 'All departments, one fest',
+    title: 'Department fests',
+    meta: 'All departmental fests',
+    watermark: 'FESTS',
+  },
+  schedule: {
+    kicker: 'Plan your two days',
+    title: 'Schedule',
+    meta: 'January 7 to 8, 2027',
+    watermark: '2 DAYS',
+  },
+  rules: {
+    kicker: 'Know before you go',
+    title: 'Rules and guide',
+    meta: 'General rules for every department fest',
+    watermark: 'RULES',
+  },
+  gallery: {
+    kicker: 'Fest moments',
+    title: 'Gallery',
+    meta: 'Pictures from Pragnotsav 2K27',
+    watermark: 'GALLERY',
+  },
+  sponsors: {
+    kicker: 'Our partners',
+    title: 'Sponsors',
+    meta: 'Industry and alumni partners',
+    watermark: 'PARTNERS',
+  },
+  about: {
+    kicker: 'Delegate guide',
+    title: 'About and FAQ',
+    meta: '25 years of ANITS',
+    watermark: 'FAQ',
+  },
+};
+
 const REMEMBER_STORAGE_KEY = 'pragnotsav_2k27_dates_remembered';
 const THEME_STORAGE_KEY = 'pragnotsav_2k27_theme';
+const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen';
+const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
+
+function loadSavedEvents() {
+  try {
+    const raw = window.localStorage.getItem(SAVED_EVENTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function formatIcsDate(date) {
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+/* Build a calendar file so the reminder button really adds the dates. */
+function buildFestIcs(meta) {
+  const start = new Date(meta.targetIso);
+  if (Number.isNaN(start.getTime())) return null;
+  // Two-day fest: start at inauguration time, end next day at 6:00 PM.
+  const end = new Date(start.getTime() + 33 * 60 * 60 * 1000);
+  const esc = (value) =>
+    String(value || '')
+      .replace(/([,;\\])/g, '\\$1')
+      .replace(/\r?\n/g, '\\n');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Pragnotsav 2K27//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:pragnotsav-2k27@anits.edu.in',
+    `DTSTAMP:${formatIcsDate(new Date())}`,
+    `DTSTART:${formatIcsDate(start)}`,
+    `DTEND:${formatIcsDate(end)}`,
+    `SUMMARY:${esc(`${meta.name} ${meta.edition}`)}`,
+    `LOCATION:${esc(`${meta.institution}, ${meta.location}`)}`,
+    `DESCRIPTION:${esc(`${meta.tagline}. ${meta.dates}. Organized by ${meta.organizer}.`)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+function shouldShowIntro() {
+  if (typeof window === 'undefined') return false;
+  // Do not cover a direct department fest link or the admin area.
+  if (/^#\/fest\/|^#\/admin/i.test(window.location.hash)) return false;
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== 'true';
+  } catch {
+    return true;
+  }
+}
 
 function getSystemTheme() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
@@ -77,6 +196,10 @@ function getSystemTheme() {
 export default function App() {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
+  const transitionRef = useRef(null);
+  const { content } = useContent();
+  const { meta, departments, scheduleDays, experiences } = content;
+  const calendarUrl = useMemo(() => buildCalendarUrl(meta), [meta]);
   const [themeMode, setThemeMode] = useState(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -89,10 +212,16 @@ export default function App() {
   });
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
   const resolvedTheme = themeMode === 'system' ? systemTheme : themeMode;
-  const [activeBranchId, setActiveBranchId] = useState(getDeptIdFromHash);
+  const [isAdminRoute, setIsAdminRoute] = useState(isAdminHash);
+  const [activeBranchId, setActiveBranchId] = useState(() =>
+    getDeptIdFromHash(departments)
+  );
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
+  const [introDone, setIntroDone] = useState(() => !shouldShowIntro());
   const [searchQuery, setSearchQuery] = useState('');
   const [plannerOpen, setPlannerOpen] = useState(false);
-  const [savedEvents, setSavedEvents] = useState([]);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [savedEvents, setSavedEvents] = useState(loadSavedEvents);
   const [datesRemembered, setDatesRemembered] = useState(() => {
     try {
       return window.localStorage.getItem(REMEMBER_STORAGE_KEY) === 'true';
@@ -101,8 +230,20 @@ export default function App() {
     }
   });
   const [countdown, setCountdown] = useState(() =>
-    getCountdownParts(FEST_META.targetIso)
+    getCountdownParts(meta.targetIso)
   );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_EVENTS_KEY, JSON.stringify(savedEvents));
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [savedEvents]);
+
+  useEffect(() => {
+    document.title = `${meta.name} | ${meta.edition} Techno-Cultural Fest`;
+  }, [meta.name, meta.edition]);
 
   useEffect(() => {
     if (!window.matchMedia) return undefined;
@@ -116,24 +257,71 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', resolvedTheme);
   }, [resolvedTheme]);
 
+  const handleBackToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleIntroDone = useCallback(() => {
+    setShowIntro(false);
+    setIntroDone(true);
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, 'true');
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  useEffect(() => {
+    function onScroll() {
+      setShowBackToTop(window.scrollY > 720);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!showIntro) return undefined;
+    const html = document.documentElement;
+    const prevOverflow = document.body.style.overflow;
+    html.classList.add('intro-open');
+    document.body.style.overflow = 'hidden';
+    lenisRef.current?.stop();
+    return () => {
+      html.classList.remove('intro-open');
+      document.body.style.overflow = prevOverflow;
+      lenisRef.current?.start();
+    };
+  }, [showIntro]);
+
   useEffect(() => {
     function onHashChange() {
-      const branchId = getDeptIdFromHash();
+      const admin = isAdminHash();
+      setIsAdminRoute(admin);
+      const branchId = admin ? null : getDeptIdFromHash(departments);
       setActiveBranchId(branchId);
       if (branchId) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      if (admin) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [departments]);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCountdown(getCountdownParts(FEST_META.targetIso));
+      setCountdown(getCountdownParts(meta.targetIso));
     }, 1000);
+    setCountdown(getCountdownParts(meta.targetIso));
     return () => clearInterval(timer);
-  }, []);
+  }, [meta.targetIso]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -161,113 +349,181 @@ export default function App() {
 
   useGSAP(
     () => {
-      if (activeBranchId) return;
+      if (activeBranchId || !introDone) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // One short fade and rise for the main content on load.
         gsap.from('.hero-stagger', {
-          y: 24,
+          y: 12,
           opacity: 0,
-          duration: 0.65,
-          stagger: 0.08,
+          duration: 0.45,
+          stagger: 0.05,
           ease: 'power3.out',
           clearProps: 'transform',
         });
 
         gsap.from('.holo-stage', {
-          y: 28,
+          y: 12,
           opacity: 0,
-          duration: 0.75,
-          delay: 0.14,
+          duration: 0.5,
+          delay: 0.1,
           ease: 'power3.out',
           clearProps: 'transform',
         });
 
-        const revealGroups = [
-          { selector: '.experience-card', trigger: '.experiences-grid' },
-          { selector: '.dept-cell', trigger: '.dept-grid' },
-          { selector: '.sponsor-card', trigger: '.sponsors-grid' },
-          { selector: '.legacy-stat', trigger: '.legacy-stats-grid' },
-          { selector: '.faq-item', trigger: '.faq-list' },
+        // Gentle rise and fade as each block scrolls into view.
+        const revealBlocks = [
+          '.stats-band__grid',
+          '.experiences-grid',
+          '.section-header',
+          '.directory-controls',
+          '.dept-grid',
+          '.day-switcher',
+          '.timeline-filter-header',
+          '.timeline-rail',
+          '.steps-row',
+          '.rules-grid',
+          '.rules-note',
+          '.gallery-empty',
+          '.gallery-grid',
+          '.sponsors-grid',
+          '.become-sponsor-banner',
+          '.about-legacy',
+          '.faq-column',
+          '.council-grid',
         ];
-
-        revealGroups.forEach(({ selector, trigger }) => {
-          gsap.from(selector, {
-            y: 22,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.06,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger,
-              start: 'top 88%',
-              once: true,
-            },
+        revealBlocks.forEach((selector) => {
+          gsap.utils.toArray(selector).forEach((el) => {
+            gsap.from(el, {
+              y: 24,
+              opacity: 0,
+              duration: 0.65,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+              clearProps: 'transform,opacity',
+            });
           });
         });
       });
     },
-    { scope: rootRef, dependencies: [activeBranchId], revertOnUpdate: true }
+    { scope: rootRef, dependencies: [activeBranchId, introDone], revertOnUpdate: true }
   );
 
-  const openBranchPage = useCallback((deptId) => {
-    setActiveBranchId(deptId);
-    window.location.hash = `#/fest/${deptId}`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  const runPageCut = useCallback((options) => {
+    const overlay = transitionRef.current;
+    if (!overlay) {
+      options.onCovered?.();
+      return;
+    }
+    lenisRef.current?.stop();
+    overlay.play({
+      ...options,
+      onComplete: () => {
+        lenisRef.current?.start();
+        options.onComplete?.();
+      },
+    });
   }, []);
+
+  const openBranchPage = useCallback(
+    (deptId) => {
+      const dept = departments.find((item) => item.id === deptId);
+      if (!dept) return;
+      if (deptId === activeBranchId) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      runPageCut({
+        kicker: `Department of ${dept.deptCode}`,
+        title: dept.festName,
+        meta: `${dept.deptCode} · ${dept.events.length} competitions · ${dept.totalPrize} prize pool`,
+        watermark: dept.deptCode,
+        accent: dept.accent,
+        onCovered: () => {
+          setActiveBranchId(deptId);
+          window.location.hash = `#/fest/${deptId}`;
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+        },
+      });
+    },
+    [activeBranchId, runPageCut, departments]
+  );
 
   const navigateHomeSection = useCallback(
     (sectionId) => {
       const targetId = sectionId || 'top';
       const wasInBranch = Boolean(activeBranchId);
-      setActiveBranchId(null);
-      if (window.location.hash !== `#${targetId}`) {
-        window.history.pushState(null, '', `#${targetId}`);
-      }
 
-      const scrollToTarget = () => {
-        if (targetId === 'top') {
-          if (lenisRef.current) {
-            lenisRef.current.scrollTo(0);
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-          return;
+      const revealHome = () => {
+        setActiveBranchId(null);
+        if (window.location.hash !== `#${targetId}`) {
+          window.history.pushState(null, '', `#${targetId}`);
         }
-        const target = document.getElementById(targetId);
-        if (!target) return;
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(target, { offset: -90 });
+
+        const scrollToTarget = () => {
+          if (targetId === 'top') {
+            if (lenisRef.current) {
+              lenisRef.current.scrollTo(0);
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+          }
+          const target = document.getElementById(targetId);
+          if (!target) return;
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(target, { offset: -90 });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        };
+
+        if (wasInBranch) {
+          setTimeout(scrollToTarget, 50);
         } else {
-          target.scrollIntoView({ behavior: 'smooth' });
+          scrollToTarget();
         }
       };
 
       if (wasInBranch) {
-        setTimeout(scrollToTarget, 50);
+        const card = { ...(SECTION_CUT_CARDS[targetId] || SECTION_CUT_CARDS.top) };
+        if (targetId === 'top' || targetId === 'schedule') {
+          card.meta = meta.dates;
+        }
+        if (targetId === 'departments') {
+          card.kicker = `${departments.length} department fests`;
+          card.meta = `All ${departments.length} departmental fests`;
+        }
+        runPageCut({
+          ...card,
+          accent: '#22d3ee',
+          onCovered: revealHome,
+        });
       } else {
-        scrollToTarget();
+        revealHome();
       }
     },
-    [activeBranchId]
+    [activeBranchId, runPageCut, meta.dates, departments.length]
   );
 
   const activeBranchDept = useMemo(
-    () => DEPARTMENT_FESTS.find((d) => d.id === activeBranchId) || null,
-    [activeBranchId]
+    () => departments.find((d) => d.id === activeBranchId) || null,
+    [activeBranchId, departments]
   );
 
   const filteredDepartments = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return DEPARTMENT_FESTS;
-    return DEPARTMENT_FESTS.filter(
+    if (!query) return departments;
+    return departments.filter(
       (dept) =>
         dept.festName.toLowerCase().includes(query) ||
         dept.deptCode.toLowerCase().includes(query) ||
         dept.deptName.toLowerCase().includes(query) ||
         dept.events.some((ev) => ev.title.toLowerCase().includes(query))
     );
-  }, [searchQuery]);
+  }, [searchQuery, departments]);
 
   function handleToggleSaveEvent(eventItem) {
     setSavedEvents((prev) => {
@@ -287,6 +543,20 @@ export default function App() {
       } catch {
         // Ignore storage restrictions
       }
+      if (next) {
+        const ics = buildFestIcs(meta);
+        if (ics) {
+          const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      }
       return next;
     });
   }
@@ -300,9 +570,32 @@ export default function App() {
     }
   }
 
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="branch-loading" role="status">
+            Loading admin…
+          </div>
+        }
+      >
+        <AdminPage
+          onExit={() => {
+            window.location.hash = '#/';
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <div ref={rootRef}>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      {showIntro && <IntroCurtain onDone={handleIntroDone} />}
       <MouseEffects resolvedTheme={resolvedTheme} />
+      <div className="page-shell" inert={showIntro ? true : undefined}>
       <Header
         savedCount={savedEvents.length}
         onOpenItinerary={() => setPlannerOpen(true)}
@@ -312,38 +605,47 @@ export default function App() {
       />
 
       {activeBranchDept ? (
-        <DepartmentPage
-          dept={activeBranchDept}
-          onBackHome={() => navigateHomeSection('departments')}
-          onSelectDept={openBranchPage}
-          savedEvents={savedEvents}
-          onToggleSaveEvent={handleToggleSaveEvent}
-        />
+        <Suspense
+          fallback={
+            <div className="branch-loading" role="status">
+              Loading fest page…
+            </div>
+          }
+        >
+          <DepartmentPage
+            dept={activeBranchDept}
+            onBackHome={() => navigateHomeSection('departments')}
+            onSelectDept={openBranchPage}
+            savedEvents={savedEvents}
+            onToggleSaveEvent={handleToggleSaveEvent}
+          />
+        </Suspense>
       ) : (
-        <main id="top">
-          {/* Neon Hero with Interactive 3D Hologram Deck */}
+        <main id="main-content" tabIndex={-1}>
+          {/* Hero */}
           <section className="hero">
             <div className="container hero__grid">
               <div className="hero__content">
-                <h1 className="hero__title hero-stagger">Pragnotsav 2K27</h1>
+                <h1 className="hero__title hero-stagger">{meta.name}</h1>
                 <p className="hero__serif-sub hero-stagger">
-                  {FEST_META.tagline} ({FEST_META.motto})
+                  {meta.tagline} ({meta.motto})
                 </p>
                 <p className="hero__desc hero-stagger">
-                  Organized by the <strong>{FEST_META.organizer}</strong> of{' '}
-                  <strong>{FEST_META.institution}</strong>. Nine engineering
-                  departments organize their respective departmental fests under
-                  one Silver Jubilee national symposium.
+                  Organized by the <strong>{meta.organizer}</strong> of{' '}
+                  <strong>{meta.institution}</strong>. All{' '}
+                  {departments.length} engineering departments organize their
+                  respective departmental fests under one Silver Jubilee
+                  national symposium.
                 </p>
 
                 <div className="hero__cta-group hero-stagger">
                   <a href="#departments" className="btn btn--neon btn--lg">
-                    <span>Explore 9 Departments</span>
+                    <span>Explore {departments.length} departments</span>
                     <ArrowRight size={17} />
                   </a>
-                  <a href="#schedule" className="btn btn--crimson btn--lg">
+                  <a href="#schedule" className="btn btn--outline btn--lg">
                     <Calendar size={17} />
-                    <span>View 3-Day Schedule</span>
+                    <span>View {scheduleDays.length}-day schedule</span>
                   </a>
                 </div>
 
@@ -354,9 +656,9 @@ export default function App() {
                 >
                   <div className="countdown-header">
                     <span>
-                      Inauguration Ceremony — {FEST_META.inaugurationLabel}
+                      Inauguration Ceremony — {meta.inaugurationLabel}
                     </span>
-                    <span className="countdown-dates-pill">{FEST_META.dates}</span>
+                    <span className="countdown-dates-pill">{meta.dates}</span>
                   </div>
 
                   <div className="countdown-bar">
@@ -399,14 +701,14 @@ export default function App() {
                         <Bell size={15} />
                       )}
                       <span>
-                        {datesRemembered
-                          ? 'Dates Remembered: Jan 7 - 9, 2027'
-                          : 'Remember Fest Dates'}
+                                                  {datesRemembered
+                            ? `Dates Saved: ${meta.dates}`
+                            : 'Add dates to device calendar'}
                       </span>
                     </button>
 
                     <a
-                      href={GOOGLE_CALENDAR_URL}
+                      href={calendarUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn--outline btn--sm"
@@ -427,15 +729,13 @@ export default function App() {
           {/* Campus Experiences Strip */}
           <section className="experiences-strip">
             <div className="container experiences-grid">
-              {FEST_EXPERIENCES.map((exp) => (
+              {experiences.map((exp) => (
                 <TiltedCard
                   key={exp.id}
                   className="experience-card"
                   style={{ '--exp-accent': exp.accent }}
-                  maxTilt={5}
                 >
                   <div className="experience-card__meta">
-                    <Zap size={14} />
                     <span>{exp.meta}</span>
                   </div>
                   <h3>{exp.title}</h3>
@@ -451,16 +751,15 @@ export default function App() {
               <div className="section-header">
                 <div>
                   <span className="section-pill">
-                    <Sparkles size={14} />
-                    Respective Department Fests
+                    {departments.length} department fests
                   </span>
                   <h2 className="section-header__title">
-                    Departmental Fests
+                    Departmental fests
                   </h2>
                   <p className="section-header__sub">
-                    Nine engineering departments bring their flagship technical
-                    competitions and exhibitions to Pragnotsav 2K27. Open any
-                    fest to see its full lineup.
+                    {departments.length} engineering departments bring their
+                    flagship technical competitions and exhibitions to{' '}
+                    {meta.name}. Open any fest to see its full lineup.
                   </p>
                 </div>
               </div>
@@ -471,7 +770,7 @@ export default function App() {
                   <Search size={16} />
                   <input
                     type="search"
-                    placeholder="Search fest, department, or event..."
+                    placeholder="Search fests"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     aria-label="Search department fests"
@@ -479,7 +778,7 @@ export default function App() {
                 </div>
                 <span className="search-count">
                   Showing {filteredDepartments.length} of{' '}
-                  {DEPARTMENT_FESTS.length} department fests
+                  {departments.length} department fests
                 </span>
               </div>
 
@@ -490,7 +789,6 @@ export default function App() {
                     key={dept.id}
                     className="dept-cell"
                     style={{ '--dept-accent': dept.accent }}
-                    maxTilt={6}
                     onClick={() => openBranchPage(dept.id)}
                   >
                     <div className="dept-cell__inner">
@@ -546,6 +844,19 @@ export default function App() {
       )}
 
       <Footer />
+
+      <button
+        type="button"
+        className={`back-to-top${showBackToTop && introDone ? ' is-visible' : ''}`}
+        onClick={handleBackToTop}
+        aria-label="Back to top"
+        tabIndex={showBackToTop && introDone ? 0 : -1}
+      >
+        <ArrowUp size={18} aria-hidden="true" />
+      </button>
+      </div>
+
+      <PageTransition ref={transitionRef} />
 
       <PlannerModal
         isOpen={plannerOpen}

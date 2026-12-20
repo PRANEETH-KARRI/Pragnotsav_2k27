@@ -1,4 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { X, Trash2, Clock, MapPin, Bookmark } from 'lucide-react';
+import { useContent } from '../content/ContentContext';
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five'];
 
 export default function PlannerModal({
   isOpen,
@@ -7,6 +11,52 @@ export default function PlannerModal({
   onRemoveEvent,
   onClearAll,
 }) {
+  const { content } = useContent();
+  const { meta, departments, scheduleDays } = content;
+  const dayWord = NUMBER_WORDS[scheduleDays.length] || scheduleDays.length;
+  const panelRef = useRef(null);
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (closeRef.current) closeRef.current.focus();
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusable = panelRef.current.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
@@ -18,7 +68,7 @@ export default function PlannerModal({
       onClick={onClose}
       data-lenis-prevent
     >
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
             <span className="dept-cell__badge">Personal Schedule</span>
@@ -26,12 +76,13 @@ export default function PlannerModal({
               My Fest Planner ({savedEvents.length})
             </h3>
             <p className="modal-subtitle">
-              Bookmark events across any of the 9 department fests to plan your
-              three days (Jan 7 - 9, 2027) at ANITS.
+              Bookmark events across any of the {departments.length} department
+              fests to plan your {dayWord} days ({meta.dates}) at ANITS.
             </p>
           </div>
 
           <button
+            ref={closeRef}
             type="button"
             className="btn btn--outline btn--icon"
             aria-label="Close fest planner"

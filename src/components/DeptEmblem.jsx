@@ -25,6 +25,20 @@ const ICON_MAP = {
 export default function DeptEmblem({ dept }) {
   const Icon = ICON_MAP[dept.id] || Terminal;
 
+  if (dept.logo) {
+    return (
+      <div
+        className={`dept-emblem dept-emblem--logo dept-emblem--${dept.logoTone || 'dark'}${dept.logoWide ? ' dept-emblem--wide' : ''}`}
+        style={{ '--dept-accent': dept.accent }}
+        aria-hidden="true"
+      >
+        <div className="dept-emblem__ring">
+          <img src={dept.logo} alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="dept-emblem dept-emblem--vector"

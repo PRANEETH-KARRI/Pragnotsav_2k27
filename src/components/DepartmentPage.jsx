@@ -10,22 +10,17 @@ import {
   BookmarkCheck,
   ChevronDown,
   Clock,
-  GraduationCap,
-  Images,
-  Layers,
   Mail,
   MapPin,
   Trophy,
   Users,
 } from 'lucide-react';
-import { DEPARTMENT_FESTS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import { DEPT_GALLERIES } from '../data/galleryData';
 import DeptEmblem from './DeptEmblem';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
 import TiltedCard from './TiltedCard';
-
-const DAY_FILTERS = ['All Days', 'Day 01', 'Day 02', 'Day 03'];
 
 export default function DepartmentPage({
   dept,
@@ -34,6 +29,9 @@ export default function DepartmentPage({
   savedEvents,
   onToggleSaveEvent,
 }) {
+  const { content } = useContent();
+  const { departments, scheduleDays } = content;
+  const dayFilters = ['All Days', ...scheduleDays.map((day) => day.label)];
   const pageRef = useRef(null);
   const [dayFilter, setDayFilter] = useState('All Days');
   const [expandedEventTitle, setExpandedEventTitle] = useState(
@@ -45,21 +43,11 @@ export default function DepartmentPage({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.branch-hero__grid > *', {
-          y: 22,
+          y: 12,
           opacity: 0,
-          duration: 0.55,
-          stagger: 0.1,
+          duration: 0.4,
+          stagger: 0.05,
           ease: 'power3.out',
-          clearProps: 'transform',
-        });
-
-        gsap.from('.branch-event-card', {
-          y: 18,
-          opacity: 0,
-          duration: 0.45,
-          stagger: 0.06,
-          delay: 0.12,
-          ease: 'power2.out',
           clearProps: 'transform',
         });
       });
@@ -75,6 +63,8 @@ export default function DepartmentPage({
   return (
     <main
       ref={pageRef}
+      id="main-content"
+      tabIndex={-1}
       className="branch-page"
       style={{ '--dept-accent': dept.accent }}
     >
@@ -90,11 +80,11 @@ export default function DepartmentPage({
             onClick={onBackHome}
           >
             <ArrowLeft size={15} />
-            <span>All 9 Branches</span>
+            <span>All {departments.length} Branches</span>
           </button>
 
           <div className="branch-switcher" role="navigation" aria-label="Switch Department Fest">
-            {DEPARTMENT_FESTS.map((item) => (
+            {departments.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -119,7 +109,7 @@ export default function DepartmentPage({
           <div>
             <div className="branch-badge-row">
               <span className="dept-cell__badge">Department of {dept.deptCode}</span>
-              <span className="branch-dates-chip">January 7 - 9, 2027</span>
+              <span className="branch-dates-chip">{content.meta.dates}</span>
             </div>
 
             <h1 className="branch-hero__title">{dept.festName}</h1>
@@ -158,9 +148,13 @@ export default function DepartmentPage({
             </div>
           </div>
 
-          <TiltedCard className="branch-holo-panel" maxTilt={8}>
+          <TiltedCard className="branch-holo-panel">
             <div className="branch-holo-panel__ring" aria-hidden="true" />
-            <div className="branch-holo-panel__emblem">
+            <div
+              className={`branch-holo-panel__emblem ${
+                dept.logo ? 'has-logo' : ''
+              }`}
+            >
               <DeptEmblem dept={dept} />
             </div>
             <div className="branch-holo-panel__stats">
@@ -170,11 +164,11 @@ export default function DepartmentPage({
               </div>
               <div>
                 <strong>{dept.totalPrize}</strong>
-                <span>Prize Pool</span>
+                <span>Prize pool</span>
               </div>
               <div>
                 <strong>{dept.deptCode}</strong>
-                <span>Hosting Wing</span>
+                <span>Hosting wing</span>
               </div>
             </div>
             <p className="branch-holo-panel__note">
@@ -190,10 +184,7 @@ export default function DepartmentPage({
           <div className="branch-faculty-grid">
             <div className="branch-hod-card">
               <div className="branch-hod-card__head">
-                <span className="section-pill">
-                  <GraduationCap size={14} />
-                  Head of Department
-                </span>
+                <span className="section-pill">Head of department</span>
                 <a
                   href={dept.deptUrl}
                   target="_blank"
@@ -219,10 +210,7 @@ export default function DepartmentPage({
             </div>
 
             <div className="branch-faculty-panel">
-              <span className="section-pill">
-                <Users size={14} />
-                Department Faculty Leadership
-              </span>
+              <span className="section-pill">Department faculty</span>
               <p className="branch-faculty-sub">
                 Senior faculty members mentoring students in the Department of{' '}
                 {dept.deptName}, as listed on the official ANITS website.
@@ -245,17 +233,13 @@ export default function DepartmentPage({
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-pill">
-                <Images size={14} />
-                {dept.festName} Gallery
-              </span>
+              <span className="section-pill">{dept.festName} gallery</span>
               <h2 className="section-header__title">Moments from {dept.festName}</h2>
             </div>
           </div>
           <PhotoGallery
             photos={DEPT_GALLERIES[dept.id] || []}
-            placeholderCount={4}
-            label={`${dept.festName} gallery`}
+            label={dept.festName}
           />
         </div>
       </section>
@@ -265,12 +249,9 @@ export default function DepartmentPage({
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="section-pill">
-                <Layers size={14} />
-                Interactive Event Directory
-              </span>
+              <span className="section-pill">Event directory</span>
               <h2 className="section-header__title">
-                {dept.festName} Competitions &amp; Rules
+                {dept.festName} competitions and rules
               </h2>
               <p className="section-header__sub">
                 Filter by festival day, expand any competition card to inspect
@@ -279,7 +260,7 @@ export default function DepartmentPage({
             </div>
 
             <div className="schedule-tabs" role="tablist" aria-label="Filter branch events by day">
-              {DAY_FILTERS.map((day) => (
+              {dayFilters.map((day) => (
                 <button
                   key={day}
                   type="button"
@@ -394,7 +375,7 @@ export default function DepartmentPage({
               <span>Jump directly to another ANITS department page</span>
             </div>
             <div className="branch-next-links">
-              {DEPARTMENT_FESTS.filter((d) => d.id !== dept.id)
+              {departments.filter((d) => d.id !== dept.id)
                 .slice(0, 4)
                 .map((other) => (
                   <button

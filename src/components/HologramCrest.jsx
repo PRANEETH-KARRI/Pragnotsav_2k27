@@ -10,10 +10,12 @@ export default function HologramCrest({ resolvedTheme }) {
   const slides = [
     {
       id: 'anits',
-      src: '/assets/anits-jubilee-holo.png',
-      alt: 'ANITS Silver Jubilee 25 Years Hologram',
+      src: '/assets/anits-jubilee-holo.webp',
+      width: 512,
+      height: 512,
+      alt: 'ANITS Silver Jubilee 25 years emblem',
       title: 'ANITS Silver Jubilee',
-      subtitle: '25 Years of Academic Excellence',
+      subtitle: '25 years of academic excellence',
       accentColor: resolvedTheme === 'light' ? '#0284C7' : '#22D3EE',
       isCouncilLight: false,
     },
@@ -21,9 +23,11 @@ export default function HologramCrest({ resolvedTheme }) {
       id: 'council',
       src:
         resolvedTheme === 'light'
-          ? '/assets/student-council-logo.jpg'
-          : '/assets/student-council-holo.png',
-      alt: 'ANITS Student Council Hologram',
+          ? '/assets/student-council-logo.webp'
+          : '/assets/student-council-holo.webp',
+      width: resolvedTheme === 'light' ? 280 : 232,
+      height: resolvedTheme === 'light' ? 420 : 360,
+      alt: 'ANITS Student Council emblem',
       title: 'ANITS Student Council',
       subtitle: 'Organizer of Pragnotsav 2K27',
       accentColor: resolvedTheme === 'light' ? '#7C3AED' : '#C084FC',
@@ -63,7 +67,7 @@ export default function HologramCrest({ resolvedTheme }) {
   const currentSlide = slides[activeIndex];
 
   return (
-    <aside className="holo-stage" aria-label="Institutional Hologram Showcase">
+    <aside className="holo-stage" aria-label="ANITS and Student Council emblems">
       <div
         ref={cardRef}
         className="holo-card holo-card--large is-orbiting"
@@ -91,7 +95,7 @@ export default function HologramCrest({ resolvedTheme }) {
             className="holo-slider-track"
             style={{ transform: `translateX(-${activeIndex * 100}%)` }}
           >
-            {slides.map((slide) => (
+            {slides.map((slide, idx) => (
               <div
                 key={slide.id}
                 className="holo-slide"
@@ -107,6 +111,11 @@ export default function HologramCrest({ resolvedTheme }) {
                     <img
                       src={slide.src}
                       alt={slide.alt}
+                      width={slide.width}
+                      height={slide.height}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
                       className={slide.isCouncilLight ? 'multiply-on-light' : ''}
                     />
                   </div>

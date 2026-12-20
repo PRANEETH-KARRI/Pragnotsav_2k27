@@ -3,10 +3,9 @@ import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 /*
  * Photo grid with a lightbox.
- * With no photos yet, it shows `placeholderCount` empty slots so the
- * layout is ready and the page does not look broken.
+ * With no photos yet, it shows one quiet line instead of a grid of empty tiles.
  */
-export default function PhotoGallery({ photos = [], placeholderCount = 6, label = 'Gallery' }) {
+export default function PhotoGallery({ photos = [], label = 'Gallery' }) {
   const [openIndex, setOpenIndex] = useState(null);
   const hasPhotos = photos.length > 0;
 
@@ -29,13 +28,9 @@ export default function PhotoGallery({ photos = [], placeholderCount = 6, label 
 
   if (!hasPhotos) {
     return (
-      <div className="gallery-grid" aria-label={`${label}: photos coming soon`}>
-        {Array.from({ length: placeholderCount }).map((_, i) => (
-          <div key={i} className="gallery-slot gallery-slot--empty" aria-hidden="true">
-            <Camera size={22} />
-            <span>Photo coming soon</span>
-          </div>
-        ))}
+      <div className="gallery-empty" role="note" aria-label={`${label}: photos coming soon`}>
+        <Camera size={18} aria-hidden="true" />
+        <p>Photos from {label} will be added here soon.</p>
       </div>
     );
   }

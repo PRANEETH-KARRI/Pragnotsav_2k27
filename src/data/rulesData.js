@@ -64,7 +64,7 @@ export const GENERAL_RULES = [
     icon: 'award',
     rules: [
       'Every participant who attends gets a participation certificate.',
-      'Winners are announced at the Day 03 valedictory ceremony.',
+      'Winners are announced at the Day 02 valedictory ceremony.',
       'Prize money is paid as per the organising committee’s process.',
     ],
   },

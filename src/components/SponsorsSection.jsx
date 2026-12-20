@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Award, Building2, Cpu, Handshake, ShieldCheck } from 'lucide-react';
-import { FEST_META, SPONSORS } from '../data/festData';
+import { ArrowUpRight, Award, Building2, Cpu, ShieldCheck } from 'lucide-react';
+import { useContent } from '../content/ContentContext';
 import TiltedCard from './TiltedCard';
 
 const SPONSOR_TIERS = ['All Partners', 'Title & Platinum', 'Technology & Community'];
@@ -14,27 +14,29 @@ const TIER_ICONS = {
 };
 
 export default function SponsorsSection() {
+  const { content } = useContent();
+  const { meta, sponsors } = content;
   const [activeTier, setActiveTier] = useState('All Partners');
 
   const visibleSponsors = useMemo(() => {
-    if (activeTier === 'All Partners') return SPONSORS;
+    if (activeTier === 'All Partners') return sponsors;
     if (activeTier === 'Title & Platinum') {
-      return SPONSORS.filter(
+      return sponsors.filter(
         (s) => s.tier === 'Title Sponsor' || s.tier === 'Platinum Partner'
       );
     }
-    return SPONSORS.filter(
+    return sponsors.filter(
       (s) => s.tier !== 'Title Sponsor' && s.tier !== 'Platinum Partner'
     );
-  }, [activeTier]);
+  }, [activeTier, sponsors]);
 
   return (
     <section id="sponsors" className="section">
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="section-pill">Symposium Patrons</span>
-            <h2 className="section-header__title">Sponsors &amp; Partners</h2>
+            <span className="section-pill">Symposium patrons</span>
+            <h2 className="section-header__title">Sponsors and partners</h2>
             <p className="section-header__sub">
               Industry partners and institutional guilds powering Pragnotsav 2K27
               competitions, hardware arenas, and Silver Jubilee awards.
@@ -65,7 +67,6 @@ export default function SponsorsSection() {
                 key={sponsor.id}
                 className="sponsor-card"
                 style={{ '--sponsor-accent': sponsor.accent }}
-                maxTilt={6}
               >
                 <div className="sponsor-card__top">
                   <div className="sponsor-card__mark">
@@ -83,17 +84,14 @@ export default function SponsorsSection() {
 
         <div className="become-sponsor-banner">
           <div className="become-sponsor-banner__copy">
-            <span className="section-pill">
-              <Handshake size={14} />
-              Partnership Opportunities
-            </span>
-            <h3>Become a Pragnotsav 2K27 Sponsor</h3>
+            <span className="section-pill">Partnership opportunities</span>
+            <h3>Become a Pragnotsav 2K27 sponsor</h3>
             <p className="become-sponsor-banner__desc">
-              Partner with {FEST_META.institution} across Title, Platinum, and Track Sponsorship tiers to mentor student innovators, showcase developer platforms, and power India-wide engineering competitions.
+              Partner with {meta.institution} across Title, Platinum, and Track Sponsorship tiers to mentor student innovators, showcase developer platforms, and power India-wide engineering competitions.
             </p>
           </div>
           <a
-            href={`mailto:${FEST_META.email}?subject=Sponsorship%20Inquiry%20-%20Pragnotsav%202K27`}
+            href={`mailto:${meta.email}?subject=Sponsorship%20Inquiry%20-%20Pragnotsav%202K27`}
             className="btn btn--fest-cta"
           >
             <span>Become a Sponsor</span>

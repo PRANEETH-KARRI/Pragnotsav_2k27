@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, School, Trophy, Users } from 'lucide-react';
-import { HOME_STATS } from '../data/statsData';
-
-const ICONS = { users: Users, school: School, eye: Eye, trophy: Trophy };
+import { useContent } from '../content/ContentContext';
 
 const format = (n) => Math.round(n).toLocaleString('en-IN');
 
@@ -32,11 +29,9 @@ function useCountUp(target, start, duration = 1400) {
 }
 
 function Stat({ stat, start }) {
-  const Icon = ICONS[stat.icon] || Users;
   const value = useCountUp(stat.value, start);
   return (
     <div className="stat-tile">
-      <Icon size={18} className="stat-tile__icon" aria-hidden="true" />
       <strong className="stat-tile__value">
         {format(value)}
         {stat.suffix}
@@ -48,7 +43,20 @@ function Stat({ stat, start }) {
 
 export default function StatsBand() {
   const ref = useRef(null);
+  const { content } = useContent();
+  const { departments, homeStats } = content;
   const [inView, setInView] = useState(false);
+
+  // Competitions and department count always follow the live data.
+  const eventCount = departments.reduce(
+    (sum, dept) => sum + dept.events.length,
+    0
+  );
+  const stats = homeStats.map((stat) => {
+    if (stat.id === 'events') return { ...stat, value: eventCount };
+    if (stat.id === 'departments') return { ...stat, value: departments.length };
+    return stat;
+  });
 
   useEffect(() => {
     const el = ref.current;
@@ -69,7 +77,7 @@ export default function StatsBand() {
   return (
     <section className="stats-band" aria-label="Pragnotsav in numbers">
       <div ref={ref} className="container stats-band__grid">
-        {HOME_STATS.map((stat) => (
+        {stats.map((stat) => (
           <Stat key={stat.id} stat={stat} start={inView} />
         ))}
       </div>

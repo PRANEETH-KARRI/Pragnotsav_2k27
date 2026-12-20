@@ -10,6 +10,8 @@ const THEME_OPTIONS = [
 export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -18,7 +20,10 @@ export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
       }
     }
     function handleEscape(e) {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      const hadFocus = wrapRef.current && wrapRef.current.contains(document.activeElement);
+      setOpen(false);
+      if (hadFocus && buttonRef.current) buttonRef.current.focus();
     }
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEscape);
@@ -28,6 +33,31 @@ export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!open || !menuRef.current) return;
+    const items = [...menuRef.current.querySelectorAll('[role="menuitemradio"]')];
+    const selected = items.find((item) => item.getAttribute('aria-checked') === 'true');
+    (selected || items[0])?.focus();
+  }, [open]);
+
+  function handleMenuKeyDown(e) {
+    if (!menuRef.current) return;
+    const items = [...menuRef.current.querySelectorAll('[role="menuitemradio"]')];
+    const currentIndex = items.indexOf(document.activeElement);
+    if (currentIndex === -1) return;
+    let nextIndex = currentIndex;
+    if (e.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
+    else if (e.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = items.length - 1;
+    else if (e.key === 'Tab') {
+      setOpen(false);
+      return;
+    } else return;
+    e.preventDefault();
+    items[nextIndex].focus();
+  }
+
   const current =
     THEME_OPTIONS.find((opt) => opt.id === themeMode) || THEME_OPTIONS[2];
   const ActiveIcon = current.icon;
@@ -35,6 +65,7 @@ export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
   return (
     <div ref={wrapRef} className="theme-switcher">
       <button
+        ref={buttonRef}
         type="button"
         className="btn btn--outline btn--sm theme-switcher__btn"
         aria-haspopup="menu"
@@ -47,7 +78,13 @@ export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
       </button>
 
       {open && (
-        <div className="theme-menu" role="menu" aria-label="Choose color theme">
+        <div
+          ref={menuRef}
+          className="theme-menu"
+          role="menu"
+          aria-label="Choose color theme"
+          onKeyDown={handleMenuKeyDown}
+        >
           {THEME_OPTIONS.map((option) => {
             const Icon = option.icon;
             const isSelected = option.id === themeMode;

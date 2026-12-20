@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bookmark, Menu, X } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 
@@ -20,14 +20,25 @@ export default function Header({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const progressRef = useRef(null);
 
   useEffect(() => {
     function handleScroll() {
       setIsScrolled(window.scrollY > 60);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
     }
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   function handleNavClick(e, sectionId) {
@@ -99,6 +110,7 @@ export default function Header({
           </button>
         </div>
       </div>
+      <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
     </header>
   );
 }
