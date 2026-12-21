@@ -54,7 +54,6 @@ function Field({ label, value, onChange, multiline = false, rows = 3, hint }) {
 }
 
 function SysAdminLogin({ onLogin, onExit }) {
-  const [email, setEmail] = useState(SYS_ADMIN_EMAIL);
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +64,7 @@ function SysAdminLogin({ onLogin, onExit }) {
     setError('');
     setSubmitting(true);
     try {
-      const { user, error: signInError } = await signInSysAdmin(email, password);
+      const { user, error: signInError } = await signInSysAdmin(SYS_ADMIN_EMAIL, password);
       if (signInError || !user) {
         setError(signInError || 'Invalid Sys Admin credentials.');
         return;
@@ -88,16 +87,14 @@ function SysAdminLogin({ onLogin, onExit }) {
           Sign in with your single authorized Pragnotsav 2K27 Sys Admin account to manage fest content and sync changes to Supabase.
         </p>
 
-        <label className="admin-field">
-          <span className="admin-field__label">Sys Admin Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            required
-          />
-        </label>
+        <input
+          type="text"
+          name="username"
+          value={SYS_ADMIN_EMAIL}
+          autoComplete="username"
+          readOnly
+          hidden
+        />
         <label className="admin-field">
           <span className="admin-field__label">Password</span>
           <input
@@ -118,11 +115,6 @@ function SysAdminLogin({ onLogin, onExit }) {
         <button type="submit" className="btn btn--neon admin-submit" disabled={submitting}>
           {submitting ? 'Verifying...' : 'Sign in as Sys Admin'}
         </button>
-
-        <p className="admin-hint">
-          Restricted to single authorized Sys Admin user:{' '}
-          <strong>{SYS_ADMIN_EMAIL}</strong>. Authenticated via Supabase Auth.
-        </p>
 
         <button type="button" className="btn btn--outline btn--sm" onClick={onExit}>
           <ArrowLeft size={15} />
