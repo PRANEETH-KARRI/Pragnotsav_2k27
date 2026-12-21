@@ -90,6 +90,15 @@ Last updated: December 21, 2026
 - Deleted unused `src/styles/tokens.json` and `public/assets/student-council-logo.webp`, removed dead `.multiply-on-light` CSS / `isCouncilLight` code and unused constant exports, and configured `manualChunks` (`vendor`, `motion`, `supabase`) in `vite.config.js` so `npm run build` finishes with zero warnings.
 - Verified with `npm run build` (`vite v6.4.6`), `graphify update .`, and browser QA across Home, `#/fest/*`, and `#/admin` in Desktop and Mobile viewports.
 
+### Sys Admin login and intro (December 21, 2026)
+- Sys Admin sign-in at `/sys-admin` is password-only. The authorized email is sent automatically.
+- Intro rebuilt as a night cloud drop: through the clouds, out over Visakhapatnam, tracking up NH16 to Sangivalasa, then a top-view lock on the ANITS campus (about 10 s, skippable). Map and campus are stylised, not satellite imagery.
+
+### All content in Supabase
+- Rules (participation steps, general rule groups) and section banner cards moved into the content model, so every content block now lives in the single `fest_content` row.
+- New Sys Admin tabs: Rules and guide, Section banners.
+- Supabase starts with no row. The first Sys Admin sign-in pushes the full existing dataset automatically; "Sync Supabase" pushes it again at any time.
+
 ### Git
 - Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).
 - Pushed right-click, coordinators and branch theme changes in commit `f37812f` (December 21, 2026).
@@ -97,8 +106,7 @@ Last updated: December 21, 2026
 
 ## Open Items
 
-- Run `supabase/schema.sql` in the Supabase SQL Editor to create `public.fest_content` so live Supabase reads/writes succeed (without it, browser fetches log an expected HTTP 404 and fall back to local storage).
-- Admin login remains client-side until authentication is moved to Supabase Auth / server enforcement.
+- `public.fest_content` exists but is empty until the Sys Admin signs in once (auto-seed). Confirm a row exists afterwards.
 - Replace mock sponsor names in admin.
 - Replace sample footfall and college numbers in admin.
 - LinkedIn footer link still points to `https://www.linkedin.com/school/anits-visakhapatnam/`. Need the real Pragnotsav page URL.

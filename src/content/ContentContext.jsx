@@ -19,6 +19,8 @@ import {
 } from '../data/festData';
 import { HOME_STATS } from '../data/statsData';
 import { DEPT_GALLERIES, FEST_GALLERY } from '../data/galleryData';
+import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
+import { SECTION_CARDS } from '../data/sectionCards';
 import {
   fetchSiteContent,
   isSupabaseConfigured,
@@ -65,6 +67,11 @@ function buildMockContent() {
       ])
     ),
     socials: { ...SOCIAL_LINKS },
+    participationSteps: PARTICIPATION_STEPS.map((step) => ({ ...step })),
+    generalRules: GENERAL_RULES.map((group) => ({ ...group, rules: [...group.rules] })),
+    sectionCards: Object.fromEntries(
+      Object.entries(SECTION_CARDS).map(([id, card]) => [id, { ...card }])
+    ),
   };
 }
 
@@ -89,6 +96,14 @@ function mergeContentSnapshot(base, saved) {
           return next;
         })
       );
+    } else if (key === 'sectionCards' && saved[key] && typeof saved[key] === 'object') {
+      const mergedCards = { ...base.sectionCards };
+      for (const [id, card] of Object.entries(saved.sectionCards)) {
+        if (card && typeof card === 'object') {
+          mergedCards[id] = { ...(base.sectionCards[id] || {}), ...card };
+        }
+      }
+      merged.sectionCards = mergedCards;
     } else if (key === 'deptGalleries' && saved[key] && typeof saved[key] === 'object') {
       const mergedGalleries = { ...base.deptGalleries };
       for (const [deptId, list] of Object.entries(saved.deptGalleries)) {
@@ -122,6 +137,8 @@ export function ContentProvider({ children }) {
     isSupabaseConfigured ? 'connecting' : 'local-only'
   );
   const [syncError, setSyncError] = useState(null);
+  // True when Supabase has no row yet, or the row is missing newer content keys.
+  const [remoteNeedsSeed, setRemoteNeedsSeed] = useState(false);
   const pendingPushRef = useRef(false);
 
   // Keep fast local browser copy in sync.
@@ -144,10 +161,13 @@ export function ContentProvider({ children }) {
 
       if (res.status === 'connected') {
         if (res.payload) {
-          setContent(mergeContentSnapshot(buildMockContent(), res.payload));
+          const base = buildMockContent();
+          setContent(mergeContentSnapshot(base, res.payload));
           setSyncStatus('synced');
+          setRemoteNeedsSeed(Object.keys(base).some((key) => !(key in res.payload)));
         } else {
           setSyncStatus('connected');
+          setRemoteNeedsSeed(true);
         }
         setSyncError(null);
       } else if (res.status === 'setup-needed') {
@@ -174,6 +194,7 @@ export function ContentProvider({ children }) {
       if (res.status === 'synced') {
         setSyncStatus('synced');
         setSyncError(null);
+        setRemoteNeedsSeed(false);
       } else if (res.status === 'setup-needed') {
         setSyncStatus('setup-needed');
         setSyncError(res.error);
@@ -212,6 +233,7 @@ export function ContentProvider({ children }) {
     if (res.status === 'synced') {
       setSyncStatus('synced');
       setSyncError(null);
+      setRemoteNeedsSeed(false);
     } else if (res.status === 'setup-needed') {
       setSyncStatus('setup-needed');
       setSyncError(res.error);
@@ -230,8 +252,9 @@ export function ContentProvider({ children }) {
       syncStatus,
       syncError,
       syncNow,
+      remoteNeedsSeed,
     }),
-    [content, updateContent, resetContent, syncStatus, syncError, syncNow]
+    [content, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

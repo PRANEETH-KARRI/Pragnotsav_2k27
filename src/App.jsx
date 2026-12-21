@@ -89,51 +89,6 @@ function isSysAdminRoute() {
   );
 }
 
-const SECTION_CUT_CARDS = {
-  top: {
-    kicker: 'Silver Jubilee edition',
-    title: 'Pragnotsav 2K27',
-    meta: 'ANITS · January 7 to 8, 2027',
-    watermark: '2K27',
-  },
-  departments: {
-    kicker: 'Silver Jubilee Showcase',
-    title: 'Pragnotsav 2K27',
-    meta: 'ANITS · Nine Wings, One Fest',
-    watermark: '2K27',
-  },
-  schedule: {
-    kicker: 'Plan your two days',
-    title: 'Schedule',
-    meta: 'January 7 to 8, 2027',
-    watermark: '2 DAYS',
-  },
-  rules: {
-    kicker: 'Know before you go',
-    title: 'Rules and guide',
-    meta: 'General rules for every department fest',
-    watermark: 'RULES',
-  },
-  gallery: {
-    kicker: 'Fest moments',
-    title: 'Gallery',
-    meta: 'Pictures from Pragnotsav 2K27',
-    watermark: 'GALLERY',
-  },
-  sponsors: {
-    kicker: 'Our partners',
-    title: 'Sponsors',
-    meta: 'Industry and alumni partners',
-    watermark: 'PARTNERS',
-  },
-  about: {
-    kicker: 'Delegate guide',
-    title: 'About and FAQ',
-    meta: '25 years of ANITS',
-    watermark: 'FAQ',
-  },
-};
-
 const REMEMBER_STORAGE_KEY = 'pragnotsav_2k27_dates_remembered';
 const THEME_STORAGE_KEY = 'pragnotsav_2k27_theme';
 const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
@@ -202,7 +157,7 @@ export default function App() {
   const lenisRef = useRef(null);
   const transitionRef = useRef(null);
   const { content } = useContent();
-  const { meta, departments, scheduleDays, experiences } = content;
+  const { meta, departments, scheduleDays, experiences, sectionCards } = content;
   const calendarUrl = useMemo(() => buildCalendarUrl(meta), [meta]);
   const [themeMode, setThemeMode] = useState(() => {
     try {
@@ -504,7 +459,7 @@ export default function App() {
       };
 
       if (wasInBranch) {
-        const card = { ...(SECTION_CUT_CARDS[targetId] || SECTION_CUT_CARDS.top) };
+        const card = { ...(sectionCards[targetId] || sectionCards.top) };
         if (targetId === 'top' || targetId === 'schedule') {
           card.meta = meta.dates;
         }
@@ -517,7 +472,7 @@ export default function App() {
         revealHome();
       }
     },
-    [activeBranchId, runPageCut, meta.dates]
+    [activeBranchId, runPageCut, meta.dates, sectionCards]
   );
 
   const activeBranchDept = useMemo(

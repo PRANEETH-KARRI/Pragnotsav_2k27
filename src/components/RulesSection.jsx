@@ -1,5 +1,5 @@
-import { ArrowRight, Award, ShieldCheck, Ticket, Trophy } from 'lucide-react';
-import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
+import { ArrowRight, Award, ScrollText, ShieldCheck, Ticket, Trophy } from 'lucide-react';
+import { useContent } from '../content/ContentContext';
 
 const RULE_ICONS = {
   ticket: Ticket,
@@ -9,6 +9,9 @@ const RULE_ICONS = {
 };
 
 export default function RulesSection({ onNavigateHomeSection }) {
+  const { content } = useContent();
+  const { participationSteps, generalRules } = content;
+
   return (
     <section id="rules" className="section">
       <div className="container">
@@ -24,8 +27,8 @@ export default function RulesSection({ onNavigateHomeSection }) {
         </div>
 
         <ol className="steps-row">
-          {PARTICIPATION_STEPS.map((step, i) => (
-            <li key={step.title} className="step-card">
+          {participationSteps.map((step, i) => (
+            <li key={i} className="step-card">
               <span className="step-card__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
@@ -34,17 +37,17 @@ export default function RulesSection({ onNavigateHomeSection }) {
         </ol>
 
         <div className="rules-grid">
-          {GENERAL_RULES.map((group) => {
+          {generalRules.map((group, groupIndex) => {
             const Icon = RULE_ICONS[group.icon] || ScrollText;
             return (
-              <article key={group.id} className="rules-card">
+              <article key={group.id || groupIndex} className="rules-card">
                 <h3 className="rules-card__title">
                   <Icon size={18} />
                   {group.title}
                 </h3>
                 <ul className="rules-card__list">
-                  {group.rules.map((rule) => (
-                    <li key={rule}>{rule}</li>
+                  {(group.rules || []).filter((rule) => String(rule).trim()).map((rule, ruleIndex) => (
+                    <li key={ruleIndex}>{rule}</li>
                   ))}
                 </ul>
               </article>
