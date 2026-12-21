@@ -72,8 +72,14 @@ function buildMockContent() {
     sectionCards: Object.fromEntries(
       Object.entries(SECTION_CARDS).map(([id, card]) => [id, { ...card }])
     ),
+    // Sys Admin kill switch: when on, the public site shows a blank screen
+    // (optionally with a title, message and images) instead of the website.
+    siteControl: { killSwitch: false, title: '', message: '', images: [] },
   };
 }
+
+// How long visitors wait for Supabase before falling back to the cached copy.
+const REMOTE_WAIT_MS = 2500;
 
 const MOCK_CONTENT = buildMockContent();
 
@@ -81,7 +87,7 @@ function mergeContentSnapshot(base, saved) {
   if (!saved || typeof saved !== 'object') return base;
   const merged = { ...base };
   for (const key of Object.keys(base)) {
-    if (key === 'meta' || key === 'socials') {
+    if (key === 'meta' || key === 'socials' || key === 'siteControl') {
       if (saved[key] && typeof saved[key] === 'object') {
         merged[key] = { ...base[key], ...saved[key] };
       }
@@ -139,6 +145,9 @@ export function ContentProvider({ children }) {
   const [syncError, setSyncError] = useState(null);
   // True when Supabase has no row yet, or the row is missing newer content keys.
   const [remoteNeedsSeed, setRemoteNeedsSeed] = useState(false);
+  // False until the first Supabase answer (or timeout), so a kill switch set
+  // remotely applies before any of the website is shown.
+  const [remoteReady, setRemoteReady] = useState(!isSupabaseConfigured);
   const pendingPushRef = useRef(false);
 
   // Keep fast local browser copy in sync.
@@ -155,9 +164,13 @@ export function ContentProvider({ children }) {
     let cancelled = false;
     if (!isSupabaseConfigured) return undefined;
 
+    const readyTimer = window.setTimeout(() => setRemoteReady(true), REMOTE_WAIT_MS);
+
     (async () => {
       const res = await fetchSiteContent();
       if (cancelled) return;
+      window.clearTimeout(readyTimer);
+      setRemoteReady(true);
 
       if (res.status === 'connected') {
         if (res.payload) {
@@ -181,7 +194,24 @@ export function ContentProvider({ children }) {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(readyTimer);
     };
+  }, []);
+
+  // When a visitor comes back to the tab, pick up a kill switch change.
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const res = await fetchSiteContent();
+      if (res.status !== 'connected' || !res.payload?.siteControl) return;
+      setContent((prev) => ({
+        ...prev,
+        siteControl: { ...prev.siteControl, ...res.payload.siteControl },
+      }));
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
 
   // Debounced auto-save to Supabase whenever content is edited or reset.
@@ -253,8 +283,9 @@ export function ContentProvider({ children }) {
       syncError,
       syncNow,
       remoteNeedsSeed,
+      remoteReady,
     }),
-    [content, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed]
+    [content, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

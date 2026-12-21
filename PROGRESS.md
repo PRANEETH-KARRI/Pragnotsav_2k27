@@ -99,6 +99,11 @@ Last updated: December 21, 2026
 - New Sys Admin tabs: Rules and guide, Section banners.
 - Supabase starts with no row. The first Sys Admin sign-in pushes the full existing dataset automatically; "Sync Supabase" pushes it again at any time.
 
+### Kill switch and Sys Admin layout
+- Sys Admin "Kill switch" section turns the public website off (blank black screen) or back on. Optional title, message and images show on the blank screen. `/sys-admin` always stays available.
+- Visitors wait up to 2.5 s for the live Supabase setting before anything renders, so a kill switch never flashes the site; they also pick up changes when returning to the tab.
+- Sys Admin reorganised: grouped sidebar (Site, Fest, Departments, Media, Information, Appearance, Danger zone), section title and description, clean header with save status, no email shown.
+
 ### Git
 - Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).
 - Pushed right-click, coordinators and branch theme changes in commit `f37812f` (December 21, 2026).

@@ -32,6 +32,7 @@ import MouseEffects from './components/MouseEffects';
 import IntroCurtain from './components/IntroCurtain';
 import PageTransition from './components/PageTransition';
 import Footer from './components/Footer';
+import KillScreen from './components/KillScreen';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -156,8 +157,10 @@ export default function App() {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
   const transitionRef = useRef(null);
-  const { content } = useContent();
-  const { meta, departments, scheduleDays, experiences, sectionCards } = content;
+  const { content, remoteReady } = useContent();
+  const { meta, departments, scheduleDays, experiences, sectionCards, siteControl } = content;
+  // The website itself is only on screen once live settings are known and the kill switch is off.
+  const siteVisible = remoteReady && !siteControl?.killSwitch;
   const calendarUrl = useMemo(() => buildCalendarUrl(meta), [meta]);
   const [themeMode, setThemeMode] = useState(() => {
     try {
@@ -320,7 +323,7 @@ export default function App() {
 
   useGSAP(
     () => {
-      if (activeBranchId || !introDone) return;
+      if (activeBranchId || !introDone || !siteVisible) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // One short fade and rise for the main content on load.
@@ -377,7 +380,7 @@ export default function App() {
         });
       });
     },
-    { scope: rootRef, dependencies: [activeBranchId, introDone], revertOnUpdate: true }
+    { scope: rootRef, dependencies: [activeBranchId, introDone, siteVisible], revertOnUpdate: true }
   );
 
   const runPageCut = useCallback((options) => {
@@ -557,6 +560,15 @@ export default function App() {
         />
       </Suspense>
     );
+  }
+
+  // Wait for the live Supabase settings so a kill switch never flashes the site.
+  if (!remoteReady) {
+    return <div className="site-gate" aria-busy="true" />;
+  }
+
+  if (siteControl?.killSwitch) {
+    return <KillScreen control={siteControl} />;
   }
 
   return (

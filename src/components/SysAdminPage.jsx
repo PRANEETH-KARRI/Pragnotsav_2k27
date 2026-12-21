@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Cloud,
+  ExternalLink,
   Eye,
   Image as ImageIcon,
   Lock,
   LogOut,
   Plus,
+  Power,
+  PowerOff,
   RotateCcw,
   Trash2,
   Upload,
@@ -21,17 +24,52 @@ import {
 import { useContent } from '../content/ContentContext';
 import '../styles/admin.css';
 
-const TABS = [
-  { id: 'fest', label: 'Fest details' },
-  { id: 'departments', label: 'Departments and events' },
-  { id: 'schedule', label: 'Schedule' },
-  { id: 'experiences', label: 'Experiences' },
-  { id: 'sponsors', label: 'Sponsors' },
-  { id: 'photos', label: 'Photos & gallery' },
-  { id: 'faq', label: 'FAQ and legacy' },
-  { id: 'rules', label: 'Rules and guide' },
-  { id: 'banners', label: 'Section banners' },
+const NAV_GROUPS = [
+  {
+    label: 'Site',
+    items: [
+      { id: 'kill', label: 'Kill switch', desc: 'Take the public website offline, or bring it back.' },
+    ],
+  },
+  {
+    label: 'Fest',
+    items: [
+      { id: 'fest', label: 'Fest details', desc: 'Name, dates, venue, contact, social links and home page stats.' },
+      { id: 'schedule', label: 'Schedule', desc: 'The day-by-day timeline of the fest.' },
+      { id: 'experiences', label: 'Experiences', desc: 'The campus experiences strip on the home page.' },
+    ],
+  },
+  {
+    label: 'Departments',
+    items: [
+      { id: 'departments', label: 'Departments and events', desc: 'Each department fest, its people and its competitions.' },
+    ],
+  },
+  {
+    label: 'Media',
+    items: [
+      { id: 'photos', label: 'Photos and gallery', desc: 'The home gallery and every department gallery.' },
+    ],
+  },
+  {
+    label: 'Information',
+    items: [
+      { id: 'sponsors', label: 'Sponsors', desc: 'Partners shown in the sponsors section.' },
+      { id: 'faq', label: 'FAQ and legacy', desc: 'Questions and answers, and the Silver Jubilee stats.' },
+      { id: 'rules', label: 'Rules and guide', desc: 'Participation steps and the general rules.' },
+    ],
+  },
+  {
+    label: 'Appearance',
+    items: [
+      { id: 'banners', label: 'Section banners', desc: 'Full-screen cards shown when moving between sections.' },
+    ],
+  },
 ];
+
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) =>
+  group.items.map((item) => ({ ...item, group: group.label }))
+);
 
 const RULE_ICON_OPTIONS = ['ticket', 'trophy', 'shield', 'award'];
 
@@ -890,6 +928,184 @@ function readCompressedImage(file) {
   });
 }
 
+function KillSwitchPanel({ content, updateContent }) {
+  const control = content.siteControl || { killSwitch: false, title: '', message: '', images: [] };
+  const images = control.images || [];
+  const [uploading, setUploading] = useState(false);
+  const isOff = Boolean(control.killSwitch);
+
+  const setControl = (patch) =>
+    updateContent('siteControl', (prev = {}) => ({ ...prev, ...patch }));
+  const setImages = (updater) =>
+    updateContent('siteControl', (prev = {}) => ({ ...prev, images: updater(prev.images || []) }));
+
+  function toggle() {
+    if (!isOff) {
+      if (!window.confirm('Turn the kill switch ON? Visitors will see a blank screen instead of the website.')) return;
+      setControl({ killSwitch: true });
+    } else {
+      setControl({ killSwitch: false });
+    }
+  }
+
+  async function handleFilesSelected(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploaded = await Promise.all(
+        files.map(async (file, idx) => ({
+          id: `kill-${Date.now()}-${idx}`,
+          src: await readCompressedImage(file),
+          caption: '',
+        }))
+      );
+      setImages((prev) => [...prev, ...uploaded.filter((img) => img.src)]);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  const addImageUrl = () =>
+    setImages((prev) => [...prev, { id: `kill-${Date.now()}`, src: '', caption: '' }]);
+  const updateImage = (index, patch) =>
+    setImages((prev) => prev.map((img, i) => (i === index ? { ...img, ...patch } : img)));
+  const removeImage = (index) => {
+    if (!window.confirm('Remove this image from the kill switch screen?')) return;
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  };
+  const moveImage = (index, dir) =>
+    setImages((prev) => {
+      const next = [...prev];
+      const target = index + dir;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+
+  return (
+    <div className="admin-panel">
+      <div className={`admin-kill ${isOff ? 'is-off' : 'is-live'}`}>
+        <div className="admin-kill__status">
+          <span className="admin-kill__dot" aria-hidden="true" />
+          <div>
+            <h2 className="admin-kill__title">
+              {isOff ? 'Website is off' : 'Website is live'}
+            </h2>
+            <p className="admin-kill__desc">
+              {isOff
+                ? 'Visitors see the blank screen below instead of the website. Sys Admin stays available.'
+                : 'Visitors see the full Pragnotsav 2K27 website.'}
+            </p>
+          </div>
+        </div>
+        <div className="admin-kill__actions">
+          <button
+            type="button"
+            className={`btn btn--sm ${isOff ? 'btn--neon' : 'btn--crimson'}`}
+            onClick={toggle}
+            aria-pressed={isOff}
+          >
+            {isOff ? <Power size={15} /> : <PowerOff size={15} />}
+            <span>{isOff ? 'Turn website back on' : 'Turn website off'}</span>
+          </button>
+          <a className="btn btn--outline btn--sm" href="/" target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={14} />
+            <span>Open website</span>
+          </a>
+        </div>
+      </div>
+
+      <p className="admin-note">
+        Saved to Supabase automatically. Visitors get the change when they open or reload the
+        site, or come back to its tab.
+      </p>
+
+      <h2 className="admin-section-title admin-section-title--spaced">Blank screen content (optional)</h2>
+      <p className="admin-note">
+        Leave everything empty for a fully blank screen, or add a title, message and images to
+        show while the website is off.
+      </p>
+      <div className="admin-grid admin-grid--2">
+        <Field label="Title" value={control.title} onChange={(v) => setControl({ title: v })} />
+        <Field label="Message" value={control.message} onChange={(v) => setControl({ message: v })} multiline rows={3} />
+      </div>
+
+      <div className="admin-events-head admin-section-title--spaced">
+        <h2 className="admin-section-title">Images ({images.length})</h2>
+        <div className="admin-photo-actions">
+          <label className="btn btn--neon btn--sm admin-upload-btn">
+            <Upload size={14} />
+            <span>{uploading ? 'Processing…' : 'Upload image(s)'}</span>
+            <input type="file" accept="image/*" multiple hidden onChange={handleFilesSelected} />
+          </label>
+          <button type="button" className="btn btn--outline btn--sm" onClick={addImageUrl}>
+            <Plus size={14} />
+            <span>Add image URL</span>
+          </button>
+        </div>
+      </div>
+
+      {images.length === 0 ? (
+        <p className="admin-empty">No images yet. Upload a poster or notice, or add an image URL.</p>
+      ) : (
+        <div className="admin-list admin-list--two">
+          {images.map((img, index) => (
+            <div key={img.id || index} className="admin-card">
+              <div className="admin-card__head">
+                <strong>Image {index + 1}</strong>
+                <div className="admin-kill__order">
+                  <button
+                    type="button"
+                    className="admin-icon-btn"
+                    aria-label={`Move image ${index + 1} earlier`}
+                    disabled={index === 0}
+                    onClick={() => moveImage(index, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-icon-btn"
+                    aria-label={`Move image ${index + 1} later`}
+                    disabled={index === images.length - 1}
+                    onClick={() => moveImage(index, 1)}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-icon-btn"
+                    aria-label={`Remove image ${index + 1}`}
+                    onClick={() => removeImage(index)}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+              <div className="admin-photo-preview admin-photo-preview--contain">
+                {img.src ? (
+                  <img src={img.src} alt={img.caption || `Kill switch image ${index + 1}`} />
+                ) : (
+                  <span className="admin-photo-placeholder">
+                    <ImageIcon size={18} />
+                    <span>Enter an image URL or upload a file</span>
+                  </span>
+                )}
+              </div>
+              {!String(img.src || '').startsWith('data:') && (
+                <Field label="Image URL" value={img.src} onChange={(v) => updateImage(index, { src: v })} />
+              )}
+              <Field label="Caption (optional)" value={img.caption} onChange={(v) => updateImage(index, { caption: v })} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PhotosPanel({ content, updateContent }) {
   const [targetKey, setTargetKey] = useState('fest');
   const [uploading, setUploading] = useState(false);
@@ -1076,7 +1292,7 @@ export default function SysAdminPage({ onExit }) {
   } = useContent();
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [tab, setTab] = useState('fest');
+  const [tab, setTab] = useState('kill');
   const [savedFlash, setSavedFlash] = useState(false);
 
   useEffect(() => {
@@ -1138,108 +1354,132 @@ export default function SysAdminPage({ onExit }) {
   }
 
   const statusLabel = {
-    connecting: 'Connecting to Supabase...',
-    connected: 'Supabase connected',
-    syncing: 'Syncing to Supabase...',
-    synced: 'Supabase synced',
-    'setup-needed': 'Run supabase/schema.sql',
-    offline: 'Offline cache',
-    'local-only': 'Local storage mode',
-  }[syncStatus] || 'Local storage mode';
+    connecting: 'Connecting…',
+    connected: 'Connected',
+    syncing: 'Saving…',
+    synced: 'All changes saved',
+    'setup-needed': 'Database setup needed',
+    offline: 'Offline, saved locally',
+    'local-only': 'Saved locally only',
+  }[syncStatus] || 'Saved locally only';
+  const statusTone =
+    syncStatus === 'synced' || syncStatus === 'connected'
+      ? 'ok'
+      : syncStatus === 'connecting' || syncStatus === 'syncing'
+        ? 'busy'
+        : 'warn';
+
+  const siteOff = Boolean(content.siteControl?.killSwitch);
+  const activeItem = NAV_ITEMS.find((item) => item.id === tab) || NAV_ITEMS[0];
 
   return (
     <div className="admin-page">
       <header className="admin-header">
         <div className="admin-header__inner">
           <div className="admin-header__brand">
-            <strong>Pragnotsav 2K27 Sys Admin</strong>
-            <span className="admin-badge" title={user.email}>
-              {user.email}
-            </span>
-            <span className="admin-badge" title={syncError || statusLabel}>
-              {statusLabel}
-            </span>
+            <strong>Pragnotsav 2K27</strong>
+            <span className="admin-header__role">Sys Admin</span>
           </div>
           <div className="admin-header__actions">
-            {savedFlash && <span className="admin-saved">Saved</span>}
-            <button type="button" className="btn btn--outline btn--sm" onClick={syncNow}>
+            <span className={`admin-status admin-status--${statusTone}`} title={syncError || statusLabel}>
+              <span className="admin-status__dot" aria-hidden="true" />
+              {savedFlash && statusTone !== 'busy' ? 'Saved' : statusLabel}
+            </span>
+            <button type="button" className="btn btn--outline btn--sm" onClick={syncNow} title="Push everything to Supabase now">
               <Cloud size={15} />
-              <span>Sync Supabase</span>
+              <span className="admin-hide-sm">Sync now</span>
             </button>
-            <button type="button" className="btn btn--outline btn--sm" onClick={onExit}>
+            <button type="button" className="btn btn--outline btn--sm" onClick={onExit} title="View website">
               <Eye size={15} />
-              <span>View site</span>
+              <span className="admin-hide-sm">View site</span>
             </button>
-            <button type="button" className="btn btn--outline btn--sm" onClick={handleLogout}>
+            <button type="button" className="btn btn--outline btn--sm" onClick={handleLogout} title="Log out">
               <LogOut size={15} />
-              <span>Log out</span>
+              <span className="admin-hide-sm">Log out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <div className="admin-wrap">
-        <div className="admin-toprow">
-          <div>
-            <h1 className="admin-title">Content manager</h1>
-            <p className="admin-sub">
-              Edit the details below. Every change saves in this browser at once
-              and shows on the website right away.
-            </p>
-          </div>
-          <button type="button" className="btn btn--crimson btn--sm" onClick={handleReset}>
-            <RotateCcw size={15} />
-            <span>Reset to defaults</span>
-          </button>
-        </div>
-
-        <div className="admin-tabs" role="tablist" aria-label="Admin sections">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              className={`pill-btn ${tab === item.id ? 'is-active' : ''}`}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label}
+      {siteOff && (
+        <div className="admin-alert" role="status">
+          <PowerOff size={16} aria-hidden="true" />
+          <span>The website is off. Visitors see the kill switch screen.</span>
+          {tab !== 'kill' && (
+            <button type="button" className="admin-alert__link" onClick={() => setTab('kill')}>
+              Manage
             </button>
+          )}
+        </div>
+      )}
+
+      <div className="admin-layout">
+        <nav className="admin-nav" aria-label="Sys Admin sections">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="admin-nav__group">
+              <span className="admin-nav__label">{group.label}</span>
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`admin-nav__item${tab === item.id ? ' is-active' : ''}`}
+                  aria-current={tab === item.id ? 'page' : undefined}
+                  onClick={() => setTab(item.id)}
+                >
+                  <span>{item.label}</span>
+                  {item.id === 'kill' && (
+                    <span className={`admin-nav__state ${siteOff ? 'is-off' : 'is-live'}`}>
+                      {siteOff ? 'Off' : 'Live'}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
-        </div>
 
-        <div
-          role="tabpanel"
-          onInput={flashSaved}
-          onChange={flashSaved}
-        >
-          {tab === 'fest' && <FestPanel content={content} updateContent={updateContent} />}
-          {tab === 'departments' && (
-            <DepartmentsPanel content={content} updateContent={updateContent} />
-          )}
-          {tab === 'schedule' && (
-            <SchedulePanel content={content} updateContent={updateContent} />
-          )}
-          {tab === 'experiences' && (
-            <ExperiencesPanel content={content} updateContent={updateContent} />
-          )}
-          {tab === 'sponsors' && (
-            <SponsorsPanel content={content} updateContent={updateContent} />
-          )}
-          {tab === 'photos' && (
-            <PhotosPanel content={content} updateContent={updateContent} />
-          )}
-          {tab === 'faq' && <FaqPanel content={content} updateContent={updateContent} />}
-          {tab === 'rules' && <RulesPanel content={content} updateContent={updateContent} />}
-          {tab === 'banners' && <BannersPanel content={content} updateContent={updateContent} />}
-        </div>
+          <div className="admin-nav__group admin-nav__group--danger">
+            <span className="admin-nav__label">Danger zone</span>
+            <button type="button" className="admin-nav__item admin-nav__item--danger" onClick={handleReset}>
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Reset to defaults</span>
+            </button>
+          </div>
+        </nav>
 
-        <p className="admin-note admin-note--foot">
-          Connected to Supabase via <code>src/lib/supabaseClient.js</code> and cached
-          locally for instant load. If <code>fest_content</code> is not yet created,
-          run <code>supabase/schema.sql</code> in your Supabase SQL Editor.
-          {syncError ? ` (${syncError})` : ''}
-        </p>
+        <main className="admin-main">
+          <div className="admin-main__head">
+            <span className="admin-main__kicker">{activeItem.group}</span>
+            <h1 className="admin-main__title">{activeItem.label}</h1>
+            <p className="admin-main__desc">{activeItem.desc}</p>
+          </div>
+
+          {syncError && (statusTone === 'warn') && (
+            <p className="admin-error">Supabase: {syncError}</p>
+          )}
+
+          <div onInput={flashSaved} onChange={flashSaved}>
+            {tab === 'kill' && <KillSwitchPanel content={content} updateContent={updateContent} />}
+            {tab === 'fest' && <FestPanel content={content} updateContent={updateContent} />}
+            {tab === 'departments' && (
+              <DepartmentsPanel content={content} updateContent={updateContent} />
+            )}
+            {tab === 'schedule' && (
+              <SchedulePanel content={content} updateContent={updateContent} />
+            )}
+            {tab === 'experiences' && (
+              <ExperiencesPanel content={content} updateContent={updateContent} />
+            )}
+            {tab === 'sponsors' && (
+              <SponsorsPanel content={content} updateContent={updateContent} />
+            )}
+            {tab === 'photos' && (
+              <PhotosPanel content={content} updateContent={updateContent} />
+            )}
+            {tab === 'faq' && <FaqPanel content={content} updateContent={updateContent} />}
+            {tab === 'rules' && <RulesPanel content={content} updateContent={updateContent} />}
+            {tab === 'banners' && <BannersPanel content={content} updateContent={updateContent} />}
+          </div>
+        </main>
       </div>
     </div>
   );
