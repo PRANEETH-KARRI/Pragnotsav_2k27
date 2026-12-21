@@ -92,7 +92,7 @@ Last updated: December 21, 2026
 
 ### Sys Admin login and intro (December 21, 2026)
 - Sys Admin sign-in at `/sys-admin` is password-only. The authorized email is sent automatically.
-- Intro rebuilt as a night cloud drop: through the clouds, out over Visakhapatnam, tracking up NH16 to Sangivalasa, then a top-view lock on the ANITS campus (about 10 s, skippable). Map and campus are stylised, not satellite imagery.
+- Intro: night cloud drop, out over Visakhapatnam, tracking up NH16 to Sangivalasa, then a dawn dive into a real-time 3D model of the ANITS campus (three.js, `src/components/intro/campusScene.js`) modelled on reference photos: descent over the rooftops to the front facade with the ANITS letters, crane down to the main gate, push through it (about 13 s, skippable). The 3D chunk loads only while the intro plays; without WebGL it skips straight to the title card.
 
 ### All content in Supabase
 - Rules (participation steps, general rule groups) and section banner cards moved into the content model, so every content block now lives in the single `fest_content` row.

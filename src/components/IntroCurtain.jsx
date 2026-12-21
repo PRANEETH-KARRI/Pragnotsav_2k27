@@ -9,8 +9,9 @@ import { useContent } from '../content/ContentContext';
  * Act 1 is a drop from above the clouds: the camera falls through the moonlit
  * cloud deck, breaks out over Visakhapatnam (city lights, coastline, Bay of
  * Bengal) and tracks north-east along NH16 to Sangivalasa. At dawn it dives into
- * real drone footage stills of ANITS: the aerial approach, a pan across the
- * front blocks, and a push-in on the main gate. Act 2 resolves into the Silver
+ * a real-time 3D model of the ANITS campus (./intro/campusScene.js): a drone
+ * descent over the rooftops to the front facade, a crane down to the main gate
+ * and a push through it. Act 2 resolves into the Silver
  * Jubilee title card (2K27 watermark, crest, title, tagline, meta) before
  * lifting away to reveal the home page.
  */
@@ -206,10 +207,8 @@ export default function IntroCurtain({ onDone }) {
   const coordLabelRef = useRef(null);
   const altLabelRef = useRef(null);
   const statusRef = useRef(null);
-  const droneWrapRef = useRef(null);
-  const dronePhotoRef = useRef(null);
-  const aerialPhotoRef = useRef(null);
-  const gatePhotoRef = useRef(null);
+  const sceneCanvasRef = useRef(null);
+  const campusCleanupRef = useRef(null);
   const gradeRef = useRef(null);
   const grainRef = useRef(null);
   const bloomRef = useRef(null);
@@ -245,6 +244,7 @@ export default function IntroCurtain({ onDone }) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
+      campusCleanupRef.current?.();
       root?.classList.remove('is-active');
       onDone?.();
     };
@@ -269,19 +269,11 @@ export default function IntroCurtain({ onDone }) {
     gsap.set(ruleRef.current, { scaleX: 0, transformOrigin: 'center center' });
     gsap.set(skipRef.current, { opacity: 0 });
 
-    // Campus photo stack: hidden until the dawn handoff from the map
-    gsap.set(droneWrapRef.current, {
-      scale: 0.55,
-      opacity: 0,
-      transformOrigin: '50% 50%',
-      '--reveal': 0,
-    });
-    gsap.set(dronePhotoRef.current, { scale: 1, filter: 'blur(8px)', transformOrigin: '50% 82%' });
-    gsap.set(aerialPhotoRef.current, { opacity: 0, scale: 1.06, xPercent: 3, transformOrigin: '50% 45%' });
-    gsap.set(gatePhotoRef.current, { opacity: 0, scale: 1.04, transformOrigin: '46% 68%' });
+    // 3D campus layer and film look: hidden until the dawn handoff from the map
+    gsap.set(sceneCanvasRef.current, { opacity: 0 });
     gsap.set([gradeRef.current, grainRef.current, bloomRef.current], { opacity: 0 });
 
-    // Film grain texture for the photo sequence
+    // Film grain texture for the 3D fly-in
     if (grainRef.current) {
       const noise = document.createElement('canvas');
       noise.width = 160;
@@ -316,7 +308,10 @@ export default function IntroCurtain({ onDone }) {
       reticle: 0,
       lock: 0,
       altitude: 12400,
-      canvasOff: false, // photos fully cover the canvas; skip drawing
+      canvasOff: false, // the 3D campus fully covers the 2D canvas; skip drawing
+      sceneOn: false, // render the 3D campus
+      fly: 0, // 0..1 progress along the 3D camera path
+      haze: 1, // morning haze the camera emerges from
     };
 
     const canvas = canvasRef.current;
@@ -334,7 +329,46 @@ export default function IntroCurtain({ onDone }) {
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      campus?.resize(width, height);
     };
+
+    // Real-time 3D campus, loaded in the background during the cloud drop
+    let campus = null;
+    let campusDisposed = false;
+    let buildTimer = 0;
+    const loadStart = performance.now();
+    const disposeCampus = () => {
+      campusDisposed = true;
+      window.clearTimeout(buildTimer);
+      if (campus) {
+        campus.dispose();
+        campus = null;
+      }
+    };
+    campusCleanupRef.current = disposeCampus;
+    import('./intro/campusScene')
+      .then(({ createCampusScene }) => {
+        if (campusDisposed || !sceneCanvasRef.current) return;
+        // Build inside the cloud haze so any frame hitch stays hidden
+        const wait = Math.max(0, 1600 - (performance.now() - loadStart));
+        buildTimer = window.setTimeout(() => {
+          if (campusDisposed) return;
+          try {
+            campus = createCampusScene({
+              canvas: sceneCanvasRef.current,
+              width,
+              height,
+              dpr: window.devicePixelRatio || 1,
+              mobile: width < 700,
+            });
+          } catch {
+            campus = null;
+          }
+        }, wait);
+      })
+      .catch(() => {
+        campus = null;
+      });
 
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
@@ -653,6 +687,10 @@ export default function IntroCurtain({ onDone }) {
         ctx.fillRect(0, 0, width, height);
       }
 
+      if (campus && sim.sceneOn) {
+        sim.altitude = campus.render(sim.fly, sim.haze, clock);
+      }
+
       const lat = ANITS_LAT - sim.camY * 0.0899;
       const lon = ANITS_LON + sim.camX * 0.0945;
       const coordText = `DESCENT · ${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
@@ -660,7 +698,7 @@ export default function IntroCurtain({ onDone }) {
         coordLabelRef.current.textContent = coordText;
         lastCoord = coordText;
       }
-      const alt = Math.max(0, Math.round(sim.altitude / 50) * 50);
+      const alt = sim.altitude > 200 ? Math.round(sim.altitude / 10) * 10 : Math.max(0, Math.round(sim.altitude));
       const altText = sim.lock > 0.5 ? 'ANITS · MAIN GATE' : `ALT ${alt.toLocaleString('en-US')} M`;
       if (altLabelRef.current && altText !== lastAlt) {
         altLabelRef.current.textContent = altText;
@@ -704,9 +742,7 @@ export default function IntroCurtain({ onDone }) {
       .call(setStatus, ['Descending through cloud layer'], 1.1)
       .call(setStatus, ['Visakhapatnam below · City of Destiny'], 2.35)
       .to(sim, { altitude: 2600, duration: 2.25, ease: 'power1.in' }, 0.15)
-      .to(sim, { altitude: 900, duration: 2.2, ease: 'power1.inOut' }, 2.4)
-      .to(sim, { altitude: 120, duration: 1.7, ease: 'power2.out' }, 4.6)
-      .to(sim, { altitude: 20, duration: 1.9, ease: 'power1.inOut' }, 6.3)
+      .to(sim, { altitude: 520, duration: 2.0, ease: 'power1.inOut' }, 2.4)
       // Drift over the moonlit cloud deck before the plunge
       .to(sim, { speed: 0.5, duration: 1.0, ease: 'sine.inOut' }, 0)
       // Gravity takes over: accelerate into the deck with growing turbulence
@@ -725,80 +761,82 @@ export default function IntroCurtain({ onDone }) {
       .to(sim, { speed: 0.35, shake: 0, duration: 0.8, ease: 'power2.out' }, 2.5)
 
       // ------------------------------------------------------------------
-      // ACT 1b (3.40s -> 4.90s): Track NE along NH16 to Sangivalasa
+      // ACT 1b (3.40s -> 4.50s): Track NE along NH16 to Sangivalasa
       // ------------------------------------------------------------------
       .call(setStatus, ['Tracking north-east · Sangivalasa'], 3.4)
       .to(sim, { reticle: 1, duration: 0.5, ease: 'power2.out' }, 3.3)
-      .to(sim, { camX: 0, camY: 0, duration: 1.3, ease: 'power2.inOut' }, 3.4)
-      .to(sim, { logZoom: 0.6, duration: 1.3, ease: 'power2.inOut' }, 3.4)
-      .to(sim, { logZoom: 1.9, duration: 0.8, ease: 'power2.in' }, 4.6)
+      .to(sim, { camX: 0, camY: 0, duration: 1.1, ease: 'power2.inOut' }, 3.4)
+      .to(sim, { logZoom: 0.6, duration: 1.1, ease: 'power2.inOut' }, 3.4)
+      .to(sim, { logZoom: 1.8, duration: 0.6, ease: 'power2.in' }, 4.3)
+      // If the 3D campus could not load (no WebGL), go straight to the title card
+      .call(
+        () => {
+          if (!campus) tl.seek(9.85, true);
+        },
+        null,
+        4.4
+      )
 
       // ------------------------------------------------------------------
-      // ACT 1c (4.55s -> 9.20s): Dawn handoff into real ANITS drone footage
+      // ACT 1c (4.50s -> 10.10s): Dawn dive into the 3D ANITS campus
       // ------------------------------------------------------------------
-      .call(setStatus, ['Descending over ANITS campus'], 4.7)
-      .to(bloomRef.current, { opacity: 0.7, duration: 0.4, ease: 'power2.in' }, 4.45)
-      .to(bloomRef.current, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 4.85)
-      // Footage opens from the target point with a soft circular reveal
-      .to(droneWrapRef.current, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 4.55)
-      .to(droneWrapRef.current, { '--reveal': 150, duration: 0.9, ease: 'power2.inOut' }, 4.55)
-      .to(droneWrapRef.current, { scale: 1, duration: 0.9, ease: 'power3.inOut' }, 4.55)
-      .set(droneWrapRef.current, { className: 'intro-curtain__photo-wrap is-open' }, 5.5)
-      .to(dronePhotoRef.current, { filter: 'blur(0px)', duration: 0.75, ease: 'power2.out' }, 4.6)
-      .to([gradeRef.current, grainRef.current], { opacity: 1, duration: 0.5 }, 4.8)
-      .to(sim, { groundAlpha: 0, reticle: 0, duration: 0.4, ease: 'none' }, 4.95)
-      .set(sim, { canvasOff: true }, 5.5)
-      // Drone pushes forward toward the ANITS block
-      .to(dronePhotoRef.current, { scale: 1.3, yPercent: -2, duration: 1.6, ease: 'sine.inOut' }, 5.1)
-
-      // Pan across the front aerial with the ANITS letters
-      .call(setStatus, ['ANITS · Est. 2001 · Silver Jubilee'], 6.2)
-      .to(aerialPhotoRef.current, { opacity: 1, duration: 0.55, ease: 'power2.inOut' }, 6.15)
-      .to(aerialPhotoRef.current, { scale: 1.2, xPercent: -3, duration: 2.2, ease: 'sine.inOut' }, 6.15)
-
-      // Ground level: push in on the main gate
-      .call(setStatus, ['Main gate · Welcome to Pragnotsav 2K27'], 7.9)
-      .to(gatePhotoRef.current, { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 7.85)
-      .to(gatePhotoRef.current, { scale: 1.22, yPercent: -9, duration: 1.6, ease: 'power1.in' }, 7.85)
-      .to(sim, { lock: 1, duration: 0.2 }, 8.1)
+      .to(bloomRef.current, { opacity: 0.75, duration: 0.35, ease: 'power2.in' }, 4.3)
+      .to(bloomRef.current, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 4.65)
+      .set(sim, { sceneOn: true }, 4.45)
+      .to(sceneCanvasRef.current, { opacity: 1, duration: 0.3, ease: 'none' }, 4.5)
+      .to([gradeRef.current, grainRef.current], { opacity: 1, duration: 0.5 }, 4.6)
+      .to(sim, { groundAlpha: 0, reticle: 0, duration: 0.3, ease: 'none' }, 4.6)
+      .set(sim, { canvasOff: true }, 5.0)
+      .to(sim, { haze: 0, duration: 1.8, ease: 'power2.out' }, 4.5)
+      // Drone descends over the rooftops to the front facade and the ANITS letters
+      .call(setStatus, ['Descending over ANITS · Sangivalasa'], 4.6)
+      .to(sim, { fly: 0.5, duration: 2.6, ease: 'power2.inOut' }, 4.5)
+      .call(setStatus, ['ANITS · Est. 2001 · Silver Jubilee'], 6.5)
+      // Crane down to street level outside the main gate
+      .to(sim, { fly: 0.75, duration: 1.6, ease: 'sine.inOut' }, 7.1)
+      .call(setStatus, ['Main gate · Welcome to Pragnotsav 2K27'], 8.0)
+      .to(sim, { lock: 1, duration: 0.2 }, 8.5)
+      // Push through the gate
+      .to(sim, { fly: 1, duration: 1.4, ease: 'power1.in' }, 8.7)
       .to(
         [spaceCoordRef.current, spaceTargetRef.current],
         { opacity: 0, y: -8, duration: 0.35, ease: 'power2.in' },
-        8.95
+        9.7
       )
-      .to(spaceLayerRef.current, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 9.1)
+      .to(spaceLayerRef.current, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 9.9)
 
       // ------------------------------------------------------------------
-      // ACT 2 (9.20s -> 12.40s): Silver Jubilee reveal & lift
+      // ACT 2 (10.10s -> 13.40s): Silver Jubilee reveal & lift
       // ------------------------------------------------------------------
-      .to(watermarkRef.current, { scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out' }, 9.2)
-      .to([topBarRef.current, bottomBarRef.current], { opacity: 1, y: 0, duration: 0.48, stagger: 0.06 }, 9.28)
-      .to(crestRef.current, { scale: 1, opacity: 1, duration: 0.62, ease: 'back.out(1.6)' }, 9.3)
-      .to(kickerRef.current, { y: 0, opacity: 1, duration: 0.44 }, 9.46)
-      .to(titleRef.current, { y: 0, opacity: 1, duration: 0.68 }, 9.56)
-      .to(ruleRef.current, { scaleX: 1, duration: 0.52, ease: 'power3.inOut' }, 9.8)
-      .to(taglineRef.current, { y: 0, opacity: 1, duration: 0.48 }, 9.9)
-      .to(metaRef.current, { y: 0, opacity: 1, duration: 0.44 }, 10.02)
+      .to(watermarkRef.current, { scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out' }, 10.1)
+      .to([topBarRef.current, bottomBarRef.current], { opacity: 1, y: 0, duration: 0.48, stagger: 0.06 }, 10.18)
+      .to(crestRef.current, { scale: 1, opacity: 1, duration: 0.62, ease: 'back.out(1.6)' }, 10.2)
+      .to(kickerRef.current, { y: 0, opacity: 1, duration: 0.44 }, 10.36)
+      .to(titleRef.current, { y: 0, opacity: 1, duration: 0.68 }, 10.46)
+      .to(ruleRef.current, { scaleX: 1, duration: 0.52, ease: 'power3.inOut' }, 10.7)
+      .to(taglineRef.current, { y: 0, opacity: 1, duration: 0.48 }, 10.8)
+      .to(metaRef.current, { y: 0, opacity: 1, duration: 0.44 }, 10.92)
 
       // Hold on the Pragnotsav 2K27 Silver Jubilee curtain, then lift away
       .to(
         brandContent,
         { y: -34, opacity: 0, duration: 0.42, stagger: 0.04, ease: 'power2.in' },
-        11.4
+        12.3
       )
-      .to([topBarRef.current, bottomBarRef.current], { opacity: 0, duration: 0.35 }, 11.4)
-      .to(watermarkRef.current, { opacity: 0, scale: 1.05, duration: 0.44, ease: 'power2.in' }, 11.4)
-      .to(skipRef.current, { opacity: 0, duration: 0.28 }, 11.4)
-      .to(slabRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 11.6)
-      .to(trailRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 11.49);
+      .to([topBarRef.current, bottomBarRef.current], { opacity: 0, duration: 0.35 }, 12.3)
+      .to(watermarkRef.current, { opacity: 0, scale: 1.05, duration: 0.44, ease: 'power2.in' }, 12.3)
+      .to(skipRef.current, { opacity: 0, duration: 0.28 }, 12.3)
+      .to(slabRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 12.5)
+      .to(trailRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 12.39);
 
-    // Stop the render loop once Act 1 has faded out.
+    // Stop the render loop and free the GPU once Act 1 has faded out.
     tl.call(() => {
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
-    }, null, 9.8);
+      disposeCampus();
+    }, null, 10.6);
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -810,6 +848,7 @@ export default function IntroCurtain({ onDone }) {
     return () => {
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('keydown', onKeyDown);
+      disposeCampus();
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
@@ -825,6 +864,7 @@ export default function IntroCurtain({ onDone }) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     }
+    campusCleanupRef.current?.();
     const root = rootRef.current;
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
@@ -866,30 +906,9 @@ export default function IntroCurtain({ onDone }) {
         <div className="intro-curtain__space" ref={spaceLayerRef} aria-hidden="true">
           <canvas className="intro-curtain__cosmos" ref={canvasRef} />
 
-          <div className="intro-curtain__photos">
-            <div className="intro-curtain__photo-wrap" ref={droneWrapRef}>
-              <img
-                className="intro-curtain__photo intro-curtain__photo--drone"
-                ref={dronePhotoRef}
-                src="/assets/intro/anits-drone.webp"
-                alt=""
-                decoding="async"
-              />
-            </div>
-            <img
-              className="intro-curtain__photo intro-curtain__photo--aerial"
-              ref={aerialPhotoRef}
-              src="/assets/intro/anits-aerial.webp"
-              alt=""
-              decoding="async"
-            />
-            <img
-              className="intro-curtain__photo intro-curtain__photo--gate"
-              ref={gatePhotoRef}
-              src="/assets/intro/anits-gate.webp"
-              alt=""
-              decoding="async"
-            />
+          <canvas className="intro-curtain__scene" ref={sceneCanvasRef} />
+
+          <div className="intro-curtain__film">
             <div className="intro-curtain__grade" ref={gradeRef} />
             <div className="intro-curtain__grain" ref={grainRef} />
             <div className="intro-curtain__bloom" ref={bloomRef} />
