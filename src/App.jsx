@@ -20,7 +20,7 @@ import TiltedCard from './components/TiltedCard';
 import DeptEmblem from './components/DeptEmblem';
 
 const DepartmentPage = lazy(() => import('./components/DepartmentPage'));
-const AdminPage = lazy(() => import('./components/AdminPage'));
+const SysAdminPage = lazy(() => import('./components/SysAdminPage'));
 import TimelineSection from './components/TimelineSection';
 import PlannerModal from './components/PlannerModal';
 import SponsorsSection from './components/SponsorsSection';
@@ -81,11 +81,11 @@ function getDeptIdFromHash(departments) {
   return found ? found.id : null;
 }
 
-function isAdminHash() {
+function isSysAdminRoute() {
   if (typeof window === 'undefined') return false;
   return (
-    /^#\/admin/i.test(window.location.hash) ||
-    /^\/admin\/?$/i.test(window.location.pathname)
+    /^#\/sys-admin/i.test(window.location.hash) ||
+    /^\/sys-admin\/?$/i.test(window.location.pathname)
   );
 }
 
@@ -183,8 +183,8 @@ function buildFestIcs(meta) {
 
 function shouldShowIntro() {
   if (typeof window === 'undefined') return false;
-  // Do not cover a direct department fest link or the admin area.
-  if (/^#\/fest\/|^#\/admin/i.test(window.location.hash)) return false;
+  // Do not cover a direct department fest link or the sys-admin area.
+  if (isSysAdminRoute() || /^#\/fest\//i.test(window.location.hash)) return false;
   try {
     return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== 'true';
   } catch {
@@ -216,7 +216,7 @@ export default function App() {
   });
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
   const resolvedTheme = themeMode === 'system' ? systemTheme : themeMode;
-  const [isAdminRoute, setIsAdminRoute] = useState(isAdminHash);
+  const [isSysAdmin, setIsSysAdmin] = useState(isSysAdminRoute);
   const [activeBranchId, setActiveBranchId] = useState(() =>
     getDeptIdFromHash(departments)
   );
@@ -314,20 +314,21 @@ export default function App() {
   }, [showIntro]);
 
   useEffect(() => {
-    function onHashChange() {
-      const admin = isAdminHash();
-      setIsAdminRoute(admin);
-      const branchId = admin ? null : getDeptIdFromHash(departments);
+    function onRouteChange() {
+      const sysAdmin = isSysAdminRoute();
+      setIsSysAdmin(sysAdmin);
+      const branchId = sysAdmin ? null : getDeptIdFromHash(departments);
       setActiveBranchId(branchId);
-      if (branchId) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
-      if (admin) {
+      if (branchId || sysAdmin) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
   }, [departments]);
 
   useEffect(() => {
@@ -581,22 +582,22 @@ export default function App() {
     }
   }
 
-  if (isAdminRoute) {
+  if (isSysAdmin) {
     return (
       <Suspense
         fallback={
           <div className="branch-loading" role="status">
-            Loading admin…
+            Loading Sys Admin…
           </div>
         }
       >
-        <AdminPage
+        <SysAdminPage
           onExit={() => {
-            if (/^\/admin\/?$/i.test(window.location.pathname)) {
+            if (/^\/sys-admin\/?$/i.test(window.location.pathname)) {
               window.history.replaceState(null, '', '/');
             }
             window.location.hash = '#/';
-            setIsAdminRoute(false);
+            setIsSysAdmin(false);
           }}
         />
       </Suspense>

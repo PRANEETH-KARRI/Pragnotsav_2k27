@@ -72,13 +72,33 @@ Last updated: December 21, 2026
 ### Branch page theme
 - Each department page now uses a blurred logo background in the hero and a page background tinted by the department accent colour.
 
+### Transparent logos & hologram emblem
+- Converted remaining non-ECE department fest logos (`vinirmithi.webp`, `radian.webp`, `spirit.webp`, `arc.webp`, `ignition.webp`) to transparent `.webp` cutouts and cleared the 2px top border artifact on `cursors.webp`, keeping `elektra.webp` (`ECE`) framed on dark (`logoTone: 'dark'`).
+- Set `logoTone: 'clear'` in `src/data/festData.js`, bumped `CONTENT_STORAGE_KEY` to `pragnotsav_2k27_content_v9` in `src/content/ContentContext.jsx`, and added a Light-mode drop-shadow for clear emblems in `src/styles/main.css`.
+- Switched the `ANITS Student Council` slide in `src/components/HologramCrest.jsx` to `/assets/student-council-holo.webp` across Light and Dark modes (removing the white rectangular card background in Light mode).
+
+### Cinematic space intro, transitions & branch navigation
+- Added Act 1 deep-space orbital zoom-in (`IntroCurtain.jsx`, `src/styles/main.css`) with a 240-star 3D `<canvas>` dive, centered concentric SVG reticle, `ORBITAL DESCENT` / `ALT 420 KM` HUD, and horizon flare leading into Act 2 (`PRAGNOTSAV 2K27` Silver Jubilee reveal, `INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2'`).
+- Slowed `PageTransition.jsx` drop/hold/lift pacing (`~2.3s` timeline) and extended `IntroCurtain.jsx` reveal hold and exit timing.
+- Updated the branch top-left button in `src/components/DepartmentPage.jsx` to `Home` (`navigateHomeSection('top')`) and updated `SECTION_CUT_CARDS.departments` in `src/App.jsx` to display `Pragnotsav 2K27` (`2K27` watermark).
+
+### Scroll-reactive department doodles
+- Added `window.scrollY` delta and velocity tracking (`c.scroll`) to `useRoamer` in `src/components/DeptDoodle.jsx` so all 9 department doodles react to page scrolling (`applyFloatScroll` for floating companions, track driving for `mech`/`civil`, bounce/ricochet for `chemical`/`eee`, orbital spin/glide for `ece`/`it`).
+
+### Supabase scaffolding & cleanup
+- Added `src/lib/supabaseClient.js`, `supabase/schema.sql`, and `.env.example`; `ContentContext.jsx` syncs with `fest_content` when configured and falls back cleanly to local defaults if the table is not yet created.
+- Deleted unused `src/styles/tokens.json` and `public/assets/student-council-logo.webp`, removed dead `.multiply-on-light` CSS / `isCouncilLight` code and unused constant exports, and configured `manualChunks` (`vendor`, `motion`, `supabase`) in `vite.config.js` so `npm run build` finishes with zero warnings.
+- Verified with `npm run build` (`vite v6.4.6`), `graphify update .`, and browser QA across Home, `#/fest/*`, and `#/admin` in Desktop and Mobile viewports.
+
 ### Git
 - Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).
 - Pushed right-click, coordinators and branch theme changes in commit `f37812f` (December 21, 2026).
+- Pushed 33 changed files (orbital intro, scroll doodles, transparent logos, Supabase scaffolding, cleanup) to `origin/main` in commit `898ee0e` (December 21, 2026).
 
 ## Open Items
 
-- Admin edits save only in this browser. Other visitors will not see changes until a database and backend are added and login moves to the server.
+- Run `supabase/schema.sql` in the Supabase SQL Editor to create `public.fest_content` so live Supabase reads/writes succeed (without it, browser fetches log an expected HTTP 404 and fall back to local storage).
+- Admin login remains client-side until authentication is moved to Supabase Auth / server enforcement.
 - Replace mock sponsor names in admin.
 - Replace sample footfall and college numbers in admin.
 - LinkedIn footer link still points to `https://www.linkedin.com/school/anits-visakhapatnam/`. Need the real Pragnotsav page URL.

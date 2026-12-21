@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Cloud,
   Eye,
   Image as ImageIcon,
+  Lock,
   LogOut,
   Plus,
   RotateCcw,
@@ -11,10 +12,12 @@ import {
   Upload,
 } from 'lucide-react';
 import {
-  ADMIN_PASSWORD,
-  ADMIN_SESSION_KEY,
-  ADMIN_USERNAME,
-} from '../content/adminConfig';
+  SYS_ADMIN_EMAIL,
+  getSysAdminSession,
+  onSysAdminAuthChange,
+  signInSysAdmin,
+  signOutSysAdmin,
+} from '../lib/supabaseClient';
 import { useContent } from '../content/ContentContext';
 import '../styles/admin.css';
 
@@ -50,37 +53,51 @@ function Field({ label, value, onChange, multiline = false, rows = 3, hint }) {
   );
 }
 
-function AdminLogin({ onLogin, onExit }) {
-  const [username, setUsername] = useState('');
+function SysAdminLogin({ onLogin, onExit }) {
+  const [email, setEmail] = useState(SYS_ADMIN_EMAIL);
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      try {
-        window.sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
-      } catch {
-        // Ignore storage restrictions
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      const { user, error: signInError } = await signInSysAdmin(email, password);
+      if (signInError || !user) {
+        setError(signInError || 'Invalid Sys Admin credentials.');
+        return;
       }
-      setError('');
-      onLogin();
-      return;
+      onLogin(user);
+    } finally {
+      setSubmitting(false);
     }
-    setError('Wrong username or password.');
   }
 
   return (
     <main className="admin-login">
       <form className="admin-login__card" onSubmit={handleSubmit}>
-        <span className="admin-badge">Admin area</span>
-        <h1 className="admin-login__title">Sign in to edit fest details</h1>
+        <span className="admin-badge">
+          <Lock size={12} aria-hidden="true" />
+          <span>Sys Admin</span>
+        </span>
+        <h1 className="admin-login__title">Sys Admin Sign In</h1>
         <p className="admin-login__sub">
-          Change dates, department details, events, schedule, sponsors and FAQ.
-          Changes save in this browser.
+          Sign in with your single authorized Pragnotsav 2K27 Sys Admin account to manage fest content and sync changes to Supabase.
         </p>
 
-        <Field label="Username" value={username} onChange={setUsername} />
+        <label className="admin-field">
+          <span className="admin-field__label">Sys Admin Email</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
+            required
+          />
+        </label>
         <label className="admin-field">
           <span className="admin-field__label">Password</span>
           <input
@@ -88,6 +105,7 @@ function AdminLogin({ onLogin, onExit }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
+            required
           />
         </label>
 
@@ -97,14 +115,13 @@ function AdminLogin({ onLogin, onExit }) {
           </p>
         )}
 
-        <button type="submit" className="btn btn--neon admin-submit">
-          Sign in
+        <button type="submit" className="btn btn--neon admin-submit" disabled={submitting}>
+          {submitting ? 'Verifying...' : 'Sign in as Sys Admin'}
         </button>
 
         <p className="admin-hint">
-          Mock login for now: <strong>{ADMIN_USERNAME}</strong> /{' '}
-          <strong>{ADMIN_PASSWORD}</strong>. This runs in the browser only.
-          Real security needs a server and a database later.
+          Restricted to single authorized Sys Admin user:{' '}
+          <strong>{SYS_ADMIN_EMAIL}</strong>. Authenticated via Supabase Auth.
         </p>
 
         <button type="button" className="btn btn--outline btn--sm" onClick={onExit}>
@@ -902,34 +919,53 @@ function PhotosPanel({ content, updateContent }) {
   );
 }
 
-export default function AdminPage({ onExit }) {
+export default function SysAdminPage({ onExit }) {
   const { content, updateContent, resetContent, syncStatus, syncError, syncNow } =
     useContent();
-  const [authed, setAuthed] = useState(() => {
-    try {
-      return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [tab, setTab] = useState('fest');
   const [savedFlash, setSavedFlash] = useState(false);
 
-  if (!authed) {
-    return <AdminLogin onLogin={() => setAuthed(true)} onExit={onExit} />;
+  useEffect(() => {
+    let active = true;
+    getSysAdminSession().then(({ user: sessionUser }) => {
+      if (!active) return;
+      setUser(sessionUser);
+      setCheckingSession(false);
+    });
+    const unsubscribe = onSysAdminAuthChange((nextUser) => {
+      if (!active) return;
+      setUser(nextUser);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  if (checkingSession) {
+    return (
+      <main className="admin-login">
+        <div className="admin-login__card" role="status">
+          <span className="admin-badge">Sys Admin</span>
+          <p className="admin-login__sub">Verifying Sys Admin session...</p>
+        </div>
+      </main>
+    );
   }
 
-  function handleLogout() {
-    try {
-      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    } catch {
-      // Ignore storage restrictions
-    }
-    setAuthed(false);
+  if (!user) {
+    return <SysAdminLogin onLogin={(nextUser) => setUser(nextUser)} onExit={onExit} />;
+  }
+
+  async function handleLogout() {
+    await signOutSysAdmin();
+    setUser(null);
   }
 
   function handleReset() {
-    if (!window.confirm('Reset all content to the original mock data?')) return;
+    if (!window.confirm('Reset all content to the default fest configuration?')) return;
     resetContent();
     setSavedFlash(true);
     window.setTimeout(() => setSavedFlash(false), 2000);
@@ -955,7 +991,10 @@ export default function AdminPage({ onExit }) {
       <header className="admin-header">
         <div className="admin-header__inner">
           <div className="admin-header__brand">
-            <strong>Pragnotsav 2K27 Admin</strong>
+            <strong>Pragnotsav 2K27 Sys Admin</strong>
+            <span className="admin-badge" title={user.email}>
+              {user.email}
+            </span>
             <span className="admin-badge" title={syncError || statusLabel}>
               {statusLabel}
             </span>
@@ -989,7 +1028,7 @@ export default function AdminPage({ onExit }) {
           </div>
           <button type="button" className="btn btn--crimson btn--sm" onClick={handleReset}>
             <RotateCcw size={15} />
-            <span>Reset to mock data</span>
+            <span>Reset to defaults</span>
           </button>
         </div>
 

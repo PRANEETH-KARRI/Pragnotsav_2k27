@@ -10,15 +10,86 @@ const SUPABASE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   '';
 
+export const SYS_ADMIN_EMAIL = 'karripraneeth.23.cse@anits.edu.in';
+
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 export const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: {
-        persistSession: false,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
       },
     })
   : null;
+
+export function isAuthorizedSysAdmin(user) {
+  return Boolean(
+    user?.email && user.email.trim().toLowerCase() === SYS_ADMIN_EMAIL.toLowerCase()
+  );
+}
+
+export async function getSysAdminSession() {
+  if (!supabase) return { user: null, error: 'Supabase is not configured.' };
+  const { data, error } = await supabase.auth.getSession();
+  if (error) return { user: null, error: error.message };
+  const user = data?.session?.user || null;
+  if (user && !isAuthorizedSysAdmin(user)) {
+    await supabase.auth.signOut();
+    return { user: null, error: 'Access is restricted to the authorized Sys Admin account.' };
+  }
+  return { user, error: null };
+}
+
+export async function signInSysAdmin(email, password) {
+  if (!supabase) {
+    return { user: null, error: 'Supabase is not configured.' };
+  }
+  const normalized = String(email || '').trim().toLowerCase();
+  if (normalized !== SYS_ADMIN_EMAIL.toLowerCase()) {
+    return {
+      user: null,
+      error: 'Access is restricted to the single authorized Sys Admin account.',
+    };
+  }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: normalized,
+    password,
+  });
+  if (error) {
+    return { user: null, error: error.message };
+  }
+  if (!isAuthorizedSysAdmin(data?.user)) {
+    await supabase.auth.signOut();
+    return {
+      user: null,
+      error: 'Access is restricted to the single authorized Sys Admin account.',
+    };
+  }
+  return { user: data.user, error: null };
+}
+
+export async function signOutSysAdmin() {
+  if (!supabase) return;
+  await supabase.auth.signOut();
+}
+
+export function onSysAdminAuthChange(callback) {
+  if (!supabase) return () => {};
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const user = session?.user || null;
+    if (user && !isAuthorizedSysAdmin(user)) {
+      await supabase.auth.signOut();
+      callback(null);
+      return;
+    }
+    callback(user);
+  });
+  return () => subscription.unsubscribe();
+}
 
 const CONTENT_ROW_ID = 'pragnotsav_2k27';
 
