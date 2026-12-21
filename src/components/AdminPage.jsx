@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  Cloud,
   Eye,
+  Image as ImageIcon,
   LogOut,
   Plus,
   RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import {
   ADMIN_PASSWORD,
@@ -21,6 +24,7 @@ const TABS = [
   { id: 'schedule', label: 'Schedule' },
   { id: 'experiences', label: 'Experiences' },
   { id: 'sponsors', label: 'Sponsors' },
+  { id: 'photos', label: 'Photos & gallery' },
   { id: 'faq', label: 'FAQ and legacy' },
 ];
 
@@ -281,6 +285,7 @@ function DepartmentsPanel({ content, updateContent }) {
         <Field label="Accent color" value={dept.accent} onChange={(v) => setField('accent', v)} hint="Hex color, for example #22D3EE" />
         <Field label="Venue" value={dept.venue} onChange={(v) => setField('venue', v)} />
         <Field label="Email" value={dept.email} onChange={(v) => setField('email', v)} />
+        <Field label="Instagram handle" value={dept.instagram} onChange={(v) => setField('instagram', v)} hint="For example @cursors_anits" />
         <Field label="Total prize pool" value={dept.totalPrize} onChange={(v) => setField('totalPrize', v)} />
         <Field label="HOD name" value={dept.hod?.name} onChange={(v) => setHod('name', v)} />
         <Field label="HOD role" value={dept.hod?.role} onChange={(v) => setHod('role', v)} />
@@ -695,8 +700,211 @@ function FaqPanel({ content, updateContent }) {
   );
 }
 
+function readCompressedImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const img = new window.Image();
+      img.onload = () => {
+        const maxWidth = 1400;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/webp', 0.82) || dataUrl);
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function PhotosPanel({ content, updateContent }) {
+  const [targetKey, setTargetKey] = useState('fest');
+  const [uploading, setUploading] = useState(false);
+
+  const departments = content.departments || [];
+  const festGallery = content.festGallery || [];
+  const deptGalleries = content.deptGalleries || {};
+
+  const activePhotos =
+    targetKey === 'fest' ? festGallery : deptGalleries[targetKey] || [];
+
+  const activeLabel =
+    targetKey === 'fest'
+      ? 'Main Pragnotsav gallery (Home page)'
+      : `${departments.find((d) => d.id === targetKey)?.festName || targetKey} gallery`;
+
+  function setActivePhotos(updater) {
+    if (targetKey === 'fest') {
+      updateContent('festGallery', (prev = []) => updater(prev));
+      return;
+    }
+    updateContent('deptGalleries', (prev = {}) => ({
+      ...prev,
+      [targetKey]: updater(prev[targetKey] || []),
+    }));
+  }
+
+  function addBlankPhoto() {
+    setActivePhotos((prev) => [
+      ...prev,
+      {
+        id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        src: '',
+        caption: '',
+      },
+    ]);
+  }
+
+  async function handleFilesSelected(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploaded = await Promise.all(
+        files.map(async (file, idx) => ({
+          id: `photo-${Date.now()}-${idx}`,
+          src: await readCompressedImage(file),
+          caption: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+        }))
+      );
+      setActivePhotos((prev) => [...prev, ...uploaded.filter((p) => p.src)]);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  function updatePhoto(index, patch) {
+    setActivePhotos((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, ...patch } : item))
+    );
+  }
+
+  function removePhoto(index) {
+    if (!window.confirm('Remove this photo from gallery?')) return;
+    setActivePhotos((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  return (
+    <div className="admin-panel">
+      <div className="admin-dept-switch" role="tablist" aria-label="Choose gallery">
+        <button
+          type="button"
+          className={`pill-btn ${targetKey === 'fest' ? 'is-active' : ''}`}
+          onClick={() => setTargetKey('fest')}
+        >
+          Home Gallery ({festGallery.length})
+        </button>
+        {departments.map((dept) => (
+          <button
+            key={dept.id}
+            type="button"
+            className={`pill-btn ${targetKey === dept.id ? 'is-active' : ''}`}
+            onClick={() => setTargetKey(dept.id)}
+          >
+            {dept.deptCode} ({(deptGalleries[dept.id] || []).length})
+          </button>
+        ))}
+      </div>
+
+      <div className="admin-events-head">
+        <h2 className="admin-section-title">
+          {activeLabel} ({activePhotos.length})
+        </h2>
+        <div className="admin-photo-actions">
+          <label className="btn btn--neon btn--sm admin-upload-btn">
+            <Upload size={14} />
+            <span>{uploading ? 'Processing…' : 'Upload photo(s)'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={handleFilesSelected}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn--outline btn--sm"
+            onClick={addBlankPhoto}
+          >
+            <Plus size={14} />
+            <span>Add photo URL</span>
+          </button>
+        </div>
+      </div>
+
+      <p className="admin-note">
+        Upload images directly (compressed automatically in-browser) or paste an
+        image path / HTTPS URL. Photos appear in the gallery grid and lightbox on
+        the selected page.
+      </p>
+
+      {activePhotos.length === 0 ? (
+        <p className="admin-empty">
+          No photos added to this gallery yet. Upload an image file or click Add
+          photo URL above.
+        </p>
+      ) : (
+        <div className="admin-list admin-list--two">
+          {activePhotos.map((photo, index) => (
+            <div key={photo.id || index} className="admin-card">
+              <div className="admin-card__head">
+                <strong>Photo {index + 1}</strong>
+                <button
+                  type="button"
+                  className="admin-icon-btn"
+                  aria-label={`Remove photo ${index + 1}`}
+                  onClick={() => removePhoto(index)}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+
+              <div className="admin-photo-preview">
+                {photo.src ? (
+                  <img src={photo.src} alt={photo.caption || `Gallery photo ${index + 1}`} />
+                ) : (
+                  <span className="admin-photo-placeholder">
+                    <ImageIcon size={18} />
+                    <span>Enter an image URL or upload a file</span>
+                  </span>
+                )}
+              </div>
+
+              <Field
+                label="Caption"
+                value={photo.caption}
+                onChange={(v) => updatePhoto(index, { caption: v })}
+              />
+              <Field
+                label="Image URL or path"
+                value={photo.src}
+                onChange={(v) => updatePhoto(index, { src: v })}
+                hint="Supports https://..., /gallery/..., or uploaded image data"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage({ onExit }) {
-  const { content, updateContent, resetContent } = useContent();
+  const { content, updateContent, resetContent, syncStatus, syncError, syncNow } =
+    useContent();
   const [authed, setAuthed] = useState(() => {
     try {
       return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
@@ -732,16 +940,32 @@ export default function AdminPage({ onExit }) {
     window.setTimeout(() => setSavedFlash(false), 1400);
   }
 
+  const statusLabel = {
+    connecting: 'Connecting to Supabase...',
+    connected: 'Supabase connected',
+    syncing: 'Syncing to Supabase...',
+    synced: 'Supabase synced',
+    'setup-needed': 'Run supabase/schema.sql',
+    offline: 'Offline cache',
+    'local-only': 'Local storage mode',
+  }[syncStatus] || 'Local storage mode';
+
   return (
     <div className="admin-page">
       <header className="admin-header">
         <div className="admin-header__inner">
           <div className="admin-header__brand">
             <strong>Pragnotsav 2K27 Admin</strong>
-            <span className="admin-badge">Mock data mode</span>
+            <span className="admin-badge" title={syncError || statusLabel}>
+              {statusLabel}
+            </span>
           </div>
           <div className="admin-header__actions">
             {savedFlash && <span className="admin-saved">Saved</span>}
+            <button type="button" className="btn btn--outline btn--sm" onClick={syncNow}>
+              <Cloud size={15} />
+              <span>Sync Supabase</span>
+            </button>
             <button type="button" className="btn btn--outline btn--sm" onClick={onExit}>
               <Eye size={15} />
               <span>View site</span>
@@ -802,13 +1026,17 @@ export default function AdminPage({ onExit }) {
           {tab === 'sponsors' && (
             <SponsorsPanel content={content} updateContent={updateContent} />
           )}
+          {tab === 'photos' && (
+            <PhotosPanel content={content} updateContent={updateContent} />
+          )}
           {tab === 'faq' && <FaqPanel content={content} updateContent={updateContent} />}
         </div>
 
         <p className="admin-note admin-note--foot">
-          Mock data is kept in browser local storage for now. When you add a
-          database, replace the save step in <code>ContentContext.jsx</code> with
-          server calls.
+          Connected to Supabase via <code>src/lib/supabaseClient.js</code> and cached
+          locally for instant load. If <code>fest_content</code> is not yet created,
+          run <code>supabase/schema.sql</code> in your Supabase SQL Editor.
+          {syncError ? ` (${syncError})` : ''}
         </p>
       </div>
     </div>

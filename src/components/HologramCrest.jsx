@@ -17,21 +17,16 @@ export default function HologramCrest({ resolvedTheme }) {
       title: 'ANITS Silver Jubilee',
       subtitle: '25 years of academic excellence',
       accentColor: resolvedTheme === 'light' ? '#0284C7' : '#22D3EE',
-      isCouncilLight: false,
     },
     {
       id: 'council',
-      src:
-        resolvedTheme === 'light'
-          ? '/assets/student-council-logo.webp'
-          : '/assets/student-council-holo.webp',
-      width: resolvedTheme === 'light' ? 280 : 232,
-      height: resolvedTheme === 'light' ? 420 : 360,
+      src: '/assets/student-council-holo.webp',
+      width: 232,
+      height: 360,
       alt: 'ANITS Student Council emblem',
       title: 'ANITS Student Council',
       subtitle: 'Organizer of Pragnotsav 2K27',
-      accentColor: resolvedTheme === 'light' ? '#7C3AED' : '#C084FC',
-      isCouncilLight: resolvedTheme === 'light',
+      accentColor: resolvedTheme === 'light' ? '#0284C7' : '#C084FC',
     },
   ];
 
@@ -116,7 +111,6 @@ export default function HologramCrest({ resolvedTheme }) {
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                       fetchPriority={idx === 0 ? 'high' : 'auto'}
-                      className={slide.isCouncilLight ? 'multiply-on-light' : ''}
                     />
                   </div>
                   <div className="holo-card__pedestal" aria-hidden="true" />

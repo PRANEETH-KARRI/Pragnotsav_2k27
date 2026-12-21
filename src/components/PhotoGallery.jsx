@@ -6,13 +6,14 @@ import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
  * With no photos yet, it shows one quiet line instead of a grid of empty tiles.
  */
 export default function PhotoGallery({ photos = [], label = 'Gallery' }) {
+  const validPhotos = photos.filter((p) => p && typeof p.src === 'string' && p.src.trim());
   const [openIndex, setOpenIndex] = useState(null);
-  const hasPhotos = photos.length > 0;
+  const hasPhotos = validPhotos.length > 0;
 
   const close = useCallback(() => setOpenIndex(null), []);
   const step = useCallback(
-    (dir) => setOpenIndex((i) => (i === null ? i : (i + dir + photos.length) % photos.length)),
-    [photos.length]
+    (dir) => setOpenIndex((i) => (i === null ? i : (i + dir + validPhotos.length) % validPhotos.length)),
+    [validPhotos.length]
   );
 
   useEffect(() => {
@@ -35,14 +36,14 @@ export default function PhotoGallery({ photos = [], label = 'Gallery' }) {
     );
   }
 
-  const current = openIndex === null ? null : photos[openIndex];
+  const current = openIndex === null ? null : validPhotos[openIndex];
 
   return (
     <>
       <div className="gallery-grid">
-        {photos.map((photo, i) => (
+        {validPhotos.map((photo, i) => (
           <button
-            key={photo.src}
+            key={photo.id || `${photo.src}-${i}`}
             type="button"
             className="gallery-slot"
             onClick={() => setOpenIndex(i)}
@@ -68,14 +69,14 @@ export default function PhotoGallery({ photos = [], label = 'Gallery' }) {
             <figcaption>
               {current.caption}
               <span>
-                {openIndex + 1} / {photos.length}
+                {openIndex + 1} / {validPhotos.length}
               </span>
             </figcaption>
           </figure>
           <button type="button" className="lightbox__btn lightbox__btn--close" onClick={close} aria-label="Close photo">
             <X size={20} />
           </button>
-          {photos.length > 1 && (
+          {validPhotos.length > 1 && (
             <>
               <button
                 type="button"

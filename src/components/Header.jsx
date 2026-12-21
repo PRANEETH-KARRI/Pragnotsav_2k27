@@ -73,6 +73,7 @@ export default function Header({
               {link.label}
             </a>
           ))}
+          <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
         </nav>
 
         <div className="nav-actions">
@@ -110,7 +111,6 @@ export default function Header({
           </button>
         </div>
       </div>
-      <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
     </header>
   );
 }

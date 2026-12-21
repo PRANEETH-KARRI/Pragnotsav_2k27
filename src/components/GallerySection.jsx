@@ -1,7 +1,10 @@
-import { FEST_GALLERY } from '../data/galleryData';
+import { useContent } from '../content/ContentContext';
 import PhotoGallery from './PhotoGallery';
 
 export default function GallerySection() {
+  const { content } = useContent();
+  const photos = content.festGallery || [];
+
   return (
     <section id="gallery" className="section section--surface">
       <div className="container">
@@ -16,7 +19,7 @@ export default function GallerySection() {
           </div>
         </div>
 
-        <PhotoGallery photos={FEST_GALLERY} label="Pragnotsav 2K27" />
+        <PhotoGallery photos={photos} label="Pragnotsav 2K27" />
       </div>
     </section>
   );

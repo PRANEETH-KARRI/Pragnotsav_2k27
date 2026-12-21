@@ -604,8 +604,16 @@ function idleWander(s, dt, c, speed, floorOnly = false) {
   return moving;
 }
 
+function applyFloatScroll(s, c, factor = 0.26) {
+  if (c.hot || Math.abs(c.scroll.dy) < 0.2) return false;
+  const shift = c.scroll.dy * factor;
+  s.y = clamp(s.y - shift, c.b.minY, c.b.maxY);
+  s.ty = clamp(s.ty - shift * 0.45, c.b.minY, c.b.maxY);
+  return true;
+}
+
 function startBottomRight(s, c) {
-  s.x = c.b.maxX;
+  s.x = clamp(c.b.maxX - 56, c.b.minX, c.b.maxX);
   s.y = c.b.maxY;
   s.tx = s.x;
   s.ty = s.y;
@@ -620,8 +628,9 @@ const BRAINS = {
       const m = c.mouse;
       const cx = s.x + c.w / 2;
       const cy = s.y + c.h / 2;
+      const scr = c.scroll;
       let moving = false;
-      if (m.recent) {
+      if (m.recent && !scr.scrolling) {
         const close = c.hot || Math.hypot(m.x - cx, m.y - cy) < c.w * 0.75;
         if (!close) {
           const side = cx >= m.x ? 1 : -1;
@@ -629,14 +638,18 @@ const BRAINS = {
           s.ty = clamp(m.y - c.h / 2 + 20, c.b.minY, c.b.maxY);
           moving = moveToward(s, dt, 230);
         }
-      } else {
+      } else if (!scr.scrolling) {
         moving = idleWander(s, dt, c, 70);
       }
+      if (applyFloatScroll(s, c, 0.25)) {
+        s.x = clamp(s.x + scr.dy * 0.12, c.b.minX, c.b.maxX);
+      }
       s.t += dt * 13;
-      s.oy = moving ? -Math.abs(Math.sin(s.t)) * 2.5 : 0;
-      const lean = m.recent ? clamp((m.x - cx) / 60, -7, 7) : 0;
+      s.oy = moving || scr.scrolling ? -Math.abs(Math.sin(s.t)) * 2.5 : 0;
+      const scrollTilt = scr.scrolling ? clamp(scr.vy * 0.012, -8, 8) : 0;
+      const lean = m.recent ? clamp((m.x - cx) / 60, -7, 7) : scrollTilt;
       s.rot = ease(s.rot, moving ? s.dirX * 5 : lean, dt * 7);
-      c.mood({ moving });
+      c.mood({ moving: moving || scr.scrolling });
     },
     tap(s, c) {
       s.hv = -340;
@@ -659,8 +672,9 @@ const BRAINS = {
       const m = c.mouse;
       const cx = s.x + c.w / 2;
       const cy = s.y + c.h / 2;
+      const scr = c.scroll;
       let moving = false;
-      if (m.recent) {
+      if (m.recent && !scr.scrolling) {
         const close = c.hot || Math.hypot(m.x - cx, m.y - cy) < c.w * 0.8;
         if (!close) {
           const side = cx >= m.x ? 1 : -1;
@@ -668,14 +682,20 @@ const BRAINS = {
           s.ty = clamp(m.y - c.h * 0.55, c.b.minY, c.b.maxY);
           moving = moveToward(s, dt, 175);
         }
-      } else {
+      } else if (!scr.scrolling) {
         moving = idleWander(s, dt, c, 78);
       }
+      applyFloatScroll(s, c, 0.3);
       s.t += dt * 6;
-      s.oy = Math.sin(s.t) * 3 + (moving ? Math.sin(s.t * 2.2) * 1.4 : 0);
-      const lean = m.recent ? clamp((m.x - cx) / 70, -8, 8) : 0;
+      s.oy = Math.sin(s.t) * 3 + (moving || scr.scrolling ? Math.sin(s.t * 2.2) * 1.4 : 0);
+      const scrollTilt = scr.scrolling ? clamp(scr.vy * 0.014, -10, 10) : 0;
+      const lean = m.recent ? clamp((m.x - cx) / 70, -8, 8) : scrollTilt;
       s.rot = ease(s.rot, moving ? (s.dirX || 0) * 4 : lean, dt * 6);
-      c.mood({ moving, near: m.recent, happy: c.hot });
+      c.mood({
+        moving: moving || scr.scrolling,
+        near: m.recent || scr.scrolling,
+        happy: c.hot || Math.abs(scr.vy) > 260,
+      });
     },
     tap(s, c) {
       s.hv = -280;
@@ -732,14 +752,23 @@ const BRAINS = {
         return;
       }
       s.vx = 0;
-      const moving = idleWander(s, dt, c, 90, true);
+      const scr = c.scroll;
+      let scrollDrive = false;
+      if (!c.hot && Math.abs(scr.dy) > 0.25) {
+        s.x = clamp(s.x + scr.dy * 0.42, c.b.minX, c.b.maxX);
+        s.tx = s.x;
+        s.facing = Math.sign(scr.dy) || s.facing;
+        scrollDrive = true;
+      }
+      const moving = !scrollDrive && idleWander(s, dt, c, 90, true);
       const m = c.mouse;
       if (moving) s.facing = s.dirX || s.facing;
-      else if (m.recent && Math.abs(m.x - (s.x + c.w / 2)) < 180) {
+      else if (!scr.scrolling && m.recent && Math.abs(m.x - (s.x + c.w / 2)) < 180) {
         s.facing = m.x >= s.x + c.w / 2 ? 1 : -1;
       }
-      s.rot = ease(s.rot, 0, dt * 6);
-      c.mood({ moving, rev: false, zoom: false, facing: s.facing });
+      const scrollFast = Math.abs(scr.vy) > 650;
+      s.rot = ease(s.rot, scrollFast ? -s.facing * 3.5 : 0, dt * 6);
+      c.mood({ moving: moving || scr.scrolling, rev: false, zoom: scrollFast, facing: s.facing });
     },
     down(s, p) {
       s.drag = { x0: p.x, sx: s.x, pull: 0, power: 0 };
@@ -784,12 +813,13 @@ const BRAINS = {
     },
     step(s, dt, c) {
       const m = c.mouse;
+      const scr = c.scroll;
       // only slows down when you actually reach for it (the orbit itself never comes this close)
       const close = c.hot || (m.recent && Math.hypot(m.x - (s.x + c.w / 2), m.y - (s.y + c.h / 2)) < c.w * 0.45);
-      if (m.recent && !close) {
+      if (m.recent && !scr.scrolling && !close) {
         s.gx = m.x;
         s.gy = m.y;
-      } else if (!m.recent && Math.hypot(s.gx - s.cx, s.gy - s.cy) < 20) {
+      } else if (!m.recent && !scr.scrolling && Math.hypot(s.gx - s.cx, s.gy - s.cy) < 20) {
         s.wait -= dt;
         if (s.wait <= 0) {
           s.gx = rand(c.vw * 0.2, c.vw * 0.8);
@@ -797,17 +827,22 @@ const BRAINS = {
           s.wait = rand(2, 4);
         }
       }
+      if (!c.hot && Math.abs(scr.dy) > 0.2) {
+        s.cy = clamp(s.cy - scr.dy * 0.22, c.b.minY + 40, c.vh - 40);
+        s.gy = clamp(s.gy - scr.dy * 0.16, c.b.minY + 40, c.vh - 40);
+      }
       if (!close) {
         s.cx = ease(s.cx, s.gx, dt * 1.6);
         s.cy = ease(s.cy, s.gy, dt * 1.6);
       }
-      s.spin = ease(s.spin, close ? 0.12 : 1.1, dt * (s.spin > 2 ? 0.9 : 3));
+      const spinBoost = scr.scrolling ? Math.min(2.8, Math.abs(scr.vy) * 0.0025) : 0;
+      s.spin = ease(s.spin, (close ? 0.12 : 1.1) + spinBoost, dt * (s.spin > 2 ? 0.9 : 3));
       s.th += s.spin * dt;
       s.R = ease(s.R, s.Rb, dt * 1.5);
       s.x = clamp(s.cx + Math.cos(s.th) * s.R - c.w / 2, c.b.minX, c.b.maxX);
       s.y = clamp(s.cy + Math.sin(s.th) * s.R * 0.6 - c.h / 2, c.b.minY, c.b.maxY);
       s.rot = Math.cos(s.th) * 10;
-      c.mood({ near: m.recent });
+      c.mood({ near: m.recent || scr.scrolling });
     },
     tap(s, c) {
       s.spin = 7;
@@ -837,6 +872,16 @@ const BRAINS = {
         return;
       }
       s.ox = 0;
+      const scr = c.scroll;
+      if (!c.hot && Math.abs(scr.dy) > 0.35) {
+        s.y = clamp(s.y - scr.dy * 0.26, c.b.minY, c.b.maxY);
+        s.ty = s.y;
+        if (Math.abs(scr.vy) > 420 && Math.hypot(s.vx, s.vy) < 160) {
+          s.vy = -Math.sign(scr.dy) * clamp(Math.abs(scr.vy) * 0.38, 120, 420);
+          s.vx = (Math.random() < 0.5 ? -1 : 1) * clamp(Math.abs(scr.vy) * 0.22, 80, 240);
+          s.charge = Math.max(s.charge, 0.35);
+        }
+      }
       if (Math.hypot(s.vx, s.vy) > 50) {
         s.x += s.vx * dt;
         s.y += s.vy * dt;
@@ -924,6 +969,13 @@ const BRAINS = {
       s.sq = 0;
     },
     step(s, dt, c) {
+      const scr = c.scroll;
+      if (!c.hot && Math.abs(scr.dy) > 0.3) {
+        s.vy -= clamp(scr.dy * 5.8, -190, 190);
+        if (Math.abs(scr.vy) > 260) {
+          s.vx += clamp(scr.dy * 1.1, -48, 48);
+        }
+      }
       s.vy += 1700 * dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
@@ -990,6 +1042,7 @@ const BRAINS = {
     },
     step(s, dt, c) {
       const m = c.mouse;
+      const scr = c.scroll;
       const cx = s.x + c.w / 2;
       const cy = s.y + c.h / 2;
       const L = c.b.minX + c.w / 2;
@@ -1019,6 +1072,10 @@ const BRAINS = {
         }
         speed = 380;
         turn = 5;
+      } else if (scr.scrolling) {
+        dy -= clamp(scr.vy * 0.25, -180, 180);
+        speed = 230;
+        s.y = clamp(s.y - scr.dy * 0.22, c.b.minY, c.b.maxY);
       }
       let diff = Math.atan2(dy, dx) - s.a;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -1061,11 +1118,12 @@ const BRAINS = {
     },
     step(s, dt, c) {
       const m = c.mouse;
+      const scr = c.scroll;
       const cx = s.x + c.w / 2;
       const cy = s.y + c.h / 2;
       let moving = false;
       let scanning = false;
-      if (m.recent) {
+      if (m.recent && !scr.scrolling) {
         const dist = Math.hypot(m.x - cx, m.y - cy);
         scanning = c.hot || dist < c.w * 1.1;
         if (dist > c.w * 0.45) {
@@ -1074,14 +1132,16 @@ const BRAINS = {
           s.ty = clamp(m.y - c.h * 1.05, c.b.minY, c.b.maxY);
           moving = moveToward(s, dt, 165);
         }
-      } else {
+      } else if (!scr.scrolling) {
         moving = idleWander(s, dt, c, 72);
       }
+      applyFloatScroll(s, c, 0.28);
       s.t += dt * 5;
       s.oy = Math.sin(s.t) * 4;
-      const tilt = m.recent ? clamp((m.x - cx) / 40, -9, 9) : (s.dirX || 0) * 5;
+      const scrollTilt = scr.scrolling ? clamp(scr.vy * 0.015, -10, 10) : (s.dirX || 0) * 5;
+      const tilt = m.recent ? clamp((m.x - cx) / 40, -9, 9) : scrollTilt;
       s.rot = ease(s.rot, tilt * 0.8, dt * 5);
-      c.mood({ moving, scanning });
+      c.mood({ moving: moving || scr.scrolling, scanning: scanning || scr.scrolling });
     },
     tap(s, c) {
       s.hv = -240;
@@ -1104,9 +1164,15 @@ const BRAINS = {
       s.y = c.b.maxY;
       s.ty = c.b.maxY;
       s.reload -= dt;
+      const scr = c.scroll;
       let moving = false;
       if (s.pause > 0) s.pause -= dt;
-      else {
+      else if (!c.hot && Math.abs(scr.dy) > 0.25) {
+        s.x = clamp(s.x + scr.dy * 0.36, c.b.minX, c.b.maxX);
+        s.tx = s.x;
+        s.facing = Math.sign(scr.dy) || s.facing;
+        moving = true;
+      } else if (!scr.scrolling) {
         moving = idleWander(s, dt, c, 50, true);
         if (moving) s.facing = s.dirX || s.facing;
       }
@@ -1115,8 +1181,8 @@ const BRAINS = {
         s.facing = m.x >= s.x + c.w / 2 ? 1 : -1;
       }
       s.t += dt * 9;
-      s.oy = moving ? Math.sin(s.t) * 0.7 : 0;
-      c.mood({ moving, facing: s.facing, carrying: s.reload <= 0 });
+      s.oy = moving || scr.scrolling ? Math.sin(s.t) * 0.8 : 0;
+      c.mood({ moving: moving || scr.scrolling, facing: s.facing, carrying: s.reload <= 0 });
     },
     tap(s, c) {
       if (s.reload > 0) return;
@@ -1173,6 +1239,12 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
     if (!el || !pose) return undefined;
 
     const s = { x: 0, y: 0, tx: 0, ty: 0, ox: 0, oy: 0, hop: 0, hv: 0, rot: 0, sx: 1, sy: 1, facing: 1, dirX: 0, t: 0, wait: 1 };
+    const scrollState = {
+      y: typeof window !== 'undefined' ? window.scrollY || window.pageYOffset || 0 : 0,
+      vy: 0,
+      t: -99,
+      seen: false,
+    };
     const c = {
       b: null,
       w: 0,
@@ -1182,6 +1254,7 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
       now: 0,
       hot: false,
       mouse: { x: -9999, y: -9999, vx: 0, vy: 0, recent: false, moving: false },
+      scroll: { y: scrollState.y, dy: 0, vy: 0, scrolling: false, recent: false, dir: 0 },
       mood: onMood,
       react: (name) => playReaction(reactRef.current, name),
       dropBlock,
@@ -1189,17 +1262,43 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
     sRef.current = s;
     cRef.current = c;
 
-    function measure() {
+    function onWindowScroll() {
+      scrollState.t = performance.now() / 1000;
+      scrollState.seen = true;
+    }
+
+    function measure(clampPos = false) {
       c.w = el.offsetWidth || 120;
       c.h = el.offsetHeight || 75;
-      c.vw = window.innerWidth;
-      c.vh = window.innerHeight;
+      c.vw = document.documentElement.clientWidth || window.innerWidth;
+      c.vh = window.visualViewport?.height || window.innerHeight;
+      const topSafe = c.vw <= 1024 ? 116 : 88;
+      const padX = c.vw <= 480 ? 12 : 14;
+      const padBottom = c.vw <= 480 ? 12 : 16;
+      const maxX = Math.max(padX, c.vw - c.w - padX);
+      const maxY = Math.max(topSafe, c.vh - c.h - padBottom);
       c.b = {
-        minX: 10,
-        maxX: Math.max(10, c.vw - c.w - 10),
-        minY: 92,
-        maxY: Math.max(92, c.vh - c.h - 10),
+        minX: padX,
+        maxX,
+        minY: topSafe,
+        maxY,
       };
+
+      if (typeof s.Rb === 'number') {
+        s.Rb = Math.min(120, Math.max(40, (c.vw - c.w) * 0.28));
+      }
+
+      if (clampPos) {
+        s.x = clamp(s.x, c.b.minX, c.b.maxX);
+        s.y = clamp(s.y, c.b.minY, c.b.maxY);
+        s.tx = clamp(s.tx, c.b.minX, c.b.maxX);
+        s.ty = clamp(s.ty, c.b.minY, c.b.maxY);
+        if (typeof s.cx === 'number') s.cx = clamp(s.cx, c.b.minX, c.b.maxX);
+        if (typeof s.cy === 'number') s.cy = clamp(s.cy, c.b.minY, c.b.maxY);
+        if (typeof s.gx === 'number') s.gx = clamp(s.gx, c.b.minX, c.b.maxX);
+        if (typeof s.gy === 'number') s.gy = clamp(s.gy, c.b.minY, c.b.maxY);
+        render();
+      }
     }
 
     function render() {
@@ -1212,12 +1311,24 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
         `rotate(${s.rot.toFixed(2)}deg) scale(${(s.sx * flip).toFixed(3)}, ${s.sy.toFixed(3)})`;
     }
 
-    measure();
+    function handleResize() {
+      measure(true);
+    }
+
+    measure(false);
     pose.style.transformOrigin = brain.origin || '50% 60%';
     brain.init(s, c);
     render();
-    window.addEventListener('resize', measure);
-    if (reduceMotion) return () => window.removeEventListener('resize', measure);
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    window.visualViewport?.addEventListener('resize', handleResize);
+    if (reduceMotion) {
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('scroll', onWindowScroll);
+        window.visualViewport?.removeEventListener('resize', handleResize);
+      };
+    }
 
     let raf = 0;
     let last = performance.now();
@@ -1231,6 +1342,17 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
 
       const now = nowMs / 1000;
       const m = mouseRef.current;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const rawDy = sy - scrollState.y;
+      scrollState.y = sy;
+      // Cap sudden hash jumps so anchor navigation gently nudges rather than teleports
+      const dy = Math.abs(rawDy) > 260 ? Math.sign(rawDy) * 32 : rawDy;
+      scrollState.vy = ease(scrollState.vy, dy / Math.max(dt, 0.008), 0.35);
+      if (Math.abs(dy) > 0.25) {
+        scrollState.t = now;
+        scrollState.seen = true;
+      }
+
       c.now = now;
       c.hot = hotRef.current;
       c.mouse = {
@@ -1241,8 +1363,18 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
         recent: m.seen && now - m.t < 4,
         moving: m.seen && now - m.t < 0.12,
       };
+      c.scroll = {
+        y: sy,
+        dy,
+        vy: scrollState.vy,
+        scrolling: scrollState.seen && now - scrollState.t < 0.18,
+        recent: scrollState.seen && now - scrollState.t < 0.9,
+        dir: Math.abs(scrollState.vy) > 12 ? Math.sign(scrollState.vy) : 0,
+      };
 
       brain.step(s, dt, c);
+      s.x = clamp(s.x, c.b.minX, c.b.maxX);
+      s.y = clamp(s.y, c.b.minY, c.b.maxY);
 
       // shared little hop (used by taps)
       if (s.hv !== 0 || s.hop < 0) {
@@ -1255,11 +1387,13 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
       }
       render();
 
-      // where the cursor is, in the drawing's own units (eyes, dish, magnifier)
-      if (now - lastLook > 0.08 && m.seen) {
+      // where the cursor (or active scroll breeze) is, in the drawing's own units
+      if (now - lastLook > 0.08 && (m.seen || c.scroll.scrolling)) {
         lastLook = now;
-        let lx = ((m.x - s.x) / c.w) * VB_W;
-        const ly = ((m.y - s.y) / c.h) * VB_H;
+        let lx = m.seen ? ((m.x - s.x) / c.w) * VB_W : VB_W / 2;
+        const ly = m.seen
+          ? ((m.y - s.y) / c.h) * VB_H
+          : VB_H / 2 + clamp(c.scroll.vy * 0.06, -55, 55);
         if (brain.flip && s.facing < 0) lx = VB_W - lx;
         onLook(lx, ly);
       }
@@ -1268,7 +1402,9 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', onWindowScroll);
+      window.visualViewport?.removeEventListener('resize', handleResize);
     };
   }, [brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, dropBlock, reduceMotion]);
 
@@ -1364,7 +1500,26 @@ export function RoamingDoodle({ deptId, accent }) {
     return () => clearTimeout(t);
   }, [deptId]);
 
-  useEffect(() => () => clearTimeout(clearTimer.current), []);
+  useEffect(() => {
+    function clampBlocksToViewport() {
+      if (!blocksRef.current.length) return;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const maxX = Math.max(12, vw - BLOCK_W - 12);
+      const next = blocksRef.current.map((b) => ({
+        ...b,
+        x: clamp(b.x, 12, maxX),
+        top: Math.min(b.top, vh - 6 - BLOCK_H),
+      }));
+      blocksRef.current = next;
+      setBlocks(next);
+    }
+    window.addEventListener('resize', clampBlocksToViewport);
+    return () => {
+      clearTimeout(clearTimer.current);
+      window.removeEventListener('resize', clampBlocksToViewport);
+    };
+  }, []);
 
   const setHotBoth = useCallback((value) => {
     hotRef.current = value;
@@ -1407,13 +1562,16 @@ export function RoamingDoodle({ deptId, accent }) {
     (hx, hy) => {
       const cur = blocksRef.current;
       if (cur.some((b) => b.tumble)) return;
-      const col = Math.round((hx - BLOCK_W / 2) / BLOCK_W) * BLOCK_W;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const rawCol = Math.round((hx - BLOCK_W / 2) / BLOCK_W) * BLOCK_W;
+      const col = clamp(rawCol, 12, Math.max(12, vw - BLOCK_W - 12));
       const level = cur.filter((b) => b.x === col).length;
       if (cur.length >= 10 || level >= 6) {
         tumbleBlocks();
         return;
       }
-      const top = window.innerHeight - 6 - BLOCK_H * (level + 1);
+      const top = vh - 6 - BLOCK_H * (level + 1);
       commitBlocks([...cur, { id: `${Date.now()}-${cur.length}`, x: col, top, fall: Math.max(0, top - hy) }]);
       clearTimeout(clearTimer.current);
       clearTimer.current = setTimeout(tumbleBlocks, 15000);

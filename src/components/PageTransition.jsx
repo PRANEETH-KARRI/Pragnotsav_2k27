@@ -98,29 +98,29 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
       timelineRef.current = tl;
 
       // Drop: accent trail first, then the main dark slab behind it.
-      tl.to(trail, { yPercent: 0, duration: 0.5, ease: 'power4.inOut' }, 0)
-        .to(slab, { yPercent: 0, duration: 0.5, ease: 'power4.inOut' }, 0.06)
+      tl.to(trail, { yPercent: 0, duration: 0.64, ease: 'power4.inOut' }, 0)
+        .to(slab, { yPercent: 0, duration: 0.64, ease: 'power4.inOut' }, 0.08)
         // Title card content rises in while the curtain holds.
-        .to(watermarkEl, { scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' }, 0.14)
+        .to(watermarkEl, { scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }, 0.18)
         .to(
           [kickerEl, titleEl],
-          { y: 0, opacity: 1, duration: 0.44, stagger: 0.07, ease: 'power3.out' },
-          0.3
+          { y: 0, opacity: 1, duration: 0.58, stagger: 0.09, ease: 'power3.out' },
+          0.38
         )
-        .to(ruleEl, { scaleX: 1, duration: 0.46, ease: 'power3.inOut' }, 0.4)
-        .to(metaEl, { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' }, 0.46)
+        .to(ruleEl, { scaleX: 1, duration: 0.6, ease: 'power3.inOut' }, 0.52)
+        .to(metaEl, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.62)
         // Swap the page behind the curtain at full cover.
         .add(() => {
           onCovered?.();
-        }, 0.62)
-        // Lift: content leaves first, then the slab and trail sweep away.
+        }, 0.78)
+        // Hold briefly so the visitor can read the destination card, then lift.
         .to(
           [watermarkEl, ...content],
-          { y: -34, opacity: 0, duration: 0.28, stagger: 0.025, ease: 'power2.in' },
-          0.86
+          { y: -34, opacity: 0, duration: 0.38, stagger: 0.035, ease: 'power2.in' },
+          1.42
         )
-        .to(slab, { yPercent: -104, duration: 0.58, ease: 'power4.inOut' }, 0.96)
-        .to(trail, { yPercent: -104, duration: 0.58, ease: 'power4.inOut' }, 0.89);
+        .to(slab, { yPercent: -104, duration: 0.74, ease: 'power4.inOut' }, 1.56)
+        .to(trail, { yPercent: -104, duration: 0.74, ease: 'power4.inOut' }, 1.48);
     },
     []
   );

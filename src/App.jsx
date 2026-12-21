@@ -82,7 +82,11 @@ function getDeptIdFromHash(departments) {
 }
 
 function isAdminHash() {
-  return typeof window !== 'undefined' && /^#\/admin/i.test(window.location.hash);
+  if (typeof window === 'undefined') return false;
+  return (
+    /^#\/admin/i.test(window.location.hash) ||
+    /^\/admin\/?$/i.test(window.location.pathname)
+  );
 }
 
 const SECTION_CUT_CARDS = {
@@ -93,10 +97,10 @@ const SECTION_CUT_CARDS = {
     watermark: '2K27',
   },
   departments: {
-    kicker: 'All departments, one fest',
-    title: 'Department fests',
-    meta: 'All departmental fests',
-    watermark: 'FESTS',
+    kicker: 'Silver Jubilee Showcase',
+    title: 'Pragnotsav 2K27',
+    meta: 'ANITS · Nine Wings, One Fest',
+    watermark: '2K27',
   },
   schedule: {
     kicker: 'Plan your two days',
@@ -132,7 +136,7 @@ const SECTION_CUT_CARDS = {
 
 const REMEMBER_STORAGE_KEY = 'pragnotsav_2k27_dates_remembered';
 const THEME_STORAGE_KEY = 'pragnotsav_2k27_theme';
-const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen';
+const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
 const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
 
 function loadSavedEvents() {
@@ -503,10 +507,6 @@ export default function App() {
         if (targetId === 'top' || targetId === 'schedule') {
           card.meta = meta.dates;
         }
-        if (targetId === 'departments') {
-          card.kicker = `${departments.length} department fests`;
-          card.meta = `All ${departments.length} departmental fests`;
-        }
         runPageCut({
           ...card,
           accent: '#22d3ee',
@@ -516,7 +516,7 @@ export default function App() {
         revealHome();
       }
     },
-    [activeBranchId, runPageCut, meta.dates, departments.length]
+    [activeBranchId, runPageCut, meta.dates]
   );
 
   const activeBranchDept = useMemo(
@@ -592,7 +592,11 @@ export default function App() {
       >
         <AdminPage
           onExit={() => {
+            if (/^\/admin\/?$/i.test(window.location.pathname)) {
+              window.history.replaceState(null, '', '/');
+            }
             window.location.hash = '#/';
+            setIsAdminRoute(false);
           }}
         />
       </Suspense>
@@ -625,7 +629,7 @@ export default function App() {
         >
           <DepartmentPage
             dept={activeBranchDept}
-            onBackHome={() => navigateHomeSection('departments')}
+            onBackHome={() => navigateHomeSection('top')}
             onSelectDept={openBranchPage}
             savedEvents={savedEvents}
             onToggleSaveEvent={handleToggleSaveEvent}
@@ -799,7 +803,10 @@ export default function App() {
                   <TiltedCard
                     key={dept.id}
                     className="dept-cell"
-                    style={{ '--dept-accent': dept.accent }}
+                    style={{
+                      '--dept-accent': dept.accent,
+                      '--dept-ink': dept.accentInk || '#050814',
+                    }}
                     onClick={() => openBranchPage(dept.id)}
                   >
                     <div className="dept-cell__inner">

@@ -16,10 +16,10 @@ import {
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
-import { DEPT_GALLERIES } from '../data/galleryData';
 import DeptEmblem from './DeptEmblem';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
+import { InstagramIcon } from './SocialIcons';
 import TiltedCard from './TiltedCard';
 
 export default function DepartmentPage({
@@ -66,7 +66,10 @@ export default function DepartmentPage({
       id="main-content"
       tabIndex={-1}
       className="branch-page"
-      style={{ '--dept-accent': dept.accent }}
+      style={{
+        '--dept-accent': dept.accent,
+        '--dept-ink': dept.accentInk || '#050814',
+      }}
     >
       {/* This department's doodle wanders around the page */}
       <RoamingDoodle key={dept.id} deptId={dept.id} accent={dept.accent} />
@@ -80,7 +83,7 @@ export default function DepartmentPage({
             onClick={onBackHome}
           >
             <ArrowLeft size={15} />
-            <span>All {departments.length} Branches</span>
+            <span>Home</span>
           </button>
 
           <div className="branch-switcher" role="navigation" aria-label="Switch Department Fest">
@@ -130,6 +133,19 @@ export default function DepartmentPage({
                 <Mail size={15} />
                 {dept.email}
               </span>
+              {dept.instagram && (
+                <a
+                  href={`https://www.instagram.com/${dept.instagram.replace(/^@/, '')}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="branch-meta-pill branch-meta-pill--link"
+                  aria-label={`${dept.festName} Instagram (${dept.instagram})`}
+                >
+                  <InstagramIcon size={15} />
+                  <span>{dept.instagram}</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              )}
               <span className="branch-meta-pill">
                 <Trophy size={15} />
                 Branch Prize Pool: {dept.totalPrize}
@@ -253,7 +269,7 @@ export default function DepartmentPage({
             </div>
           </div>
           <PhotoGallery
-            photos={DEPT_GALLERIES[dept.id] || []}
+            photos={content.deptGalleries?.[dept.id] || []}
             label={dept.festName}
           />
         </div>
