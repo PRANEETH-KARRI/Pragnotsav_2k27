@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import TiltedCard from './TiltedCard';
 
-export default function AboutFaqSection() {
+export default function AboutFaqSection({ crest = null }) {
   const { content } = useContent();
   const { meta, faqs, legacyStats, departments } = content;
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
@@ -66,6 +66,7 @@ export default function AboutFaqSection() {
             </div>
           </div>
         </div>
+        {crest}
       </div>
     </section>
   );

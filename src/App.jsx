@@ -30,6 +30,7 @@ import StatsBand from './components/StatsBand';
 import AboutFaqSection from './components/AboutFaqSection';
 import MouseEffects from './components/MouseEffects';
 import IntroCurtain from './components/IntroCurtain';
+import CampusStage from './components/CampusStage';
 import PageTransition from './components/PageTransition';
 import Footer from './components/Footer';
 import KillScreen from './components/KillScreen';
@@ -139,6 +140,7 @@ function buildFestIcs(meta) {
 
 function shouldShowIntro() {
   if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   // Do not cover a direct department fest link or the sys-admin area.
   if (isSysAdminRoute() || /^#\/fest\//i.test(window.location.hash)) return false;
   try {
@@ -151,6 +153,33 @@ function shouldShowIntro() {
 function getSystemTheme() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+/* Ticks on its own, so the rest of the page does not redraw every second. */
+function CountdownBar({ targetIso }) {
+  const [parts, setParts] = useState(() => getCountdownParts(targetIso));
+  useEffect(() => {
+    const tick = () => setParts(getCountdownParts(targetIso));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [targetIso]);
+
+  return (
+    <div className="countdown-bar">
+      {[
+        ['Days', parts.days],
+        ['Hours', pad2(parts.hours)],
+        ['Minutes', pad2(parts.minutes)],
+        ['Seconds', pad2(parts.seconds)],
+      ].map(([label, value]) => (
+        <div key={label} className="countdown-cell">
+          <span className="countdown-cell__val">{value}</span>
+          <span className="countdown-cell__label">{label}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function App() {
@@ -180,6 +209,10 @@ export default function App() {
   );
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const [introDone, setIntroDone] = useState(() => !shouldShowIntro());
+  // 3D campus backdrop: loading -> live, or off when the device cannot show it
+  const [stageState, setStageState] = useState('loading');
+  const stageRef = useRef(null);
+  const introFrameRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -191,9 +224,6 @@ export default function App() {
       return false;
     }
   });
-  const [countdown, setCountdown] = useState(() =>
-    getCountdownParts(meta.targetIso)
-  );
 
   useEffect(() => {
     try {
@@ -248,6 +278,14 @@ export default function App() {
     }
   }, []);
 
+  const handleStageLive = useCallback(() => setStageState('live'), []);
+  const handleStageFail = useCallback(() => setStageState('off'), []);
+  const handleStageFrame = useCallback((t, cut) => introFrameRef.current?.(t, cut), []);
+  const handleSkipIntro = useCallback(() => {
+    stageRef.current?.skip();
+    handleIntroDone();
+  }, [handleIntroDone]);
+
   useEffect(() => {
     function onScroll() {
       setShowBackToTop(window.scrollY > 720);
@@ -288,14 +326,6 @@ export default function App() {
       window.removeEventListener('popstate', onRouteChange);
     };
   }, [departments]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown(getCountdownParts(meta.targetIso));
-    }, 1000);
-    setCountdown(getCountdownParts(meta.targetIso));
-    return () => clearInterval(timer);
-  }, [meta.targetIso]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -562,23 +592,55 @@ export default function App() {
     );
   }
 
-  // Wait for the live Supabase settings so a kill switch never flashes the site.
-  if (!remoteReady) {
-    return <div className="site-gate" aria-busy="true" />;
-  }
-
-  if (siteControl?.killSwitch) {
+  if (remoteReady && siteControl?.killSwitch) {
     return <KillScreen control={siteControl} />;
   }
 
+  // The intro starts at once and hides the wait for the live Supabase settings.
+  // Everyone else gets a blank moment, so a kill switch never flashes the site.
+  const playIntro = showIntro && !siteControl?.killSwitch;
+  if (!remoteReady && !playIntro) {
+    return <div className="site-gate" aria-busy="true" />;
+  }
+
+  const onHome = !activeBranchDept;
+  const withStage = stageState !== 'off' && onHome;
+
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={withStage ? 'has-stage' : undefined}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      {showIntro && <IntroCurtain onDone={handleIntroDone} />}
+      {playIntro && (
+        <IntroCurtain
+          frameRef={introFrameRef}
+          rolling={stageState === 'live'}
+          failed={stageState === 'off'}
+          onSkip={handleSkipIntro}
+          onDone={handleSkipIntro}
+        />
+      )}
+      {stageState !== 'off' && (
+        <div
+          className={`campus-stage${playIntro ? ' is-film' : ''}${stageState === 'live' ? ' is-live' : ''}`}
+          hidden={!onHome}
+        >
+          <CampusStage
+            ref={stageRef}
+            film={playIntro}
+            theme={resolvedTheme}
+            active={onHome}
+            title={meta.name.toUpperCase()}
+            onFrame={handleStageFrame}
+            onLive={handleStageLive}
+            onFilmEnd={handleIntroDone}
+            onFail={handleStageFail}
+          />
+        </div>
+      )}
       <MouseEffects resolvedTheme={resolvedTheme} />
-      <div className="page-shell" inert={showIntro ? true : undefined}>
+      {siteVisible && (
+      <div className={`page-shell${playIntro ? ' is-waiting' : ''}`} inert={playIntro ? true : undefined}>
       <Header
         savedCount={savedEvents.length}
         onOpenItinerary={() => setPlannerOpen(true)}
@@ -644,30 +706,7 @@ export default function App() {
                     <span className="countdown-dates-pill">{meta.dates}</span>
                   </div>
 
-                  <div className="countdown-bar">
-                    <div className="countdown-cell">
-                      <span className="countdown-cell__val">{countdown.days}</span>
-                      <span className="countdown-cell__label">Days</span>
-                    </div>
-                    <div className="countdown-cell">
-                      <span className="countdown-cell__val">
-                        {String(countdown.hours).padStart(2, '0')}
-                      </span>
-                      <span className="countdown-cell__label">Hours</span>
-                    </div>
-                    <div className="countdown-cell">
-                      <span className="countdown-cell__val">
-                        {String(countdown.minutes).padStart(2, '0')}
-                      </span>
-                      <span className="countdown-cell__label">Minutes</span>
-                    </div>
-                    <div className="countdown-cell">
-                      <span className="countdown-cell__val">
-                        {String(countdown.seconds).padStart(2, '0')}
-                      </span>
-                      <span className="countdown-cell__label">Seconds</span>
-                    </div>
-                  </div>
+                  <CountdownBar targetIso={meta.targetIso} />
 
                   <div className="remember-actions">
                     <button
@@ -703,7 +742,8 @@ export default function App() {
                 </div>
               </div>
 
-              <HologramCrest resolvedTheme={resolvedTheme} />
+              {/* This side belongs to the bird; the crest moves to the About section */}
+              {!withStage && <HologramCrest resolvedTheme={resolvedTheme} />}
             </div>
           </section>
 
@@ -825,7 +865,7 @@ export default function App() {
 
           <SponsorsSection />
 
-          <AboutFaqSection />
+          <AboutFaqSection crest={withStage ? <HologramCrest resolvedTheme={resolvedTheme} wide /> : null} />
         </main>
       )}
 
@@ -841,6 +881,7 @@ export default function App() {
         <ArrowUp size={18} aria-hidden="true" />
       </button>
       </div>
+      )}
 
       <PageTransition ref={transitionRef} />
 

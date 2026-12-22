@@ -1,18 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContent } from '../content/ContentContext';
 
-const SLIDE_DURATION_MS = 10000;
+const SLIDE_DURATION_MS = 4000;
 
-export default function HologramCrest({ resolvedTheme }) {
+/*
+ * Every emblem of the fest, one at a time and in order: ANITS, the Student
+ * Council, then the departments. `wide` is the large version that fills a row.
+ */
+export default function HologramCrest({ resolvedTheme, wide = false }) {
+  const { content } = useContent();
+  const { departments } = content;
   const cardRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
-  const slides = [
+  const [paused, setPaused] = useState(false);
+
+  const slides = useMemo(() => [
     {
       id: 'anits',
-      src: '/assets/anits-jubilee-holo.webp',
-      width: 512,
-      height: 512,
+      src: '/assets/anits-jubilee-white.webp',
+      width: 640,
+      height: 640,
       alt: 'ANITS Silver Jubilee 25 years emblem',
       title: 'ANITS Silver Jubilee',
       subtitle: '25 years of academic excellence',
@@ -28,14 +37,28 @@ export default function HologramCrest({ resolvedTheme }) {
       subtitle: 'Organizer of Pragnotsav 2K27',
       accentColor: resolvedTheme === 'light' ? '#0284C7' : '#C084FC',
     },
-  ];
+    ...departments
+      .filter((dept) => dept.logo)
+      .map((dept) => ({
+        id: dept.id,
+        src: dept.logo,
+        width: 520,
+        height: 480,
+        alt: `${dept.festName} logo`,
+        title: dept.festName,
+        subtitle: dept.deptName,
+        accentColor: dept.accent,
+      })),
+  ], [departments, resolvedTheme]);
 
   useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
     }, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
-  }, [slides.length]);
+    // Restart the count whenever a logo is picked by hand
+  }, [slides.length, paused, activeIndex]);
 
   function onPointerMove(e) {
     const el = cardRef.current;
@@ -59,13 +82,19 @@ export default function HologramCrest({ resolvedTheme }) {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   }
 
-  const currentSlide = slides[activeIndex];
+  const currentIndex = Math.min(activeIndex, slides.length - 1);
+  const currentSlide = slides[currentIndex];
 
   return (
-    <aside className="holo-stage" aria-label="ANITS and Student Council emblems">
+    <aside
+      className={`holo-stage${wide ? ' holo-stage--wide' : ''}`}
+      aria-label="ANITS, Student Council and department logos"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+    >
       <div
         ref={cardRef}
-        className="holo-card holo-card--large is-orbiting"
+        className="holo-card holo-card--large"
         style={{
           '--holo-accent': currentSlide.accentColor,
           transform: `perspective(1000px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) ${
@@ -88,19 +117,15 @@ export default function HologramCrest({ resolvedTheme }) {
         <div className="holo-slider-viewport">
           <div
             className="holo-slider-track"
-            style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
             {slides.map((slide, idx) => (
               <div
                 key={slide.id}
                 className="holo-slide"
                 style={{ '--holo-accent': slide.accentColor }}
+                aria-hidden={idx !== currentIndex}
               >
-                <div className="holo-card__orbit" aria-hidden="true">
-                  <span className="holo-ring holo-ring--outer" />
-                  <span className="holo-ring holo-ring--inner" />
-                </div>
-
                 <div className="holo-card__stage">
                   <div className="holo-card__frame">
                     <img
@@ -108,9 +133,8 @@ export default function HologramCrest({ resolvedTheme }) {
                       alt={slide.alt}
                       width={slide.width}
                       height={slide.height}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      loading={idx <= currentIndex + 1 ? 'eager' : 'lazy'}
                       decoding="async"
-                      fetchPriority={idx === 0 ? 'high' : 'auto'}
                     />
                   </div>
                   <div className="holo-card__pedestal" aria-hidden="true" />
@@ -125,20 +149,21 @@ export default function HologramCrest({ resolvedTheme }) {
           </div>
         </div>
 
-        <div className="holo-dots" aria-label="Slide indicators">
+        <div className="holo-dots" role="group" aria-label="Choose a logo">
           {slides.map((slide, idx) => (
             <button
               key={slide.id}
               type="button"
-              className={`holo-dot ${idx === activeIndex ? 'is-active' : ''}`}
+              className={`holo-dot${idx === currentIndex ? ' is-active' : ''}`}
+              style={{ '--holo-accent': slide.accentColor }}
               aria-label={`Show ${slide.title}`}
-              aria-pressed={idx === activeIndex}
+              aria-pressed={idx === currentIndex}
               onClick={() => setActiveIndex(idx)}
             />
           ))}
         </div>
 
-        <div key={activeIndex} className="holo-progress" aria-hidden="true" />
+        {!paused && <div key={currentIndex} className="holo-progress" aria-hidden="true" />}
       </div>
     </aside>
   );

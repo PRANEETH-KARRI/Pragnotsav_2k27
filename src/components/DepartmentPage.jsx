@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
-import DeptEmblem from './DeptEmblem';
+import DeptLogoSlider from './DeptLogoSlider';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
 import { InstagramIcon } from './SocialIcons';
@@ -168,14 +168,7 @@ export default function DepartmentPage({
           </div>
 
           <TiltedCard className="branch-holo-panel">
-            <div className="branch-holo-panel__ring" aria-hidden="true" />
-            <div
-              className={`branch-holo-panel__emblem ${
-                dept.logo ? 'has-logo' : ''
-              }`}
-            >
-              <DeptEmblem dept={dept} />
-            </div>
+            <DeptLogoSlider dept={dept} />
             <div className="branch-holo-panel__stats">
               <div>
                 <strong>{dept.events.length}</strong>

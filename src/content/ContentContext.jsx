@@ -98,7 +98,9 @@ function mergeContentSnapshot(base, saved) {
           const def = defaultsById.get(item?.id);
           if (!def) return item;
           const next = { ...def, ...item };
-          if (next.logoTone === 'light') next.logoTone = def.logoTone;
+          // How a logo is framed depends on the artwork file, never on saved data
+          next.logoTone = def.logoTone;
+          next.logoWide = def.logoWide;
           return next;
         })
       );

@@ -92,7 +92,7 @@ Last updated: December 21, 2026
 
 ### Sys Admin login and intro (December 21, 2026)
 - Sys Admin sign-in at `/sys-admin` is password-only. The authorized email is sent automatically.
-- Intro: night cloud drop, out over Visakhapatnam, tracking up NH16 to Sangivalasa, then a dawn dive into a real-time 3D model of the ANITS campus (three.js, `src/components/intro/campusScene.js`) modelled on reference photos: descent over the rooftops to the front facade with the ANITS letters, crane down to the main gate, push through it (about 13 s, skippable). The 3D chunk loads only while the intro plays; without WebGL it skips straight to the title card.
+- Intro: see "Bird intro and living hero" below (replaces the cloud drop, map flight and first campus model).
 
 ### All content in Supabase
 - Rules (participation steps, general rule groups) and section banner cards moved into the content model, so every content block now lives in the single `fest_content` row.
@@ -103,6 +103,25 @@ Last updated: December 21, 2026
 - Sys Admin "Kill switch" section turns the public website off (blank black screen) or back on. Optional title, message and images show on the blank screen. `/sys-admin` always stays available.
 - Visitors wait up to 2.5 s for the live Supabase setting before anything renders, so a kill switch never flashes the site; they also pick up changes when returning to the tab.
 - Sys Admin reorganised: grouped sidebar (Site, Fest, Departments, Media, Information, Appearance, Danger zone), section title and description, clean header with save status, no email shown.
+
+### Bird intro and living hero (December 22, 2026)
+- Guide character: the bird from the pen drawing, modelled in 3D (`src/components/intro/bird.js`) with layered plumage and individually placed wing feathers.
+- Film (about 9 s after a 2 s lamp opening): lamp flame in the bird's eye, branch, blue fins, ANITS roof letters, short cloud pass, PRAGNOTSAV stencil over the campus, dive, landing by the lamp at the main gate. Shaastra was used as a reference for pacing and finish only.
+- The last shot stays as the hero backdrop: `CampusStage.jsx` owns one canvas for both. The bird blinks, looks around and follows the mouse. Sunset in dark theme, golden morning in light theme.
+- `campusScene.js`: `seek(t)` draws any film moment exactly; `prepare()` times the device and picks a resolution. Trees are photographed once from a leaf-by-leaf model; the forecourt reflection is a live mirrored view.
+- No WebGL: lamp opening, then the original hero. Reduced motion: no film, still scene.
+- The intro starts at once and hides the wait for the kill switch check. Returning visitors still get the short blank wait.
+- Official ANITS logo on the gate pillar and signboard (`public/assets/anits-logo.webp`).
+- Light theme recoloured: deeper sky blue page, navy and gold blocks, tinted cards.
+- Countdown isolated in its own component so the page no longer redraws every second.
+- The Jubilee crest moved from the hero to the About section when the 3D hero is shown.
+
+### Logos and flask rainbow
+- ELEKTRA logo cut out of its dark background. Logo framing now always comes from `festData.js`, so older saved content cannot bring the black box back.
+- Silver Jubilee emblem redrawn in the same pale white as the Student Council one, without the blue disc (`anits-jubilee-white.webp`). Dashed circles around emblems removed.
+- About section: full-width card showing one large logo at a time, in order: ANITS, Student Council, then all departments.
+- Department pages: card slides through department logo, ANITS, Student Council.
+- Chemical flask doodle: hold it, or tap it four times, and a rainbow pours out (`flaskRainbow.js`).
 
 ### Git
 - Pushed 49 changed files to `origin/main` in commit `87dbf54` (December 21, 2026).

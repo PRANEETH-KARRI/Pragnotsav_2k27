@@ -113,7 +113,7 @@ export const DEPARTMENT_FESTS = [
     accent: '#46B6CC',
     accentInk: '#050814',
     logo: '/assets/logos/elektra.webp',
-    logoTone: 'dark',
+    logoTone: 'clear',
     totalPrize: 'INR 73,000',
     shortDesc:
       'ELEKTRA highlights silicon-level circuit design, autonomous robotics, RF communications, and embedded systems engineering.',

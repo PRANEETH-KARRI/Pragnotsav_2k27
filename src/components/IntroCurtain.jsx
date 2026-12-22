@@ -1,983 +1,174 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import gsap from 'gsap';
 import { useContent } from '../content/ContentContext';
+import { drawFlame } from './intro/flame';
 
 /*
- * First-visit cinematic intro for Pragnotsav 2K27.
+ * First-visit intro for Pragnotsav 2K27. This overlay only holds what sits on
+ * top of the 3D film (see CampusStage and intro/campusScene.js):
  *
- * Act 1 is a drop from above the clouds: the camera falls through the moonlit
- * cloud deck, breaks out over Visakhapatnam (city lights, coastline, Bay of
- * Bengal) and tracks north-east along NH16 to Sangivalasa. At dawn it dives into
- * a real-time 3D model of the ANITS campus (./intro/campusScene.js): a drone
- * descent over the rooftops to the front facade, a crane down to the main gate
- * and a push through it. Act 2 resolves into the Silver
- * Jubilee title card (2K27 watermark, crest, title, tagline, meta) before
- * lifting away to reveal the home page.
+ *  1. The opening: the Pragnotsav lamp is lit in the dark. Pure CSS motion, so
+ *     it appears at once and stays smooth while the 3D loads behind it.
+ *  2. The film: flame in the bird's eye, the branch, a flight along the campus,
+ *     a burst through the clouds.
+ *  3. The fest name fills the screen with the campus showing only through the
+ *     letters, which then grow past the camera.
+ *  4. The bird lands by the lamp at the main gate and that view simply becomes
+ *     the home page.
  */
+const NO_3D_MS = 2900; // length of the lamp-only version
+const MAX_WAIT_MS = 11000; // never hold a visitor longer than this
 
-const rand = (min, max) => min + Math.random() * (max - min);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (e0, e1, v) => {
-  const t = clamp01((v - e0) / (e1 - e0));
-  return t * t * (3 - 2 * t);
-};
-const mixRgb = (a, b, t) =>
-  `rgb(${Math.round(mix(a[0], b[0], t))}, ${Math.round(mix(a[1], b[1], t))}, ${Math.round(mix(a[2], b[2], t))})`;
+const ease = (t) => t * t * (3 - 2 * t);
+const span = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 
-// Gaussian-ish random via averaged uniforms (cheap, good enough for cloud puffs).
-const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-// Standard normal (Box-Muller) for town light clusters.
-const gaussN = () =>
-  Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-
-/*
- * Stylised top-down map of the Visakhapatnam coast. One world unit is ~10 km,
- * north is up, ANITS Sangivalasa sits at the origin and the Bay of Bengal lies
- * to the south-east.
- */
-const M = 0.0001; // world units per metre
-const ANITS_LAT = 17.9211;
-const ANITS_LON = 83.4256;
-const VIZAG = { x: -1.9, y: 2.3 };
-
-const coastX = (y) =>
-  0.4 - 0.8 * y + 0.1 * Math.sin(y * 2.3) + 0.3 * Math.exp(-((y - 3.15) ** 2) / 0.04);
-const isLand = (x, y) => x < coastX(y) - 0.02;
-
-const NH16 = [
-  [-2.6, 3.1],
-  [-2.0, 2.3],
-  [-1.4, 1.6],
-  [-0.95, 0.75],
-  [-0.5, 0.2],
-  [-0.14, 0.027],
-  [0.14, 0.027],
-  [0.45, -0.25],
-  [0.8, -1.0],
-  [1.1, -2.2],
-];
-const BEACH_ROAD = Array.from({ length: 40 }, (_, i) => {
-  const y = 2.5 - i * 0.075;
-  return [coastX(y) - 0.05, y];
-});
-
-// Half the campus width in metres, used to size the target reticle.
-const CAMPUS_HALF_M = 260;
-
-/* Pre-render one volumetric, moonlit cloud puff onto an offscreen canvas. */
-function makeCloudSprite(size) {
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const g = c.getContext('2d');
-  const half = size / 2;
-  const puffs = 30 + Math.floor(Math.random() * 16);
-
-  for (let i = 0; i < puffs; i += 1) {
-    const a = Math.random() * Math.PI * 2;
-    const d = Math.pow(Math.random(), 0.65);
-    const x = half + Math.cos(a) * d * size * 0.3;
-    const y = half + Math.sin(a) * d * size * 0.18;
-    const r = size * (0.06 + (1 - d) * 0.11 + Math.random() * 0.04);
-    const grad = g.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, 'rgba(232, 240, 252, 0.85)');
-    grad.addColorStop(0.55, 'rgba(206, 218, 238, 0.5)');
-    grad.addColorStop(1, 'rgba(206, 218, 238, 0)');
-    g.fillStyle = grad;
-    g.beginPath();
-    g.arc(x, y, r, 0, Math.PI * 2);
-    g.fill();
+/* The name as a stencil: everything is dark except the letters. */
+function drawStencil(canvas, word, t, cut) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
   }
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, w, h);
+  if (t < cut.name || t > cut.dive) return;
 
-  // Volume: underside falls into shadow, top catches moonlight.
-  g.globalCompositeOperation = 'source-atop';
-  const shade = g.createLinearGradient(0, half - size * 0.22, 0, half + size * 0.24);
-  shade.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
-  shade.addColorStop(0.45, 'rgba(120, 140, 175, 0.12)');
-  shade.addColorStop(1, 'rgba(22, 32, 58, 0.62)');
-  g.fillStyle = shade;
-  g.fillRect(0, 0, size, size);
-
-  const rim = g.createRadialGradient(size * 0.78, size * 0.22, 0, size * 0.78, size * 0.22, size * 0.6);
-  rim.addColorStop(0, 'rgba(160, 225, 255, 0.28)');
-  rim.addColorStop(1, 'rgba(160, 225, 255, 0)');
-  g.fillStyle = rim;
-  g.fillRect(0, 0, size, size);
-
-  // Wispy edges: erode the silhouette with a few large, soft holes.
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 14; i += 1) {
-    const x = Math.random() * size;
-    const y = half + gauss() * size * 0.3;
-    const r = size * rand(0.05, 0.11);
-    const hole = g.createRadialGradient(x, y, 0, x, y, r);
-    hole.addColorStop(0, 'rgba(0, 0, 0, 0.22)');
-    hole.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    g.fillStyle = hole;
-    g.beginPath();
-    g.arc(x, y, r, 0, Math.PI * 2);
-    g.fill();
-  }
-
-  return c;
-}
-
-/* Small additive glow used for every city light. */
-function makeGlowSprite(rgb) {
-  const size = 32;
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grad.addColorStop(0, `rgba(${rgb}, 1)`);
-  grad.addColorStop(0.18, `rgba(${rgb}, 0.85)`);
-  grad.addColorStop(0.45, `rgba(${rgb}, 0.22)`);
-  grad.addColorStop(1, `rgba(${rgb}, 0)`);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  return c;
-}
-
-/* City, town, village and highway lights for the Visakhapatnam region. */
-function makeMapLights() {
-  const lights = [];
-  const push = (x, y, r, tone) => {
-    if (!isLand(x, y) || Math.hypot(x, y) < 0.032) return;
-    lights.push({ x, y, r, tone });
+  // Two lines on tall screens so the letters stay big
+  const lines = w / h < 0.85 && word.length > 6 ? [word.slice(0, Math.ceil(word.length / 2)), word.slice(Math.ceil(word.length / 2))] : [word];
+  const setFont = (px) => {
+    g.font = `800 ${px}px "Bricolage Grotesque", "Arial Black", sans-serif`;
   };
+  setFont(100);
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  const widest = Math.max(...lines.map((line) => g.measureText(line).width));
+  const px = Math.min(((w * 0.94) / widest) * 100, (h * 0.62) / lines.length);
+  setFont(px);
+  const lineH = px * 0.86;
+  const cap = px * 0.7;
+  const top = h / 2 - ((lines.length - 1) * lineH + cap) / 2;
 
-  const towns = [
-    [-2.3, 2.75, 900, 0.32], // Visakhapatnam city
-    [-1.95, 2.45, 320, 0.18], // beach-side neighbourhoods
-    [-2.6, 3.0, 220, 0.2], // port side
-    [-1.15, 1.35, 260, 0.16], // Madhurawada
-    [-0.95, 0.35, 110, 0.1], // Anandapuram
-    [-0.3, -0.12, 130, 0.07], // Tagarapuvalasa
-    [-0.02, 0.4, 90, 0.05], // Bheemunipatnam
-    [-0.09, 0.07, 36, 0.025], // Sangivalasa village
-    [-1.6, -0.8, 60, 0.12],
-    [-0.9, -1.5, 50, 0.12],
-  ];
-  towns.forEach(([tx, ty, n, s]) => {
-    for (let i = 0; i < n; i += 1) {
-      push(tx + gaussN() * s, ty + gaussN() * s, rand(0.5, 1.4), Math.random());
-    }
+  // Grow about the solid stem of the T, so the letter opens over the camera
+  let anchorX = w / 2;
+  let anchorY = h / 2;
+  lines.forEach((line, i) => {
+    const at = line.lastIndexOf('T');
+    if (at < 0) return;
+    const left = w / 2 - g.measureText(line).width / 2;
+    anchorX = left + g.measureText(line.slice(0, at)).width + g.measureText('T').width / 2;
+    anchorY = top + i * lineH + cap * 0.16;
   });
+  const settle = 1.06 - 0.06 * ease(span(t, cut.name, cut.grow));
+  const grow = span(t, cut.grow, cut.dive);
+  const scale = settle * Math.exp(grow * grow * 4.6);
+  const pull = ease(span(t, cut.grow, cut.dive - 0.1));
 
-  for (let i = 0; i < 420; i += 1) {
-    push(rand(-4.5, 1.5), rand(-3.5, 4.5), rand(0.35, 0.8), 0.3);
-  }
-
-  // Street lights along NH16 and the beach road.
-  [NH16, BEACH_ROAD].forEach((path) => {
-    for (let k = 0; k < path.length - 1; k += 1) {
-      const [x1, y1] = path[k];
-      const [x2, y2] = path[k + 1];
-      const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 0.018);
-      for (let s = 0; s < steps; s += 1) {
-        const t = s / steps;
-        push(mix(x1, x2, t) + gaussN() * 0.002, mix(y1, y2, t) + gaussN() * 0.002, 0.55, 0.4);
-      }
-    }
+  g.globalAlpha = 1 - span(grow, 0.82, 1);
+  g.fillStyle = '#050307';
+  g.fillRect(0, 0, w, h);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'destination-out';
+  g.save();
+  g.translate(anchorX + (w / 2 - anchorX) * pull, anchorY + (h / 2 - anchorY) * pull);
+  g.scale(scale, scale);
+  g.translate(-anchorX, -anchorY);
+  g.fillStyle = `rgba(0, 0, 0, ${span(t, cut.name, cut.name + 0.16)})`;
+  lines.forEach((line, i) => {
+    g.fillText(line, w / 2 - g.measureText(line).width / 2, top + i * lineH + cap);
   });
-
-  return lights;
+  g.restore();
 }
 
-export default function IntroCurtain({ onDone }) {
+export default function IntroCurtain({ frameRef, rolling, failed, onSkip, onDone }) {
   const { content } = useContent();
-  const { meta, departments } = content;
-  const eventCount = departments.reduce(
-    (sum, dept) => sum + dept.events.length,
-    0
-  );
+  const { meta } = content;
+  const flameRef = useRef(null);
+  const stencilRef = useRef(null);
+  const [leaving, setLeaving] = useState(false);
+  const word = String(meta.name || 'Pragnotsav').trim().split(/\s+/)[0].toUpperCase();
 
-  const rootRef = useRef(null);
-  const trailRef = useRef(null);
-  const slabRef = useRef(null);
-
-  // Act 1: Cloud descent and map flight elements
-  const spaceLayerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const spaceCoordRef = useRef(null);
-  const spaceTargetRef = useRef(null);
-  const coordLabelRef = useRef(null);
-  const altLabelRef = useRef(null);
-  const statusRef = useRef(null);
-  const sceneCanvasRef = useRef(null);
-  const campusCleanupRef = useRef(null);
-  const gradeRef = useRef(null);
-  const grainRef = useRef(null);
-  const bloomRef = useRef(null);
-
-  // Act 2: Silver Jubilee brand card elements
-  const innerRef = useRef(null);
-  const topBarRef = useRef(null);
-  const bottomBarRef = useRef(null);
-  const crestRef = useRef(null);
-  const kickerRef = useRef(null);
-  const titleRef = useRef(null);
-  const ruleRef = useRef(null);
-  const taglineRef = useRef(null);
-  const metaRef = useRef(null);
-  const watermarkRef = useRef(null);
-  const skipRef = useRef(null);
-
-  const timelineRef = useRef(null);
-  const rafRef = useRef(0);
-  const doneRef = useRef(false);
-
-  // Layout effect so the hidden start states apply before the first paint.
   useLayoutEffect(() => {
-    const root = rootRef.current;
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const flame = flameRef.current;
+    if (!flame) return;
+    flame.width = 384;
+    flame.height = 512;
+    drawFlame(flame.getContext('2d'), 384, 512);
+  }, []);
 
-    const finish = () => {
-      if (doneRef.current) return;
-      doneRef.current = true;
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = 0;
-      }
-      campusCleanupRef.current?.();
-      root?.classList.remove('is-active');
-      onDone?.();
+  // The stage calls this for every film frame
+  useEffect(() => {
+    frameRef.current = (t, cut) => {
+      if (stencilRef.current) drawStencil(stencilRef.current, word, t, cut);
     };
-
-    if (reduced || !root) {
-      finish();
-      return () => {};
-    }
-
-    // Initial state: Act 1 cloud drop on top, Act 2 brand card hidden until we land
-    gsap.set([trailRef.current, slabRef.current], { yPercent: 0 });
-    gsap.set(spaceLayerRef.current, { opacity: 1 });
-    gsap.set([spaceCoordRef.current, spaceTargetRef.current], { opacity: 0, y: 12 });
-
-    gsap.set([topBarRef.current, bottomBarRef.current], { opacity: 0, y: 10 });
-    gsap.set(watermarkRef.current, { scale: 1.48, opacity: 0 });
-    gsap.set(crestRef.current, { scale: 0.52, opacity: 0 });
-    gsap.set([kickerRef.current, titleRef.current, taglineRef.current, metaRef.current], {
-      y: 36,
-      opacity: 0,
-    });
-    gsap.set(ruleRef.current, { scaleX: 0, transformOrigin: 'center center' });
-    gsap.set(skipRef.current, { opacity: 0 });
-
-    // 3D campus layer and film look: hidden until the dawn handoff from the map
-    gsap.set(sceneCanvasRef.current, { opacity: 0 });
-    gsap.set([gradeRef.current, grainRef.current, bloomRef.current], { opacity: 0 });
-
-    // Film grain texture for the 3D fly-in
-    if (grainRef.current) {
-      const noise = document.createElement('canvas');
-      noise.width = 160;
-      noise.height = 160;
-      const nctx = noise.getContext('2d');
-      if (nctx) {
-        const img = nctx.createImageData(160, 160);
-        for (let i = 0; i < img.data.length; i += 4) {
-          const v = Math.random() * 255;
-          img.data[i] = v;
-          img.data[i + 1] = v;
-          img.data[i + 2] = v;
-          img.data[i + 3] = 255;
-        }
-        nctx.putImageData(img, 0, 0);
-        grainRef.current.style.backgroundImage = `url(${noise.toDataURL()})`;
-      }
-    }
-
-    // Camera state driven by the GSAP timeline, read every frame by the canvas.
-    const sim = {
-      speed: 0.22, // forward (downward) velocity through the cloud volume
-      density: 1, // chance a passed cloud respawns ahead; 0 = cloud base cleared
-      cloudAlpha: 1,
-      fog: 0, // whiteout while inside the densest layer
-      shake: 0, // turbulence
-      skyMix: 0, // 0 = moonlit above the deck, 1 = dark below the cloud base
-      groundAlpha: 0,
-      camX: VIZAG.x, // map camera focus (world units)
-      camY: VIZAG.y,
-      logZoom: -2.2, // map zoom, log of (pixels per world unit / min viewport side)
-      reticle: 0,
-      lock: 0,
-      altitude: 12400,
-      canvasOff: false, // the 3D campus fully covers the 2D canvas; skip drawing
-      sceneOn: false, // render the 3D campus
-      fly: 0, // 0..1 progress along the 3D camera path
-      haze: 1, // morning haze the camera emerges from
+    return () => {
+      frameRef.current = null;
     };
+  }, [frameRef, word]);
 
-    const canvas = canvasRef.current;
-    const ctx = canvas ? canvas.getContext('2d') : null;
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Without 3D the lamp alone is the intro
+  useEffect(() => {
+    if (rolling) return undefined;
+    const timer = window.setTimeout(() => setLeaving(true), failed ? NO_3D_MS : MAX_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [failed, rolling]);
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = window.setTimeout(onDone, 480);
+    return () => window.clearTimeout(timer);
+  }, [leaving, onDone]);
 
-    const resizeCanvas = () => {
-      if (!canvas) return;
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      campus?.resize(width, height);
-    };
-
-    // Real-time 3D campus, loaded in the background during the cloud drop
-    let campus = null;
-    let campusDisposed = false;
-    let buildTimer = 0;
-    const loadStart = performance.now();
-    const disposeCampus = () => {
-      campusDisposed = true;
-      window.clearTimeout(buildTimer);
-      if (campus) {
-        campus.dispose();
-        campus = null;
-      }
-    };
-    campusCleanupRef.current = disposeCampus;
-    import('./intro/campusScene')
-      .then(({ createCampusScene }) => {
-        if (campusDisposed || !sceneCanvasRef.current) return;
-        // Build inside the cloud haze so any frame hitch stays hidden
-        const wait = Math.max(0, 1600 - (performance.now() - loadStart));
-        buildTimer = window.setTimeout(() => {
-          if (campusDisposed) return;
-          try {
-            campus = createCampusScene({
-              canvas: sceneCanvasRef.current,
-              width,
-              height,
-              dpr: window.devicePixelRatio || 1,
-              mobile: width < 700,
-            });
-          } catch {
-            campus = null;
-          }
-        }, wait);
-      })
-      .catch(() => {
-        campus = null;
-      });
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    const fontFamily = window.getComputedStyle(document.body).fontFamily || 'sans-serif';
-    const spriteSize = width < 700 ? 320 : 448;
-    const cloudSprites = ctx ? Array.from({ length: 6 }, () => makeCloudSprite(spriteSize)) : [];
-    const glowSprites = ctx
-      ? [makeGlowSprite('255, 196, 120'), makeGlowSprite('255, 236, 190'), makeGlowSprite('150, 225, 255')]
-      : [];
-    const mapLights = makeMapLights();
-
-    const spawnCloud = (cloud, far) => {
-      const a = Math.random() * Math.PI * 2;
-      const d = Math.pow(Math.random(), 0.8) * 1.5;
-      cloud.x = Math.cos(a) * d;
-      cloud.y = Math.sin(a) * d * 0.85;
-      cloud.z = far ? rand(2.7, 3.3) : rand(0.45, 3.2);
-      cloud.size = rand(0.75, 1.6);
-      cloud.rot = rand(-0.5, 0.5);
-      cloud.spin = rand(-0.05, 0.05);
-      cloud.sprite = Math.floor(Math.random() * 6);
-      cloud.alpha = rand(0.55, 0.95);
-      cloud.dead = false;
-      return cloud;
-    };
-    const clouds = Array.from({ length: 64 }, () => spawnCloud({}, false));
-
-    // Rain/air streaks that sell the falling speed.
-    const streaks = Array.from({ length: 110 }, () => ({
-      x: rand(-1.4, 1.4),
-      y: rand(-1.4, 1.4),
-      z: rand(0.1, 1.3),
-    }));
-
-    const SKY_TOP_CENTER = [30, 48, 78];
-    const SKY_TOP_EDGE = [6, 11, 26];
-    const SKY_LOW_CENTER = [10, 16, 30];
-    const SKY_LOW_EDGE = [3, 5, 11];
-
-    const drawLabel = (text, x, y, alpha, size, color, spacing = 0.18) => {
-      if (alpha < 0.02) return;
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = alpha;
-      ctx.font = `600 ${size}px ${fontFamily}`;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = `${(size * spacing).toFixed(1)}px`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-      ctx.shadowBlur = 8;
-      ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
-      ctx.restore();
-    };
-
-    const tracePolyline = (points, toX, toY) => {
-      ctx.beginPath();
-      points.forEach(([x, y], i) => {
-        if (i === 0) ctx.moveTo(toX(x), toY(y));
-        else ctx.lineTo(toX(x), toY(y));
-      });
-    };
-
-    let lastTime = performance.now();
-    let clock = 0;
-    let lastCoord = '';
-    let lastAlt = '';
-
-    const render = (now) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      clock += dt;
-
-      if (ctx && !sim.canvasOff) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 1;
-
-        const shakeX = sim.shake * (Math.sin(clock * 37) * 3 + Math.sin(clock * 23.7) * 2);
-        const shakeY = sim.shake * (Math.cos(clock * 31) * 3 + Math.sin(clock * 19.3) * 2);
-        const cx = width * 0.5 + shakeX;
-        const cy = height * 0.5 + shakeY;
-        const fov = Math.max(width, height) * 0.62;
-        const minDim = Math.min(width, height);
-
-        // Sky / atmosphere looking straight down.
-        const sky = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(width, height) * 0.6);
-        sky.addColorStop(0, mixRgb(SKY_TOP_CENTER, SKY_LOW_CENTER, sim.skyMix));
-        sky.addColorStop(1, mixRgb(SKY_TOP_EDGE, SKY_LOW_EDGE, sim.skyMix));
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, width, height);
-
-        // Moonlight washing across the cloud deck from the upper right.
-        const moonA = (1 - sim.skyMix) * 0.32;
-        if (moonA > 0.01) {
-          const mx = width * 0.86;
-          const my = height * 0.1;
-          const moon = ctx.createRadialGradient(mx, my, 0, mx, my, Math.max(width, height) * 0.7);
-          moon.addColorStop(0, `rgba(170, 220, 255, ${moonA.toFixed(3)})`);
-          moon.addColorStop(1, 'rgba(170, 220, 255, 0)');
-          ctx.fillStyle = moon;
-          ctx.fillRect(0, 0, width, height);
-        }
-
-        // Top-down map: Visakhapatnam coast, roads, lights, ANITS campus.
-        if (sim.groundAlpha > 0.01) {
-          const ga = sim.groundAlpha;
-          const lz = sim.logZoom;
-          const zoom = minDim * Math.exp(lz);
-          const toX = (x) => cx + (x - sim.camX) * zoom;
-          const toY = (y) => cy + (y - sim.camY) * zoom;
-
-          // Bay of Bengal
-          const yTop = sim.camY - (cy + 60) / zoom;
-          const yBot = sim.camY + (height - cy + 60) / zoom;
-          const step = (yBot - yTop) / 140;
-          ctx.globalAlpha = ga;
-          ctx.beginPath();
-          for (let i = 0; i <= 140; i += 1) {
-            const y = yTop + step * i;
-            if (i === 0) ctx.moveTo(toX(coastX(y)), toY(y));
-            else ctx.lineTo(toX(coastX(y)), toY(y));
-          }
-          ctx.lineTo(width + 4000, toY(yBot));
-          ctx.lineTo(width + 4000, toY(yTop));
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(7, 22, 44, 0.95)';
-          ctx.fill();
-
-          ctx.beginPath();
-          for (let i = 0; i <= 140; i += 1) {
-            const y = yTop + step * i;
-            if (i === 0) ctx.moveTo(toX(coastX(y)), toY(y));
-            else ctx.lineTo(toX(coastX(y)), toY(y));
-          }
-          ctx.strokeStyle = 'rgba(140, 210, 255, 0.3)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          // Highways
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = 'rgba(255, 190, 120, 0.2)';
-          ctx.lineWidth = Math.max(1, 0.002 * zoom);
-          tracePolyline(NH16, toX, toY);
-          ctx.stroke();
-          ctx.lineWidth = Math.max(1, 0.0012 * zoom);
-          tracePolyline(BEACH_ROAD, toX, toY);
-          ctx.stroke();
-
-          // City, town and street lights
-          ctx.globalCompositeOperation = 'lighter';
-          const lightDim = ga * (0.55 + 0.45 * smooth(-1.6, 0, lz));
-          for (let i = 0; i < mapLights.length; i += 1) {
-            const l = mapLights[i];
-            const sx = toX(l.x);
-            const sy = toY(l.y);
-            if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
-            const sprite = l.tone < 0.62 ? glowSprites[0] : l.tone < 0.94 ? glowSprites[1] : glowSprites[2];
-            const s = l.r * 7;
-            ctx.globalAlpha = lightDim * (0.6 + 0.4 * Math.sin(clock * 3 + i));
-            ctx.drawImage(sprite, sx - s / 2, sy - s / 2, s, s);
-          }
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = 1;
-
-          // Map labels, each tied to the zoom range where it makes sense
-          const wideA = ga * (1 - smooth(-0.7, 0.1, lz));
-          drawLabel('BAY OF BENGAL', toX(-0.6), toY(2.6), wideA * 0.7, 11, 'rgb(140, 200, 255)', 0.35);
-          drawLabel('NH 16', toX(-0.82), toY(0.62), ga * (1 - smooth(-0.2, 0.5, lz)) * 0.8, 10, 'rgb(255, 205, 150)');
-          if (wideA > 0.02) {
-            ctx.globalAlpha = wideA;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(toX(VIZAG.x), toY(VIZAG.y), 5, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-          drawLabel('VISAKHAPATNAM', toX(VIZAG.x), toY(VIZAG.y) - 20, wideA, 14, '#eef2f9', 0.28);
-          drawLabel(
-            'SANGIVALASA',
-            toX(0),
-            toY(0) - 34,
-            ga * smooth(-1.4, -0.5, lz) * (1 - smooth(0.9, 1.5, lz)),
-            12,
-            '#bfefff',
-            0.28
-          );
-
-          // Pulsing beacon on ANITS until the campus itself takes over
-          const beaconA = ga * (1 - smooth(1.0, 1.7, lz));
-          if (beaconA > 0.01) {
-            const bx = toX(0);
-            const by = toY(0);
-            const pulse = (clock * 0.9) % 1;
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.globalAlpha = beaconA;
-            ctx.drawImage(glowSprites[2], bx - 14, by - 14, 28, 28);
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.strokeStyle = `rgba(34, 211, 238, ${(0.7 * (1 - pulse) * beaconA).toFixed(3)})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(bx, by, 8 + pulse * 40, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-
-          // Target reticle that tracks ANITS and locks onto the campus
-          if (sim.reticle > 0.01) {
-            const tx = toX(0);
-            const ty = toY(0);
-            const campusHalf = CAMPUS_HALF_M * M * zoom;
-            const half =
-              Math.min(Math.max(campusHalf * 1.15, 30), minDim * 0.44) * (1 + (1 - sim.lock) * 0.18);
-            const len = half * 0.3;
-            const rgb = sim.lock > 0.5 ? '34, 211, 238' : '230, 240, 255';
-            ctx.strokeStyle = `rgba(${rgb}, ${(0.9 * sim.reticle * ga).toFixed(3)})`;
-            ctx.lineWidth = sim.lock > 0.5 ? 2 : 1.4;
-            if (sim.lock > 0.5) {
-              ctx.shadowColor = 'rgba(34, 211, 238, 0.9)';
-              ctx.shadowBlur = 10;
-            }
-            ctx.beginPath();
-            [
-              [-1, -1],
-              [1, -1],
-              [1, 1],
-              [-1, 1],
-            ].forEach(([sx, sy]) => {
-              const x = tx + sx * half;
-              const y = ty + sy * half;
-              ctx.moveTo(x - sx * len, y);
-              ctx.lineTo(x, y);
-              ctx.lineTo(x, y - sy * len);
-            });
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          }
-        }
-
-        // Clouds rushing up past the camera, far to near.
-        if (sim.cloudAlpha > 0.01 && cloudSprites.length) {
-          for (let i = 0; i < clouds.length; i += 1) {
-            const c = clouds[i];
-            if (c.dead) continue;
-            c.z -= sim.speed * dt;
-            c.rot += c.spin * dt;
-            if (c.z <= 0.08) {
-              if (Math.random() < sim.density) spawnCloud(c, true);
-              else c.dead = true;
-            }
-          }
-          clouds.sort((a, b) => b.z - a.z);
-
-          for (let i = 0; i < clouds.length; i += 1) {
-            const c = clouds[i];
-            if (c.dead) continue;
-            const s = (c.size / c.z) * fov;
-            if (s > width * 7) continue;
-            const farFade = clamp01((3.3 - c.z) / 0.8);
-            const nearFade = clamp01((c.z - 0.1) / 0.45);
-            const a = c.alpha * farFade * nearFade * sim.cloudAlpha;
-            if (a < 0.01) continue;
-            const sx = cx + (c.x / c.z) * fov;
-            const sy = cy + (c.y / c.z) * fov;
-            if (sx + s < 0 || sx - s > width || sy + s < 0 || sy - s > height) continue;
-            ctx.globalAlpha = a;
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(c.rot);
-            ctx.drawImage(cloudSprites[c.sprite], -s / 2, -s / 2, s, s);
-            ctx.restore();
-          }
-          ctx.globalAlpha = 1;
-        }
-
-        // Haze whiteout while inside the densest layer.
-        if (sim.fog > 0.01) {
-          ctx.fillStyle = `rgba(150, 170, 200, ${sim.fog.toFixed(3)})`;
-          ctx.fillRect(0, 0, width, height);
-        }
-
-        // Air / drizzle streaks, stronger the faster we fall.
-        const streakA = clamp01((sim.speed - 0.35) / 1.1) * 0.3;
-        if (streakA > 0.01) {
-          ctx.strokeStyle = 'rgb(220, 235, 255)';
-          ctx.lineWidth = 1;
-          for (let i = 0; i < streaks.length; i += 1) {
-            const p = streaks[i];
-            p.z -= sim.speed * 1.4 * dt;
-            if (p.z <= 0.05) {
-              p.x = rand(-1.4, 1.4);
-              p.y = rand(-1.4, 1.4);
-              p.z = rand(1, 1.4);
-            }
-            const sx = cx + (p.x / p.z) * fov;
-            const sy = cy + (p.y / p.z) * fov;
-            const tz = p.z + sim.speed * 0.08;
-            const px = cx + (p.x / tz) * fov;
-            const py = cy + (p.y / tz) * fov;
-            ctx.globalAlpha = streakA * clamp01(1.3 - p.z);
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(sx, sy);
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-        }
-
-        // Lens vignette.
-        const vig = ctx.createRadialGradient(width / 2, height / 2, minDim * 0.3, width / 2, height / 2, Math.hypot(width, height) * 0.62);
-        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        vig.addColorStop(1, 'rgba(0, 0, 0, 0.6)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      if (campus && sim.sceneOn) {
-        sim.altitude = campus.render(sim.fly, sim.haze, clock);
-      }
-
-      const lat = ANITS_LAT - sim.camY * 0.0899;
-      const lon = ANITS_LON + sim.camX * 0.0945;
-      const coordText = `DESCENT · ${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
-      if (coordLabelRef.current && coordText !== lastCoord) {
-        coordLabelRef.current.textContent = coordText;
-        lastCoord = coordText;
-      }
-      const alt = sim.altitude > 200 ? Math.round(sim.altitude / 10) * 10 : Math.max(0, Math.round(sim.altitude));
-      const altText = sim.lock > 0.5 ? 'ANITS · MAIN GATE' : `ALT ${alt.toLocaleString('en-US')} M`;
-      if (altLabelRef.current && altText !== lastAlt) {
-        altLabelRef.current.textContent = altText;
-        lastAlt = altText;
-      }
-
-      rafRef.current = requestAnimationFrame(render);
-    };
-
-    rafRef.current = requestAnimationFrame(render);
-
-    const setStatus = (text) => {
-      if (statusRef.current) statusRef.current.textContent = text;
-    };
-
-    const brandContent = [
-      crestRef.current,
-      kickerRef.current,
-      titleRef.current,
-      ruleRef.current,
-      taglineRef.current,
-      metaRef.current,
-    ];
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'power3.out' },
-      onComplete: finish,
-    });
-    timelineRef.current = tl;
-
-    // ------------------------------------------------------------------
-    // ACT 1a (0.00s -> 3.40s): Drop through the cloud deck over Vizag
-    // ------------------------------------------------------------------
-    tl.to(skipRef.current, { opacity: 1, duration: 0.35 }, 0.25)
-      .to(
-        [spaceCoordRef.current, spaceTargetRef.current],
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 },
-        0.1
-      )
-      .call(setStatus, ['Above the clouds · Andhra coast'], 0)
-      .call(setStatus, ['Descending through cloud layer'], 1.1)
-      .call(setStatus, ['Visakhapatnam below · City of Destiny'], 2.35)
-      .to(sim, { altitude: 2600, duration: 2.25, ease: 'power1.in' }, 0.15)
-      .to(sim, { altitude: 520, duration: 2.0, ease: 'power1.inOut' }, 2.4)
-      // Drift over the moonlit cloud deck before the plunge
-      .to(sim, { speed: 0.5, duration: 1.0, ease: 'sine.inOut' }, 0)
-      // Gravity takes over: accelerate into the deck with growing turbulence
-      .to(sim, { speed: 1.6, duration: 1.2, ease: 'power2.in' }, 1.0)
-      .to(sim, { shake: 1, duration: 0.7, ease: 'power1.in' }, 1.3)
-      // City lights start glinting through gaps in the clouds
-      .to(sim, { groundAlpha: 0.35, duration: 0.7, ease: 'none' }, 1.5)
-      .to(sim, { logZoom: -1.5, duration: 1.9, ease: 'power1.out' }, 1.5)
-      // Swallowed by the densest layer, then the deck stops refilling
-      .to(sim, { fog: 0.5, duration: 0.5, ease: 'power2.in' }, 1.7)
-      .to(sim, { density: 0, duration: 0.4, ease: 'none' }, 1.8)
-      // Break out below the cloud base: haze clears over Visakhapatnam
-      .to(sim, { fog: 0, duration: 0.7, ease: 'power2.out' }, 2.3)
-      .to(sim, { skyMix: 1, groundAlpha: 1, duration: 0.85, ease: 'power2.out' }, 2.25)
-      .to(sim, { cloudAlpha: 0, duration: 0.8, ease: 'power1.in' }, 2.7)
-      .to(sim, { speed: 0.35, shake: 0, duration: 0.8, ease: 'power2.out' }, 2.5)
-
-      // ------------------------------------------------------------------
-      // ACT 1b (3.40s -> 4.50s): Track NE along NH16 to Sangivalasa
-      // ------------------------------------------------------------------
-      .call(setStatus, ['Tracking north-east · Sangivalasa'], 3.4)
-      .to(sim, { reticle: 1, duration: 0.5, ease: 'power2.out' }, 3.3)
-      .to(sim, { camX: 0, camY: 0, duration: 1.1, ease: 'power2.inOut' }, 3.4)
-      .to(sim, { logZoom: 0.6, duration: 1.1, ease: 'power2.inOut' }, 3.4)
-      .to(sim, { logZoom: 1.8, duration: 0.6, ease: 'power2.in' }, 4.3)
-      // If the 3D campus could not load (no WebGL), go straight to the title card
-      .call(
-        () => {
-          if (!campus) tl.seek(9.85, true);
-        },
-        null,
-        4.4
-      )
-
-      // ------------------------------------------------------------------
-      // ACT 1c (4.50s -> 10.10s): Dawn dive into the 3D ANITS campus
-      // ------------------------------------------------------------------
-      .to(bloomRef.current, { opacity: 0.75, duration: 0.35, ease: 'power2.in' }, 4.3)
-      .to(bloomRef.current, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 4.65)
-      .set(sim, { sceneOn: true }, 4.45)
-      .to(sceneCanvasRef.current, { opacity: 1, duration: 0.3, ease: 'none' }, 4.5)
-      .to([gradeRef.current, grainRef.current], { opacity: 1, duration: 0.5 }, 4.6)
-      .to(sim, { groundAlpha: 0, reticle: 0, duration: 0.3, ease: 'none' }, 4.6)
-      .set(sim, { canvasOff: true }, 5.0)
-      .to(sim, { haze: 0, duration: 1.8, ease: 'power2.out' }, 4.5)
-      // Drone descends over the rooftops to the front facade and the ANITS letters
-      .call(setStatus, ['Descending over ANITS · Sangivalasa'], 4.6)
-      .to(sim, { fly: 0.5, duration: 2.6, ease: 'power2.inOut' }, 4.5)
-      .call(setStatus, ['ANITS · Est. 2001 · Silver Jubilee'], 6.5)
-      // Crane down to street level outside the main gate
-      .to(sim, { fly: 0.75, duration: 1.6, ease: 'sine.inOut' }, 7.1)
-      .call(setStatus, ['Main gate · Welcome to Pragnotsav 2K27'], 8.0)
-      .to(sim, { lock: 1, duration: 0.2 }, 8.5)
-      // Push through the gate
-      .to(sim, { fly: 1, duration: 1.4, ease: 'power1.in' }, 8.7)
-      .to(
-        [spaceCoordRef.current, spaceTargetRef.current],
-        { opacity: 0, y: -8, duration: 0.35, ease: 'power2.in' },
-        9.7
-      )
-      .to(spaceLayerRef.current, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 9.9)
-
-      // ------------------------------------------------------------------
-      // ACT 2 (10.10s -> 13.40s): Silver Jubilee reveal & lift
-      // ------------------------------------------------------------------
-      .to(watermarkRef.current, { scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out' }, 10.1)
-      .to([topBarRef.current, bottomBarRef.current], { opacity: 1, y: 0, duration: 0.48, stagger: 0.06 }, 10.18)
-      .to(crestRef.current, { scale: 1, opacity: 1, duration: 0.62, ease: 'back.out(1.6)' }, 10.2)
-      .to(kickerRef.current, { y: 0, opacity: 1, duration: 0.44 }, 10.36)
-      .to(titleRef.current, { y: 0, opacity: 1, duration: 0.68 }, 10.46)
-      .to(ruleRef.current, { scaleX: 1, duration: 0.52, ease: 'power3.inOut' }, 10.7)
-      .to(taglineRef.current, { y: 0, opacity: 1, duration: 0.48 }, 10.8)
-      .to(metaRef.current, { y: 0, opacity: 1, duration: 0.44 }, 10.92)
-
-      // Hold on the Pragnotsav 2K27 Silver Jubilee curtain, then lift away
-      .to(
-        brandContent,
-        { y: -34, opacity: 0, duration: 0.42, stagger: 0.04, ease: 'power2.in' },
-        12.3
-      )
-      .to([topBarRef.current, bottomBarRef.current], { opacity: 0, duration: 0.35 }, 12.3)
-      .to(watermarkRef.current, { opacity: 0, scale: 1.05, duration: 0.44, ease: 'power2.in' }, 12.3)
-      .to(skipRef.current, { opacity: 0, duration: 0.28 }, 12.3)
-      .to(slabRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 12.5)
-      .to(trailRef.current, { yPercent: -104, duration: 0.86, ease: 'power4.inOut' }, 12.39);
-
-    // Stop the render loop and free the GPU once Act 1 has faded out.
-    tl.call(() => {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = 0;
-      }
-      disposeCampus();
-    }, null, 10.6);
-
+  useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        handleSkip();
-      }
+      if (event.key === 'Escape') onSkip();
     };
     window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      window.removeEventListener('keydown', onKeyDown);
-      disposeCampus();
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = 0;
-      }
-      tl.kill();
-    };
-  }, [onDone]);
-
-  const handleSkip = () => {
-    if (doneRef.current) return;
-    timelineRef.current?.kill();
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    campusCleanupRef.current?.();
-    const root = rootRef.current;
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (!reduced && root) {
-      gsap.to([spaceLayerRef.current, innerRef.current, skipRef.current], {
-        opacity: 0,
-        duration: 0.24,
-        onComplete: () => {
-          doneRef.current = true;
-          root.classList.remove('is-active');
-          onDone?.();
-        },
-      });
-      return;
-    }
-    doneRef.current = true;
-    root?.classList.remove('is-active');
-    onDone?.();
-  };
-
-  if (typeof document === 'undefined') return null;
-
-  const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onSkip]);
 
   return createPortal(
     <div
-      className={`intro-curtain${reducedMotion ? '' : ' is-active'}`}
-      ref={rootRef}
+      className={`intro${rolling ? ' is-rolling' : ''}${leaving ? ' is-leaving' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Pragnotsav 2K27 cinematic intro"
+      aria-label={`${meta.name} intro`}
     >
-      <div className="intro-curtain__trail" ref={trailRef} />
-      <div className="intro-curtain__slab" ref={slabRef}>
-        {/* Act 1: Cloud drop, flight over Visakhapatnam, ANITS drone fly-in */}
-        <div className="intro-curtain__space" ref={spaceLayerRef} aria-hidden="true">
-          <canvas className="intro-curtain__cosmos" ref={canvasRef} />
-
-          <canvas className="intro-curtain__scene" ref={sceneCanvasRef} />
-
-          <div className="intro-curtain__film">
-            <div className="intro-curtain__grade" ref={gradeRef} />
-            <div className="intro-curtain__grain" ref={grainRef} />
-            <div className="intro-curtain__bloom" ref={bloomRef} />
-          </div>
-
-          <div className="intro-curtain__space-hud">
-            <div className="intro-curtain__space-coord" ref={spaceCoordRef}>
-              <span ref={coordLabelRef}>DESCENT · 17.7143° N, 83.2461° E</span>
-              <span ref={altLabelRef}>ALT 12,400 M</span>
-            </div>
-
-            <div className="intro-curtain__space-target" ref={spaceTargetRef}>
-              <span className="intro-curtain__space-kicker" ref={statusRef}>
-                Above the clouds · Andhra coast
-              </span>
-              <strong>ANITS SANGIVALASA · SILVER JUBILEE</strong>
-            </div>
-          </div>
+      <canvas className="intro__stencil" ref={stencilRef} aria-hidden="true" />
+      <div className="intro__opening" aria-hidden="true">
+        <div className="intro__glow" />
+        {/* The bowl from the Pragnotsav logo, in brass */}
+        <svg className="intro__lamp" viewBox="0 0 240 100" fill="none">
+          <defs>
+            <linearGradient id="lamp-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffd98a" />
+              <stop offset="0.3" stopColor="#c77f2a" />
+              <stop offset="0.62" stopColor="#6d3b12" />
+              <stop offset="1" stopColor="#2a1206" />
+            </linearGradient>
+            <radialGradient id="lamp-oil" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#fff0bd" />
+              <stop offset="0.4" stopColor="#f09a35" />
+              <stop offset="1" stopColor="#5e2a0a" />
+            </radialGradient>
+          </defs>
+          <path d="M8 24 C22 72 74 92 120 92 C166 92 218 72 232 24 C206 44 160 50 120 50 C80 50 34 44 8 24 Z" fill="url(#lamp-body)" />
+          <ellipse cx="120" cy="28" rx="104" ry="17" fill="#3a1a08" />
+          <ellipse cx="120" cy="29" rx="96" ry="13.5" fill="url(#lamp-oil)" />
+          <path d="M8 24 C34 44 80 50 120 50 C160 50 206 44 232 24" stroke="#ffe6ae" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M44 62 C66 78 96 84 120 84" stroke="#ffd58c" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+          <path d="M92 91 L148 91 L156 98 L84 98 Z" fill="#7a4415" />
+        </svg>
+        <div className="intro__flame">
+          <canvas ref={flameRef} />
         </div>
-
-        {/* Act 2: Signature Pragnotsav 2K27 Silver Jubilee curtain */}
-        <div className="intro-curtain__inner" ref={innerRef}>
-          <div className="intro-curtain__watermark" ref={watermarkRef} aria-hidden="true">
-            2K27
-          </div>
-
-          <div className="intro-curtain__bar intro-curtain__bar--top" ref={topBarRef}>
-            <span className="intro-curtain__brand">{meta.organizer}</span>
-            <span>{meta.edition}</span>
-          </div>
-
-          <div className="intro-curtain__center">
-            <img
-              className="intro-curtain__crest"
-              src="/assets/pragnotsav-deepa.png"
-              alt=""
-              ref={crestRef}
-            />
-            <span className="intro-curtain__kicker" ref={kickerRef}>
-              Presents
-            </span>
-            <h2 className="intro-curtain__title" ref={titleRef}>
-              {meta.name}
-            </h2>
-            <span className="intro-curtain__rule" ref={ruleRef} />
-            <p className="intro-curtain__tagline" ref={taglineRef}>
-              {meta.tagline} ({meta.motto})
-            </p>
-            <p className="intro-curtain__meta" ref={metaRef}>
-              {departments.length} department fests · {eventCount} events ·{' '}
-              {meta.dates}
-            </p>
-          </div>
-
-          <div className="intro-curtain__bar intro-curtain__bar--bottom" ref={bottomBarRef}>
-            <span>{meta.location}</span>
-            <span>National symposium</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="intro-curtain__skip"
-          ref={skipRef}
-          onClick={handleSkip}
-        >
-          Skip intro
-        </button>
+        <p className="intro__motto">{meta.motto}</p>
       </div>
+      <button type="button" className="intro__skip" onClick={onSkip}>
+        Skip intro
+      </button>
     </div>,
     document.body
   );

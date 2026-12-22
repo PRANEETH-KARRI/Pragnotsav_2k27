@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createFlaskRainbow } from './flaskRainbow';
 
 /*
  * Hand-drawn doodle buddies, one per department, shown only on that
@@ -10,7 +11,7 @@ import { createPortal } from 'react-dom';
  *   MECH      race car     drag it back and let go to launch it (tap = rev + zoom), faces your cursor
  *   ECE       satellite    orbits your cursor; dish tracks you; tap = signal burst
  *   EEE       battery      press and hold to charge, release to ricochet around
- *   CHEMICAL  flask        bounces with gravity; tap kicks it up
+ *   CHEMICAL  flask        bounces with gravity; hold it, or tap it a few times, and a rainbow pours out
  *   IT        paper plane  flies away from your cursor; catch it to make it loop
  *   CSD       data drone   hovers across the screen, scans your cursor, tap = spin wobble
  *   CIVIL     crane truck  drives along the floor; tap drops blocks that stack, turns toward you
@@ -317,7 +318,11 @@ const IDLE_BUBBLES = [
 ];
 const FIZZ = [-18, -8, 2, 10, 20];
 
-function FlaskDoodle({ hot, clicks, ids }) {
+/* `mood.brew` (0 to 4) is how close the mixture is to making a rainbow */
+const BREW = ['#ff3b4e', '#ff8a2a', '#ffd932', '#3ed66b', '#27c4f5', '#4a6cff', '#b04dff'];
+
+function FlaskDoodle({ hot, clicks, mood, ids }) {
+  const brew = mood.brew || 0;
   const flask = 'M72 14 L72 38 L50 80 Q47 87 56 87 L104 87 Q113 87 110 80 L88 38 L88 14';
 
   return (
@@ -326,9 +331,21 @@ function FlaskDoodle({ hot, clicks, ids }) {
         <clipPath id={ids.clip}>
           <path d={`${flask} Z`} />
         </clipPath>
+        <linearGradient id={ids.brew} x1="0" y1="0" x2="1" y2="0">
+          {BREW.map((colour, i) => (
+            <stop key={colour} offset={i / (BREW.length - 1)} stopColor={colour} />
+          ))}
+        </linearGradient>
       </defs>
       <g clipPath={`url(#${ids.clip})`}>
         <path d="M30 60 Q42 54 54 60 T78 60 T102 60 T126 60 L126 100 L30 100 Z" className="d-soft-strong" />
+        {/* The liquid takes on colour and rises up the neck as it brews */}
+        <path
+          d="M30 60 Q42 54 54 60 T78 60 T102 60 T126 60 L126 110 L30 110 Z"
+          className="doodle-brew"
+          fill={`url(#${ids.brew})`}
+          style={{ opacity: brew ? 0.3 + brew * 0.17 : 0, transform: `translateY(${-brew * 11}px)` }}
+        />
         {IDLE_BUBBLES.map((b) => (
           <circle
             key={b.cx}
@@ -344,7 +361,11 @@ function FlaskDoodle({ hot, clicks, ids }) {
       <path d="M68 14 L92 14" className="d-ink" />
       <circle cx="73" cy="70" r="2.6" className="d-dot" />
       <circle cx="87" cy="70" r="2.6" className="d-dot" />
-      <path d={hot || clicks > 0 ? 'M75 76 Q80 81 85 76' : 'M76 77 L84 77'} className="d-ink" />
+      {brew >= 4 ? (
+        <circle cx="80" cy="77.5" r="3.4" className="d-ink" />
+      ) : (
+        <path d={hot || clicks > 0 ? 'M75 76 Q80 81 85 76' : 'M76 77 L84 77'} className="d-ink" />
+      )}
       {clicks > 0 && (
         <g key={clicks}>
           {FIZZ.map((dx, i) => (
@@ -474,7 +495,7 @@ const ENGINE_MAP = {
 /* The drawing, wrapped in a "rough pencil" filter that jitters while hovered */
 function DoodleArt({ deptId, look, hot, clicks, mood }) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const ids = { rough: `doodle-rough-${rawId}`, clip: `doodle-clip-${rawId}` };
+  const ids = { rough: `doodle-rough-${rawId}`, clip: `doodle-clip-${rawId}`, brew: `doodle-brew-${rawId}` };
   const reduceMotion = usePrefersReducedMotion();
   const Engine = ENGINE_MAP[deptId] || RobotDoodle;
 
@@ -574,7 +595,8 @@ function playReaction(el, name) {
  *   c.w/c.h  doodle size, c.vw/c.vh viewport size
  *   c.mouse  { x, y, vx, vy, recent, moving } (viewport px)
  *   c.hot    pointer is on the doodle
- *   c.mood() set drawing flags, c.react() play a reaction, c.dropBlock()
+ *   c.mood() set drawing flags, c.react() play a reaction, c.dropBlock(),
+ *   c.rainbow the flask's rainbow (chemical only)
  * Optional: down/move/up for press-and-drag, key for keyboard activation.
  */
 
@@ -610,6 +632,11 @@ function applyFloatScroll(s, c, factor = 0.26) {
   s.y = clamp(s.y - shift, c.b.minY, c.b.maxY);
   s.ty = clamp(s.ty - shift * 0.45, c.b.minY, c.b.maxY);
   return true;
+}
+
+/* Screen position of the flask's opening, from its place in the drawing */
+function flaskMouth(s, c) {
+  return [s.x + c.w * 0.5, s.y + c.h * 0.13];
 }
 
 function startBottomRight(s, c) {
@@ -957,18 +984,49 @@ const BRAINS = {
     },
   },
 
-  /* CHEMICAL flask: a bouncy ball with gravity */
+  /* CHEMICAL flask: a bouncy ball with gravity. Hold it, or tap it four times
+     in a row, and the mixture turns into a rainbow that pours out of the neck */
   chemical: {
-    bubble: 'tap me to make me bounce',
+    bubble: 'hold me, or tap me 4 times',
     origin: '50% 92%',
+    drag: true,
     init(s, c) {
       startBottomRight(s, c);
       s.vx = 0;
       s.vy = 0;
       s.rest = 1.2;
       s.sq = 0;
+      s.brew = 0;
+      s.taps = [];
     },
     step(s, dt, c) {
+      if (s.holding) {
+        // Held still: shake harder as it brews, then let the rainbow out
+        s.brew = Math.min(1, s.brew + dt / 0.95);
+        const j = 0.5 + s.brew * 3.2;
+        s.ox = (Math.random() - 0.5) * j;
+        s.oy = (Math.random() - 0.5) * j;
+        s.rot = ease(s.rot, 0, dt * 10);
+        s.sq = ease(s.sq, 0, dt * 9);
+        s.sx = 1 + s.sq + s.brew * 0.05;
+        s.sy = 1 - s.sq - s.brew * 0.03;
+        c.mood({ brew: Math.floor(s.brew * 4) });
+        if (s.brew >= 1) {
+          s.poured = true;
+          c.rainbow?.pour(...flaskMouth(s, c));
+        }
+        return;
+      }
+      s.ox = 0;
+      s.oy = 0;
+      s.taps = s.taps.filter((t) => c.now - t < 5);
+      if (s.glow > 0) {
+        s.glow -= dt;
+        c.mood({ brew: 4 });
+      } else {
+        s.brew = Math.max(0, s.brew - dt * 1.4);
+        c.mood({ brew: Math.max(Math.ceil(s.brew * 4), Math.min(3, s.taps.length)) });
+      }
       const scr = c.scroll;
       if (!c.hot && Math.abs(scr.dy) > 0.3) {
         s.vy -= clamp(scr.dy * 5.8, -190, 190);
@@ -1017,10 +1075,40 @@ const BRAINS = {
       s.sy = 1 - s.sq;
       s.rot = ease(s.rot, onFloor ? 0 : clamp(s.vx * 0.05, -20, 20), dt * 8);
     },
-    tap(s) {
-      s.vy = -1100;
-      s.vx = rand(-380, 380);
-      s.rest = 2.2;
+    down(s) {
+      s.holding = true;
+      s.poured = false;
+      s.brew = 0;
+      s.glow = 0;
+      s.vx = 0;
+      s.vy = 0;
+    },
+    up(s, p, c) {
+      s.holding = false;
+      s.rest = 2.4;
+      if (!s.poured) return s.brew > 0.35;
+      c.rainbow?.stop();
+      s.glow = 0.9;
+      s.brew = 1;
+      return true;
+    },
+    tap(s, c) {
+      s.brew = 0;
+      s.taps.push(c.now);
+      if (s.taps.length >= 4) {
+        s.taps = [];
+        s.glow = 2.8;
+        s.rest = 4;
+        s.vy = 0;
+        s.vx = 0;
+        s.sq = 0.26;
+        c.rainbow?.burst(...flaskMouth(s, c));
+        return;
+      }
+      // Small hops, so the next tap can still land
+      s.vy = -430;
+      s.vx = rand(-60, 60);
+      s.rest = 2.4;
     },
   },
 
@@ -1199,7 +1287,7 @@ const BRAINS = {
 /* ================================ ENGINE ================================ */
 
 /* Runs a brain every frame and wires up press / drag / tap / keyboard */
-function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, onPress, onTapped, dropBlock }) {
+function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, onPress, onTapped, dropBlock, rainbowRef }) {
   const reduceMotion = usePrefersReducedMotion();
   const mouseRef = useRef({ x: -9999, y: -9999, vx: 0, vy: 0, t: -99, seen: false });
   const sRef = useRef(null);
@@ -1258,6 +1346,9 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
       mood: onMood,
       react: (name) => playReaction(reactRef.current, name),
       dropBlock,
+      get rainbow() {
+        return rainbowRef.current;
+      },
     };
     sRef.current = s;
     cRef.current = c;
@@ -1406,7 +1497,7 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
       window.removeEventListener('scroll', onWindowScroll);
       window.visualViewport?.removeEventListener('resize', handleResize);
     };
-  }, [brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, dropBlock, reduceMotion]);
+  }, [brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, onLook, dropBlock, rainbowRef, reduceMotion]);
 
   const tap = useCallback(() => {
     const s = sRef.current;
@@ -1479,6 +1570,8 @@ export function RoamingDoodle({ deptId, accent }) {
   const hotRef = useRef(false);
   const moodRef = useRef({});
   const blocksRef = useRef([]);
+  const rainbowCanvasRef = useRef(null);
+  const rainbowRef = useRef(null);
   const clearTimer = useRef(0);
 
   const [hidden, setHidden] = useState(() => {
@@ -1520,6 +1613,17 @@ export function RoamingDoodle({ deptId, accent }) {
       window.removeEventListener('resize', clampBlocksToViewport);
     };
   }, []);
+
+  useEffect(() => {
+    const canvas = rainbowCanvasRef.current;
+    if (!canvas) return undefined;
+    const rainbow = createFlaskRainbow(canvas);
+    rainbowRef.current = rainbow;
+    return () => {
+      rainbow.dispose();
+      rainbowRef.current = null;
+    };
+  }, [deptId, hidden]);
 
   const setHotBoth = useCallback((value) => {
     hotRef.current = value;
@@ -1591,6 +1695,7 @@ export function RoamingDoodle({ deptId, accent }) {
     onPress,
     onTapped,
     dropBlock,
+    rainbowRef,
   });
 
   function hide(e) {
@@ -1608,6 +1713,7 @@ export function RoamingDoodle({ deptId, accent }) {
 
   return createPortal(
     <>
+      {deptId === 'chemical' && <canvas ref={rainbowCanvasRef} className="doodle-rainbow" aria-hidden="true" />}
       {blocks.length > 0 && (
         <div className="doodle-blocks" aria-hidden="true" style={{ '--dept-accent': accent }}>
           {blocks.map((b) => (
