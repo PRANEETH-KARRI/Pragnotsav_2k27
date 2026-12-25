@@ -1,29 +1,88 @@
-import { useEffect, useImperativeHandle, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import wideMoments from '../data/film/wide.json';
+import tallMoments from '../data/film/tall.json';
+import wideFlights from '../data/film/flights-wide.json';
+import tallFlights from '../data/film/flights-tall.json';
+import { loadFilm } from './intro/filmPlayer';
 
 /*
- * The 3D campus behind everything: it plays the intro film full screen, then
- * the same canvas stays on as the home page backdrop with the bird living
- * beside the lamp. One canvas for both means there is no cut between them.
+ * The campus behind everything. The intro film is a video, recorded from our own 3D
+ * (npm run film), so it starts at once and runs smoothly on any phone. Its last picture
+ * is the home page. After it the 3D gets ready below and then takes over, with the bird
+ * living beside the deepam of the idol. The flights to the departments are films too.
  *
- * The 3D code loads on demand. When it is missing (no WebGL, blocked, lost),
- * onFail fires and the site falls back to its plain hero.
+ * A device that cannot show the 3D, or not fast enough, keeps the picture.
  */
-const MIN_OPENING_MS = 1700; // the lamp is on screen at least this long
+const MIN_OPENING_MS = 1700; // the crest is on screen at least this long
 const HOME_FRAME_MS = 1000 / 31; // the backdrop does not need more than 30 fps
+const FILM_WAIT_MS = 9000; // a film that has not started by then is left out
+const FLIGHT_WAIT_MS = 3500; // the home page stands there meanwhile
+const BACK_WAIT_MS = 1800; // the department page does
+const TOO_SLOW_MS = 95; // a home page at under 10 pictures a second is no good: keep the still picture
+
+// Same rule as `tall` in campusScene.js
+const shapeOf = (w, h) => (w / h < (w <= 760 ? 1.05 : 0.85) ? 'tall' : 'wide');
+const MOMENTS = { wide: wideMoments, tall: tallMoments };
+const FLIGHTS = { wide: wideFlights, tall: tallFlights };
+const flightOf = (id, back) => (back ? 'back' : id);
+const filmFile = (shape, theme, kind) => `/assets/film/${shape}-${theme}.${kind}`;
+const savesData = () => Boolean(navigator.connection?.saveData); // then neither film nor 3D
+const pictureOnly = () => savesData() || (navigator.deviceMemory || 8) <= 2;
 
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+// While loading: the next frame, or a moment later when the tab is not being drawn.
+// Browsers slow timers to one a second in a hidden tab, but not messages.
+const nextFrame = () =>
+  new Promise((resolve) => {
+    const until = performance.now() + 60;
+    const { port1, port2 } = new MessageChannel();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      port1.close();
+      resolve();
+    };
+    port1.onmessage = () => {
+      if (performance.now() >= until) finish();
+      else if (!done) port2.postMessage(0);
+    };
+    port2.postMessage(0);
+    requestAnimationFrame(finish);
+  });
 
-export default function CampusStage({ film, theme, active, title, onFrame, onLive, onFilmEnd, onFail, ref }) {
+// Open the site with ?check at the end of the address to read how a device copes with the 3D
+const checking = () => new URLSearchParams(window.location.search).has('check');
+
+export default function CampusStage({ film, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTour, onTourLost, onSpot, sound, ref }) {
   const hostRef = useRef(null);
+  const filmHostRef = useRef(null);
+  const flightHostRef = useRef(null);
   const engineRef = useRef(null);
   // Always read the latest props from inside the long-lived loop
   const live = useRef({});
-  live.current = { theme, active, onFrame, onLive, onFilmEnd, onFail };
+  live.current = { theme, active, onLive, onFilmEnd, onFail, onTourGo, onTour, onTourLost, onSpot, sound };
   const filmRef = useRef(film);
-  const titleRef = useRef(title);
+  const [report, setReport] = useState(null);
 
-  useImperativeHandle(ref, () => ({ skip: () => engineRef.current?.skip() }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      skip: () => engineRef.current?.skip(),
+      replay: () => engineRef.current?.replay(),
+      // Is there a flight to this department now? tour() starts it. onTourGo() tells when it can
+      // be seen, onTour() when the bird is there, onTourLost() that the film does not come.
+      canTour: (id) => Boolean(engineRef.current?.canTour(id)),
+      // Somebody is about to choose it: load it
+      warmTour: (id, back) => engineRef.current?.warmTour(id, back),
+      tour: (id, back) => engineRef.current?.tour(id, back),
+      endTour: () => engineRef.current?.endTour(),
+      // Somebody tapped the bird
+      greet: () => engineRef.current?.greet(),
+    }),
+    []
+  );
 
   useEffect(() => {
     const host = hostRef.current;
@@ -33,33 +92,187 @@ export default function CampusStage({ film, theme, active, title, onFrame, onLiv
     canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
 
-    const mounted = performance.now();
-    let filming = filmRef.current && !still;
-    let scene = null;
+    let clock = 0; // seconds of the home page
+    let filming = false;
+    let scene = null; // set once the 3D is ready to be seen
     let gone = false;
+    let flat = false; // no 3D here, the picture stays
     let raf = 0;
+    let freeWay = () => {};
+    const filmRolls = new Promise((resolve) => (freeWay = resolve));
     let shownTheme = live.current.theme;
     let onScreen = true;
+    let touring = null; // { film, back, seen }
+    let warm = null; // the flight that is loaded, { src, film }
+    let scrolledAt = 0;
+    const onScroll = () => {
+      scrolledAt = performance.now();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     const size = () => ({ width: host.clientWidth || window.innerWidth, height: host.clientHeight || window.innerHeight });
 
-    const fail = () => {
-      if (gone) return;
-      gone = true;
-      cancelAnimationFrame(raf);
-      scene?.dispose();
-      scene = null;
-      canvas.remove();
-      live.current.onFail?.();
+    // What a device made of it, for the ?check panel
+    const seen = checking() ? { start: 0, video: null, home: [], wait: 0 } : null;
+    let fitted = null;
+    const tell = () => {
+      if (!seen) return;
+      const rate = (list) => (list.length > 5 ? `${Math.round(list.length / list.reduce((a, b) => a + b, 0))} pictures a second, longest wait ${Math.round(Math.max(...list) * 1000)} ms` : 'not shown');
+      const { width, height } = size();
+      setReport([
+        ['Film starts after', seen.start ? `${(seen.start / 1000).toFixed(1)} s` : 'not shown'],
+        ['Film', seen.video ? `${seen.video.droppedVideoFrames} of ${seen.video.totalVideoFrames} pictures left out` : 'not shown'],
+        ['Living 3D after', `${(seen.wait / 1000).toFixed(1)} s`],
+        ['Home page', rate(seen.home)],
+        ['Lighter version', fitted?.light ? 'yes' : 'no'],
+        ['Sharpness', fitted ? Object.entries(scene?.explore.ratios || fitted.ratios).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : 'none'],
+        ['Screen', `${width} x ${height}, ${window.devicePixelRatio}x`],
+        ['Device', `${navigator.hardwareConcurrency || '?'} cores, ${navigator.deviceMemory || '?'} GB`],
+      ]);
     };
 
+    // The still picture of the home page, and the film over it. They lie on the canvas until the 3D is there.
+    const filmHost = filmHostRef.current;
+    const paper = new Image();
+    paper.className = 'campus-stage__film';
+    paper.alt = '';
+    let shape = '';
+    const hang = () => {
+      const { width, height } = size();
+      const src = filmFile((shape = shapeOf(width, height)), live.current.theme, 'webp');
+      if (!paper.src.endsWith(src)) paper.src = src;
+    };
+    hang();
+    filmHost.append(paper);
+    let intro = null;
+
+    // From the picture to the living 3D: the same view, so it only wakes up
+    const show3d = () => {
+      if (!scene || filming || gone) return;
+      filmHost.classList.add('is-over');
+    };
     const endFilm = () => {
       if (!filming) return;
       filming = false;
       filmRef.current = false;
+      freeWay();
+      const { film } = intro;
+      const done = film.ended || film.currentTime > film.duration - 0.1;
+      intro.stop(done ? 1500 : 0); // the still below shows the same as its last picture
+      intro = null;
       live.current.onFilmEnd?.();
+      show3d();
     };
-    engineRef.current = { skip: endFilm, repaint: () => still && onResize() };
+
+    const startFilm = () => {
+      filming = true;
+      filmHost.classList.remove('is-over');
+      hang();
+      intro = loadFilm(filmHost, filmFile(shape, live.current.theme, 'mp4'));
+      const { film, go } = intro;
+      const { bell, flaps } = MOMENTS[shape];
+      go({
+        hold: MIN_OPENING_MS,
+        wait: FILM_WAIT_MS,
+        bell,
+        flaps,
+        sound: () => live.current.sound,
+        marks: seen ? [1, 5, 10, 15, 20, 25, 27.5].map((at) => [at, () => (seen.video = film.getVideoPlaybackQuality?.())]) : [],
+        onStart: () => {
+          freeWay();
+          if (seen && !seen.start) seen.start = performance.now();
+          live.current.onLive?.();
+        },
+        onEnd: endFilm,
+        // It does not come, or not fast enough: the opening melts into the home page
+        onLost: () => {
+          live.current.onLive?.();
+          setTimeout(endFilm, 480);
+        },
+      });
+    };
+
+    // The flights to the departments and home again, over the picture or the living 3D
+    const flightHost = flightHostRef.current;
+    const flightFilm = (id, back) => {
+      const { width, height } = size();
+      const on = shapeOf(width || window.innerWidth, height || window.innerHeight);
+      return { src: `/assets/film/${flightOf(id, back)}-${on}-${live.current.theme}.mp4`, moments: FLIGHTS[on][flightOf(id, back)] };
+    };
+    const canTour = (id) => Boolean(!gone && !still && !prefersReduced() && !savesData() && !filming && !touring && FLIGHTS.wide[flightOf(id)]);
+    const warmTour = (id, back = false) => {
+      if (!canTour(id)) return;
+      const { src } = flightFilm(id, back);
+      if (warm?.src === src) return;
+      warm?.film.stop();
+      warm = { src, film: loadFilm(flightHost, src) };
+    };
+    const tour = (id, back = false) => {
+      if (!canTour(id)) return;
+      warmTour(id, back);
+      const { film } = warm;
+      const { arrive, flaps } = flightFilm(id, back).moments;
+      const now = { film, back, seen: false };
+      warm = null;
+      touring = now;
+      film.go({
+        wait: back ? BACK_WAIT_MS : FLIGHT_WAIT_MS,
+        flaps,
+        sound: () => live.current.sound,
+        marks: back ? [] : [[arrive, () => live.current.onTour?.()]],
+        onStart: () => {
+          flightHost.classList.add('is-on');
+          setTimeout(() => (now.seen = true), 350); // the 3D below may rest
+          live.current.onTourGo?.();
+        },
+        onEnd: () => back && live.current.onTour?.(),
+        onLost: () => live.current.onTourLost?.(),
+      });
+    };
+    const endTour = () => {
+      if (!touring) return;
+      flightHost.classList.remove('is-on');
+      touring.film.stop(touring.back ? 450 : 0); // home again it melts into the home page
+      touring = null;
+    };
+
+    // Without 3D: the picture stays, the rest of the page works as always
+    const fail = () => {
+      if (gone || flat) return;
+      flat = true;
+      if (seen) setReport([['3D', 'not available here, the still picture is shown']]);
+      cancelAnimationFrame(raf);
+      scene?.dispose();
+      scene = null;
+      canvas.remove();
+      filmHost.classList.remove('is-over');
+      hang();
+      live.current.onFail?.();
+    };
+
+    const replay = () => {
+      if (still || filming || touring) return;
+      startFilm();
+    };
+    engineRef.current = {
+      replay,
+      skip: endFilm,
+      repaint: () => (still ? onResize() : !filming && hang()),
+      canTour,
+      warmTour,
+      tour,
+      endTour,
+      greet: () => {
+        if (scene && !still && !filming && !touring && scene.greet(clock) === 'chirp') live.current.sound?.chirp(scene.CHIRPS);
+      },
+    };
+    // The picture tells the sound when the wings strike
+    let stroke = 0;
+    const hear = () => {
+      const { count, force, far } = scene.strokes;
+      if (count !== stroke) live.current.sound?.flap(force, far);
+      stroke = count;
+    };
 
     // The bird watches the mouse, and looks around by itself when it rests
     let pointer = null;
@@ -74,10 +287,12 @@ export default function CampusStage({ film, theme, active, title, onFrame, onLiv
     // Resizing clears the canvas, so always repaint in the same frame
     let repaint = null;
     const onResize = () => {
+      if (!filming) hang();
       if (!scene || !repaint) return;
       const { width, height } = size();
       scene.resize(width, height);
       repaint();
+      if (!still) live.current.onSpot?.(scene.birdSpot());
     };
     const watcher = new ResizeObserver(onResize);
     watcher.observe(host);
@@ -87,29 +302,62 @@ export default function CampusStage({ film, theme, active, title, onFrame, onLiv
     sight.observe(host);
     canvas.addEventListener('webglcontextlost', fail);
 
+    // Getting the 3D ready holds up the page for moments: never while the visitor scrolls or a film plays
+    const calm = async () => {
+      while (!gone && !flat && (filming || touring || performance.now() - scrolledAt < 250)) await new Promise((resolve) => setTimeout(resolve, 60));
+    };
     const start = async () => {
-      const logo = new Image();
-      logo.src = '/assets/anits-logo.webp';
-      const [{ createCampusScene }] = await Promise.all([
+      if (filming) await filmRolls; // until then the film has the network to itself
+      if (gone) return;
+      // Not decode(): browsers put that off while the tab is not on screen
+      const load = (src) =>
+        new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      const [{ createCampusScene, carveStatues }, logo, crest] = await Promise.all([
         import('./intro/campusScene'),
-        logo.decode(),
+        load('/assets/anits-logo.webp'),
+        load('/assets/anits-jubilee-white.webp').catch(() => null),
         document.fonts?.load('800 104px "Bricolage Grotesque"').catch(() => {}),
       ]);
-      if (gone) return;
+      if (gone || flat) return;
       const { width, height } = size();
-      scene = createCampusScene({
+      const mobile = Math.min(width, height) < 600;
+      const statues = carveStatues(mobile); // in workers, beside the film
+      // The rest holds up the page and the graphics chip, and the film with them: only after it
+      while (filming && !gone && !flat) await new Promise((resolve) => setTimeout(resolve, 60));
+      if (gone || flat) return;
+      const made = await createCampusScene({
         canvas,
         width,
         height,
         dpr: window.devicePixelRatio || 1,
-        mobile: Math.min(width, height) < 600,
+        mobile,
         logo,
-        title: titleRef.current,
+        crest,
+        statues,
+        calm,
       });
+      if (gone || flat) {
+        made.dispose();
+        return;
+      }
+      const now = size();
+      if (now.width !== width || now.height !== height) made.resize(now.width, now.height);
       shownTheme = live.current.theme;
-      scene.setTheme(shownTheme);
-      await scene.prepare(nextFrame, filming);
-      if (gone) return;
+      made.setTheme(shownTheme);
+      fitted = await made.prepare(() => nextFrame().then(calm), false);
+      if (gone || flat || fitted.ms.home > TOO_SLOW_MS) {
+        made.dispose();
+        fail();
+        return;
+      }
+      scene = made;
+      if (seen) seen.wait = performance.now();
+      const homeEvery = Math.max(HOME_FRAME_MS, (fitted.ms.home || 0) * 1.8); // leave a slow device time for the page
       if (import.meta.env.DEV) window.__stage = scene;
 
       if (still) {
@@ -118,71 +366,59 @@ export default function CampusStage({ film, theme, active, title, onFrame, onLiv
           scene.home(3, 0.016);
         };
         onResize();
-        live.current.onLive?.();
+        show3d();
         return;
       }
 
-      let t = 0;
-      let clock = 0;
       let last = performance.now();
       let lastDraw = 0;
-      let slow = 0;
-      let count = 0;
-      let announced = false;
-      repaint = () => (filming ? scene.seek(t) : scene.home(clock, 0));
+      repaint = () => scene.home(clock, 0);
       onResize();
+      show3d();
       const loop = (now) => {
         raf = requestAnimationFrame(loop);
-        const dt = Math.min((now - last) / 1000, 0.1);
+        const gap = (now - last) / 1000;
+        const dt = Math.min(gap, 0.1);
         last = now;
         clock += dt;
+        if (filming || touring?.seen) return;
         if (live.current.theme !== shownTheme) {
           shownTheme = live.current.theme;
           scene.setTheme(shownTheme);
           lastDraw = 0;
         }
 
-        if (filming) {
-          if (now - mounted < MIN_OPENING_MS) return;
-          if (!announced) {
-            announced = true;
-            live.current.onLive?.();
-          }
-          t += dt;
-          scene.seek(t);
-          live.current.onFrame?.(t, scene.CUT);
-          // Falling behind: trade a little sharpness for smooth motion
-          count += 1;
-          slow += dt;
-          if (count === 14) {
-            if (slow / count > 0.042 && scene.easeLoad()) repaint();
-            count = 0;
-            slow = 0;
-          }
-          if (t >= scene.CUT.home) endFilm();
-          return;
-        }
-
-        if (!announced) {
-          announced = true;
-          live.current.onLive?.();
+        if (seen && !document.hidden && !touring && seen.home.length < 90) {
+          seen.home.push(gap);
+          if (seen.home.length === 90) tell();
         }
         if (!live.current.active || !onScreen || document.hidden) return;
-        if (now - lastDraw < HOME_FRAME_MS - 4) return;
+        if (now - lastDraw < homeEvery - 4) return;
         const step = lastDraw ? Math.min((now - lastDraw) / 1000, 0.1) : 0.033;
         lastDraw = now;
         if (now - pointerAt > 3500) pointer = null;
         scene.home(clock, step, { pointer, scroll: Math.min(1, window.scrollY / window.innerHeight) });
+        hear();
       };
       raf = requestAnimationFrame(loop);
     };
-    start().catch(fail);
+    if (filmRef.current && !still && !savesData()) startFilm();
+    else {
+      live.current.onLive?.();
+      if (filmRef.current) live.current.onFilmEnd?.(); // straight to the page
+    }
+    if (pictureOnly()) fail();
+    else start().catch(fail);
 
     return () => {
       gone = true;
+      freeWay();
+      [intro, warm?.film, touring?.film].forEach((film) => film?.stop());
+      paper.remove();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost', fail);
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('scroll', onScroll);
       watcher.disconnect();
       sight.disconnect();
       scene?.dispose();
@@ -196,5 +432,29 @@ export default function CampusStage({ film, theme, active, title, onFrame, onLiv
     engineRef.current?.repaint();
   }, [theme]);
 
-  return <div ref={hostRef} className="campus-stage__host" />;
+  return (
+    <>
+      <div ref={hostRef} className="campus-stage__host" />
+      <div ref={filmHostRef} className="campus-stage__host campus-stage__films" aria-hidden="true" />
+      <div ref={flightHostRef} className="campus-stage__host campus-stage__flights" aria-hidden="true" />
+      {report &&
+        createPortal(
+          <div className="stage-report" role="status">
+            <strong>Device check</strong>
+            <dl>
+              {report.map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => setReport(null)}>
+              Close
+            </button>
+          </div>,
+          document.body
+        )}
+    </>
+  );
 }

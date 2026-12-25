@@ -1,28 +1,26 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { drawFlame } from './flame.js';
+import { limb } from './sculpt.js';
+import { createWings, FLIGHT_PITCH } from './wings.js';
 
 /*
  * The Pragnotsav bird: the guide of the intro and the resident of the home
- * page. Modelled from a pen drawing, keeping its features:
- *  - a wide dome head sitting on a round bowl body, with a dark collar line
- *  - big round eyes with a pale ring, a small two-part beak set low
- *  - dark striped wing hanging down the back, short striped tail
- *  - two long slanted marks on the chest, thin legs with spread toes
+ * page. A chubby tree sparrow, styled after a painted reference:
+ *  - one round, neckless silhouette: big head, big cream belly
+ *  - large glossy eyes and a tiny beak
+ *  - milky brown cap, cream face with peach cheeks, a soft brown bib
+ *  - cocoa wings with pale feather edges
  *
- * The plumage is shell-rendered fuzz (one instanced draw per body part) and
- * the wings and tail are individually placed feathers that blend between a
- * folded and an open pose.
+ * The plumage is shell-rendered fuzz (one instanced draw per body part). The
+ * wings and tail are single feathers on a jointed arm: see ./wings.js.
  *
- * Units: the bird stands about 1.2 units tall, feet at y = 0, facing +z.
+ * Units: the bird stands about 1.1 units tall, feet at y = 0, facing +z.
  */
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-
-// Body pitch at which the open wings lie flat in the air.
-const FLIGHT_PITCH = 1.12;
 
 // ---------------------------------------------------------------------------
 // Plumage: shell fur. Colours are painted once into a small wrap-around map
@@ -54,40 +52,65 @@ const sstep = (a, b, v) => {
 };
 const blend = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
+// Colours taken from the reference painting
+const ink = (hex) => {
+  const c = new THREE.Color(hex);
+  return [c.r, c.g, c.b];
+};
+const TONE = {
+  milk: ink('#fcecd0'),
+  cream: ink('#f6debc'),
+  sand: ink('#e0bd9c'),
+  peach: ink('#efb08c'),
+  flank: ink('#c39a80'),
+  crown: ink('#b0876c'),
+  nape: ink('#7d5542'),
+  back: ink('#8a6957'),
+  straw: ink('#d6ba9a'),
+  rump: ink('#a5846c'),
+  cocoa: ink('#5b3b31'),
+};
+
 function bodyColour(p) {
-  const n = noise3(p.x * 9, p.y * 9, p.z * 9) - 0.5;
-  const n2 = noise3(p.x * 26, p.y * 26, p.z * 26) - 0.5;
-  const brown = [0.17, 0.085, 0.042];
-  let c = blend([0.9, 0.76, 0.55], [0.95, 0.87, 0.72], sstep(0.1, -0.25, p.y + n * 0.1));
-  // Warm bib under the collar
-  c = blend(c, [0.55, 0.25, 0.09], sstep(0.02, 0.26, p.y + n * 0.16) * 0.55);
-  // Brown back wrapping round the sides
-  c = blend(c, brown, sstep(0.02, -0.16, p.z + n * 0.16 - Math.abs(p.x) * 0.12));
-  // The two long slanted chest marks from the drawing
-  const slant = p.x - p.y * 0.2;
-  const len = sstep(-0.24, -0.06, p.y + n2 * 0.12) * sstep(0.34, 0.24, p.y);
-  const m1 = sstep(0.022, 0.008, Math.abs(slant + 0.115 + n2 * 0.02));
-  const m2 = sstep(0.034, 0.012, Math.abs(slant - 0.085 + n2 * 0.026));
-  c = blend(c, [0.13, 0.065, 0.032], Math.max(m1, m2) * len * sstep(0.12, 0.24, p.z) * 0.94);
-  // Dark collar where the head sits
-  return blend(c, [0.12, 0.06, 0.03], sstep(0.235, 0.285, p.y + n2 * 0.03) * 0.75);
+  const n = noise3(p.x * 7, p.y * 7, p.z * 7) - 0.5;
+  const n2 = noise3(p.x * 22, p.y * 22, p.z * 22) - 0.5;
+  // Milky breast melting into sand below and along the flanks
+  let c = blend(TONE.milk, TONE.cream, sstep(0.2, -0.1, p.y + n * 0.1));
+  c = blend(c, TONE.sand, sstep(-0.06, -0.32, p.y + n * 0.1) * 0.85);
+  c = blend(c, TONE.flank, sstep(0.16, 0.42, Math.abs(p.x) + n * 0.1 - p.z * 0.3) * 0.8);
+  // Soft brown back: dark centres to the feathers, pale edges between, a plain warm rump
+  const plain = sstep(-0.1, -0.24, p.y);
+  const streak = sstep(0.46, 0.68, noise3(p.x * 24 + n2 * 0.9, p.y * 5.5, 3.7));
+  const pale = sstep(0.58, 0.74, noise3(p.x * 30 + n2 * 0.7, p.y * 4.5, 9.2)) * (1 - streak);
+  let mantle = blend(TONE.back, TONE.cocoa, streak * 0.95 * (1 - plain));
+  mantle = blend(mantle, TONE.straw, pale * 0.75 * (1 - plain));
+  mantle = blend(mantle, TONE.rump, plain * 0.7);
+  c = blend(c, mantle, sstep(0.02, -0.18, p.z + n * 0.12 - Math.abs(p.x) * 0.1));
+  // Small cocoa bib under the chin
+  const bib = Math.hypot(p.x * 1.05, (p.y - 0.2) * 0.8);
+  return blend(c, TONE.cocoa, sstep(0.125, 0.05, bib + n2 * 0.05) * sstep(0.04, 0.16, p.z) * 0.85);
 }
 
 function headColour(p) {
-  const n = noise3(p.x * 10, p.y * 10, p.z * 10) - 0.5;
-  let c = blend([0.95, 0.86, 0.69], [0.86, 0.6, 0.33], sstep(-0.02, 0.24, p.y + n * 0.12) * 0.55);
-  // Blushed cheeks below the eyes
-  const cheek = Math.hypot(Math.abs(p.x) - 0.2, p.y + 0.1, p.z - 0.24);
-  c = blend(c, [0.86, 0.4, 0.18], sstep(0.13, 0.02, cheek) * 0.5);
-  // Dark cap and nape with a touch of ANITS blue at the crown
-  const cap = sstep(0.05, -0.12, p.z - Math.max(p.y, 0) * 0.42 + n * 0.14);
-  return blend(c, blend([0.18, 0.09, 0.045], [0.045, 0.13, 0.36], sstep(0.02, 0.26, p.y + n * 0.1) * 0.75), cap);
+  const n = noise3(p.x * 8, p.y * 8, p.z * 8) - 0.5;
+  const side = Math.abs(Math.atan2(p.x, p.z)); // 0 at the beak, pi at the nape
+  let c = blend(TONE.milk, TONE.cream, sstep(0.0, -0.18, p.y) * 0.6);
+  // Peach blush under the eyes
+  const blush = Math.hypot((side - 0.86) * 0.3, p.y + 0.075);
+  c = blend(c, TONE.peach, sstep(0.085, 0.015, blush) * 0.75);
+  // Soft cocoa spot far back on the cheek
+  const spot = Math.hypot((side - 1.5) * 0.3, p.y + 0.045);
+  c = blend(c, TONE.cocoa, sstep(0.075, 0.03, spot + n * 0.015) * 0.72);
+  // Milky brown cap that dips to a small point above the beak
+  const line = 0.135 - sstep(0.32, 0.0, side) * 0.055 - sstep(1.45, 2.3, side) * 0.38;
+  const cap = blend(TONE.crown, TONE.nape, sstep(1.0, 2.3, side) * 0.85);
+  c = blend(c, cap, sstep(line - 0.03, line + 0.03, p.y + n * 0.03));
+  // Chin joins the bib
+  return blend(c, TONE.cocoa, sstep(0.34, 0.14, side + n * 0.08) * sstep(-0.05, -0.1, p.y) * 0.85);
 }
 
 /* Paint a colour function onto a cylinder map wrapped round the blob. */
-function plumageMap(track, shape, colour) {
-  const W = 256;
-  const H = 144;
+function plumageMap(track, shape, colour, W = 256, H = 144) {
   const data = new Uint8Array(W * H * 4);
   const v = new THREE.Vector3();
   const c = new THREE.Color();
@@ -166,7 +189,17 @@ function strandTile(track) {
 }
 
 function furMaterial(track, { shells, length, density, map, tile, span, comb, tone, pixel }) {
-  const mat = track(new THREE.MeshLambertMaterial({ alphaToCoverage: true }));
+  const mat = track(
+    new THREE.MeshLambertMaterial({
+      alphaToCoverage: true,
+      // Alpha is only for coverage: written to the canvas it would let the page shine through
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.ZeroFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+    })
+  );
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uShells: { value: shells },
@@ -228,7 +261,7 @@ function furMaterial(track, { shells, length, density, map, tile, span, comb, to
         vec2 wrap = vec2(atan(vBase.x, vBase.z) * 0.15915494 + 0.5, vBase.y / (vBase.y > 0.0 ? uSpan.x : uSpan.y) * 0.5 + 0.5);
         vec3 plume = texture2D(uPlumage, wrap).rgb;
         // Strands smaller than a couple of pixels would sparkle: fade to their average
-        float fine = smoothstep(0.14, 0.4, uPixel / gl_FragCoord.w * uDensity.x);
+        float fine = smoothstep(0.15, 0.26, uPixel / gl_FragCoord.w * uDensity.x);
         plume *= mix(mix(0.4, 1.14, pow(shell, 0.7)) * (0.84 + 0.32 * fract(id * 3.7)), 0.8 + 0.1 * shell, fine);
         plume *= uTone;
         diffuseColor = vec4(plume, cover);`
@@ -265,111 +298,6 @@ function blob(track, detail, shape) {
 }
 
 // ---------------------------------------------------------------------------
-// Feathers
-// ---------------------------------------------------------------------------
-function featherGeometry(track) {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.bezierCurveTo(0.1, 0.05, 0.17, 0.25, 0.17, 0.55);
-  s.bezierCurveTo(0.17, 0.82, 0.09, 0.97, 0.01, 1);
-  s.bezierCurveTo(-0.1, 0.95, -0.14, 0.78, -0.14, 0.5);
-  s.bezierCurveTo(-0.14, 0.24, -0.07, 0.05, 0, 0);
-  // Grid clipped by the outline gives enough vertices to bend the vane
-  const pts = s.getPoints(10);
-  const rows = 9;
-  const pos = [];
-  const uv = [];
-  const idx = [];
-  const widthAt = (y, side) => {
-    let best = 0;
-    for (let i = 0; i < pts.length - 1; i += 1) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      if ((a.y - y) * (b.y - y) <= 0 && a.y !== b.y) {
-        const x = a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x);
-        if (side > 0 ? x > best : x < best) best = x;
-      }
-    }
-    return best;
-  };
-  for (let r = 0; r <= rows; r += 1) {
-    const y = r / rows;
-    const yy = Math.min(0.998, Math.max(0.002, y));
-    const l = widthAt(yy, -1);
-    const rr = widthAt(yy, 1);
-    [l, 0, rr].forEach((x) => {
-      const bend = -0.1 * y * y - Math.abs(x) * 0.28;
-      pos.push(x, y, bend);
-      uv.push(x / 0.34 + 0.5, y);
-    });
-  }
-  for (let r = 0; r < rows; r += 1) {
-    const a = r * 3;
-    idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
-    idx.push(a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
-  }
-  const geo = track(new THREE.BufferGeometry());
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function featherTexture(track) {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 512;
-  const g = c.getContext('2d');
-  const base = g.createLinearGradient(0, 512, 0, 0);
-  base.addColorStop(0, '#b98552');
-  base.addColorStop(0.5, '#8a5a35');
-  base.addColorStop(1, '#3d2617');
-  g.fillStyle = base;
-  g.fillRect(0, 0, 128, 512);
-  // Outer vane carries the ANITS blue
-  const blue = g.createLinearGradient(64, 0, 128, 0);
-  blue.addColorStop(0, 'rgba(28, 74, 160, 0)');
-  blue.addColorStop(0.55, 'rgba(38, 88, 176, 0.6)');
-  blue.addColorStop(1, 'rgba(70, 132, 220, 0.85)');
-  g.fillStyle = blue;
-  g.fillRect(64, 0, 64, 512);
-  // Barbs
-  for (let y = -60; y < 560; y += 3) {
-    g.strokeStyle = Math.random() < 0.5 ? 'rgba(255,225,190,0.13)' : 'rgba(0,0,0,0.2)';
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(64, y);
-    g.lineTo(0, y - 46);
-    g.moveTo(64, y);
-    g.lineTo(128, y - 46);
-    g.stroke();
-  }
-  // Pale edge and dark stripe, like the hatched wing in the drawing
-  g.fillStyle = 'rgba(12, 8, 8, 0.45)';
-  g.fillRect(28, 0, 14, 512);
-  const edge = g.createLinearGradient(0, 0, 22, 0);
-  edge.addColorStop(0, 'rgba(240, 205, 160, 0.75)');
-  edge.addColorStop(1, 'rgba(240, 205, 160, 0)');
-  g.fillStyle = edge;
-  g.fillRect(0, 0, 22, 512);
-  // Shaft
-  g.fillStyle = 'rgba(235, 205, 170, 0.8)';
-  g.fillRect(62.5, 0, 3, 512);
-  const tex = track(new THREE.CanvasTexture(c));
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-const basisQuat = (dir, normal) => {
-  const y = dir.clone().normalize();
-  const x = new THREE.Vector3().crossVectors(y, normal).normalize();
-  const z = new THREE.Vector3().crossVectors(x, y).normalize();
-  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-};
-
-// ---------------------------------------------------------------------------
 // Eyes
 // ---------------------------------------------------------------------------
 function eyeTexture(track) {
@@ -379,22 +307,22 @@ function eyeTexture(track) {
   c.height = S;
   const g = c.getContext('2d');
   const h = S / 2;
-  g.fillStyle = '#f2e6cf';
+  g.fillStyle = '#120a07';
   g.fillRect(0, 0, S, S);
   // Iris
-  const iris = g.createRadialGradient(h, h, 60, h, h, 186);
+  const iris = g.createRadialGradient(h, h, 70, h, h, 214);
   iris.addColorStop(0, '#2a1206');
-  iris.addColorStop(0.5, '#4a2a10');
-  iris.addColorStop(0.82, '#8a5a22');
+  iris.addColorStop(0.5, '#2a1710');
+  iris.addColorStop(0.85, '#5a3524');
   iris.addColorStop(1, '#2b1408');
   g.fillStyle = iris;
   g.beginPath();
-  g.arc(h, h, 186, 0, Math.PI * 2);
+  g.arc(h, h, 214, 0, Math.PI * 2);
   g.fill();
   for (let i = 0; i < 420; i += 1) {
     const a = Math.random() * Math.PI * 2;
-    const r0 = rand(118, 142);
-    const r1 = rand(145, 182);
+    const r0 = rand(140, 165);
+    const r1 = rand(170, 208);
     g.strokeStyle = Math.random() < 0.55 ? `rgba(255, 190, 95, ${rand(0.08, 0.34)})` : `rgba(30, 10, 2, ${rand(0.12, 0.4)})`;
     g.lineWidth = rand(0.8, 2.4);
     g.beginPath();
@@ -403,17 +331,17 @@ function eyeTexture(track) {
     g.stroke();
   }
   // Pupil and dark limbal ring
-  const pupil = g.createRadialGradient(h, h, 112, h, h, 132);
+  const pupil = g.createRadialGradient(h, h, 138, h, h, 164);
   pupil.addColorStop(0, 'rgba(4, 2, 3, 1)');
   pupil.addColorStop(1, 'rgba(4, 2, 3, 0)');
   g.fillStyle = pupil;
   g.beginPath();
-  g.arc(h, h, 134, 0, Math.PI * 2);
+  g.arc(h, h, 166, 0, Math.PI * 2);
   g.fill();
   g.strokeStyle = 'rgba(20, 8, 4, 0.9)';
-  g.lineWidth = 13;
+  g.lineWidth = 16;
   g.beginPath();
-  g.arc(h, h, 186, 0, Math.PI * 2);
+  g.arc(h, h, 214, 0, Math.PI * 2);
   g.stroke();
   const tex = track(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -488,12 +416,12 @@ function lidTexture(track) {
   c.width = 512;
   c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#c9ab82';
+  g.fillStyle = '#caa287';
   g.fillRect(0, 0, 512, 128);
   for (let y = 0; y < 132; y += 5) {
     for (let x = -4; x < 516; x += 7) {
       const v = rand(-14, 14);
-      g.fillStyle = `rgb(${205 + v}, ${174 + v}, ${130 + v})`;
+      g.fillStyle = `rgb(${212 + v}, ${174 + v}, ${148 + v})`;
       g.beginPath();
       g.ellipse(x + (y % 2) * 3.5 + rand(-1, 1), y, 4.2, 4.6, 0, 0, Math.PI * 2);
       g.fill();
@@ -542,21 +470,21 @@ export function createBird({ track, mobile }) {
     // Square off the top half into shoulders that meet the head
     const ring = Math.sqrt(Math.max(1e-6, 1 - y * y));
     const full = y > 0 ? Math.pow(1 - y ** 3.2, 0.5) / ring : 1;
-    v.x *= 0.365 * full * (y > 0 ? 1 - 0.09 * y : 1);
-    v.z *= 0.355 * full * (y > 0 ? 1 - 0.1 * y : 1);
-    v.y = y * (y > 0 ? 0.31 : 0.335);
+    v.x *= 0.398 * full * (y > 0 ? 1 - 0.13 * y : 1);
+    v.z = v.z * 0.39 * full * (y > 0 ? 1 - 0.14 * y : 1) + (v.z > 0 ? 0.035 * (1 - y * y) : 0);
+    v.y = y * (y > 0 ? 0.3 : 0.335);
   };
   const bodyGeo = blob(track, mobile ? 8 : 12, bodyShape);
   const body = furMesh(
     bodyGeo,
-    furMaterial(track, { shells, length: 0.085, density: new THREE.Vector3(58, 24, 58), map: plumageMap(track, bodyShape, bodyColour), tile, span: new THREE.Vector2(0.31, 0.335), comb, tone, pixel }),
+    furMaterial(track, { shells, length: 0.066, density: new THREE.Vector3(66, 25, 66), map: plumageMap(track, bodyShape, bodyColour, mobile ? 256 : 384, mobile ? 144 : 208), tile, span: new THREE.Vector2(0.3, 0.335), comb, tone, pixel }),
     shells
   );
   body.position.set(0, 0.45, 0);
   torso.add(body);
 
   const neck = new THREE.Group();
-  neck.position.set(0, 0.68, 0.01);
+  neck.position.set(0, 0.59, 0.03);
   torso.add(neck);
   const head = new THREE.Group();
   neck.add(head);
@@ -565,22 +493,22 @@ export function createBird({ track, mobile }) {
     // Flat-bottomed dome, as wide as the shoulders
     const ring = Math.sqrt(Math.max(1e-6, 1 - y * y));
     const jowl = y < 0 ? Math.pow(1 - (-y) ** 3, 0.5) / ring : 1;
-    v.x *= 0.35 * jowl;
-    v.z *= 0.33 * jowl;
-    v.y = y * (y > 0 ? 0.32 : 0.19);
+    v.x *= 0.362 * jowl;
+    v.z *= 0.335 * jowl;
+    v.y = y * (y > 0 ? 0.31 : 0.215);
   };
   const headGeo = blob(track, mobile ? 8 : 12, headShape);
   const HEAD_Y = 0.17;
   const skull = furMesh(
     headGeo,
-    furMaterial(track, { shells, length: 0.055, density: new THREE.Vector3(74, 34, 74), map: plumageMap(track, headShape, headColour), tile, span: new THREE.Vector2(0.32, 0.19), comb, tone, pixel }),
+    furMaterial(track, { shells, length: 0.04, density: new THREE.Vector3(84, 38, 84), map: plumageMap(track, headShape, headColour), tile, span: new THREE.Vector2(0.31, 0.215), comb, tone, pixel }),
     shells
   );
   skull.position.y = HEAD_Y;
   head.add(skull);
 
   // --- Eyes --------------------------------------------------------------------
-  const EYE_R = 0.088;
+  const EYE_R = 0.092;
   const eyeGeo = track(new THREE.SphereGeometry(EYE_R, 40, 28));
   {
     const p = eyeGeo.attributes.position;
@@ -615,23 +543,24 @@ export function createBird({ track, mobile }) {
   const flameMat = additive(flameTex, 0);
   const glintMat = additive(softDotTexture(track), 0.95);
   const lidMat = track(new THREE.MeshLambertMaterial({ map: lidTexture(track) }));
-  const ringMat = track(new THREE.MeshLambertMaterial({ color: '#fbf1dd' }));
+  const ringMat = track(new THREE.MeshLambertMaterial({ color: '#5b3b31' }));
   const lidUp = track(new THREE.SphereGeometry(EYE_R * 1.045, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2));
   const lidDown = track(new THREE.SphereGeometry(EYE_R * 1.045, 32, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2));
-  const ringGeo = track(new THREE.TorusGeometry(EYE_R * 1.0, EYE_R * 0.12, 12, 48));
+  const ringGeo = track(new THREE.TorusGeometry(EYE_R * 0.97, EYE_R * 0.11, 12, 48));
   const discGeo = track(new THREE.CircleGeometry(EYE_R * 0.9, 40));
-  const glintGeo = track(new THREE.PlaneGeometry(EYE_R * 0.46, EYE_R * 0.4));
+  const glintGeo = track(new THREE.PlaneGeometry(EYE_R * 0.78, EYE_R * 0.74));
   const flameGeo = track(new THREE.PlaneGeometry(EYE_R * 0.75, EYE_R));
   const lids = [];
+  const eyes = [];
   [-1, 1].forEach((side) => {
-    const az = side * 0.62;
+    const az = side * 0.66;
     const eye = new THREE.Group();
     const el = 0.13;
-    eye.position.set(Math.sin(az) * 0.31, HEAD_Y + 0.065, Math.cos(az) * 0.305);
+    eye.position.set(Math.sin(az) * 0.314, HEAD_Y + 0.035, Math.cos(az) * 0.308);
     eye.rotation.set(-el * 0.4, az * 0.86, 0, 'YXZ');
     eye.add(new THREE.Mesh(eyeGeo, eyeMat));
     const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.position.z = EYE_R * 0.18;
+    ring.position.z = EYE_R * 0.24;
     eye.add(ring);
     const cornea = new THREE.Mesh(discGeo, corneaMat);
     cornea.position.z = EYE_R * 1.012;
@@ -642,19 +571,27 @@ export function createBird({ track, mobile }) {
     flame.renderOrder = 3;
     eye.add(flame);
     const glint = new THREE.Mesh(glintGeo, glintMat);
-    glint.position.set(-EYE_R * 0.3, EYE_R * 0.34, EYE_R * 1.03);
+    glint.position.set(-EYE_R * 0.28, EYE_R * 0.36, EYE_R * 1.03);
     eye.add(glint);
+    // A second, smaller sparkle opposite the first
+    const spark = new THREE.Mesh(glintGeo, glintMat);
+    spark.scale.setScalar(0.42);
+    spark.position.set(EYE_R * 0.3, -EYE_R * 0.34, EYE_R * 1.03);
+    eye.add(spark);
     const up = new THREE.Mesh(lidUp, lidMat);
     const down = new THREE.Mesh(lidDown, lidMat);
     eye.add(up, down);
     lids.push([up, down]);
     head.add(eye);
+    eyes.push(eye);
   });
 
   // --- Beak --------------------------------------------------------------------
+  const jaw = new THREE.Group(); // the lower half, hinged at the face
+  jaw.position.set(0, HEAD_Y - 0.034, 0.325);
   {
-    const beakMat = track(new THREE.MeshPhysicalMaterial({ color: '#d98324', roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.3 }));
-    const lowMat = track(new THREE.MeshPhysicalMaterial({ color: '#b5641a', roughness: 0.5, clearcoat: 0.3 }));
+    const beakMat = track(new THREE.MeshPhysicalMaterial({ color: '#8a6350', roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+    const lowMat = track(new THREE.MeshPhysicalMaterial({ color: '#a97c66', roughness: 0.5, clearcoat: 0.3 }));
     const cone = track(new THREE.ConeGeometry(1, 1, 22, 6));
     {
       const p = cone.attributes.position;
@@ -668,101 +605,71 @@ export function createBird({ track, mobile }) {
       cone.computeVertexNormals();
     }
     const upper = new THREE.Mesh(cone, beakMat);
-    upper.scale.set(0.052, 0.13, 0.036);
+    upper.scale.set(0.04, 0.095, 0.035);
     upper.rotation.x = Math.PI / 2;
-    upper.position.set(0, HEAD_Y - 0.035, 0.375);
+    upper.position.set(0, HEAD_Y - 0.012, 0.372);
     const lower = new THREE.Mesh(cone, lowMat);
-    lower.scale.set(0.042, 0.1, 0.024);
+    lower.scale.set(0.034, 0.076, 0.022);
     lower.rotation.x = Math.PI / 2;
-    lower.position.set(0, HEAD_Y - 0.068, 0.36);
-    head.add(upper, lower);
+    lower.position.set(0, -0.006, 0.037);
+    jaw.add(lower);
+    head.add(upper, jaw);
   }
 
-  // --- Feathers: wings, tail and crest -----------------------------------------
-  const featherGeo = featherGeometry(track);
-  const featherMat = track(
-    new THREE.MeshLambertMaterial({ map: featherTexture(track), side: THREE.DoubleSide })
-  );
-  const back = new THREE.Vector3(0, -Math.sin(FLIGHT_PITCH), -Math.cos(FLIGHT_PITCH));
-  const skyward = new THREE.Vector3(0, Math.cos(FLIGHT_PITCH), -Math.sin(FLIGHT_PITCH));
-  const out = new THREE.Vector3(1, 0, 0);
-
-  const wing = [];
-  const addRow = (count, o) => {
-    for (let i = 0; i < count; i += 1) {
-      const s = i / (count - 1); // 0 at the shoulder, 1 at the wing tip
-      const arm = o.arm * s;
-      const theta = lerp(o.fan0, o.fan1, s ** 1.35);
-      const dirOpen = back.clone().multiplyScalar(Math.cos(theta)).addScaledVector(out, Math.sin(theta));
-      const posOpen = new THREE.Vector3()
-        .addScaledVector(out, arm)
-        .addScaledVector(back, -0.1 * Math.sin(s * Math.PI * 0.8) + o.setback)
-        .addScaledVector(skyward, o.lift + 0.05 * Math.sin(s * Math.PI));
-      const dirFold = new THREE.Vector3(-0.2 - 0.1 * s, -0.84 + 0.12 * s, -0.42 - 0.22 * s);
-      const normalFold = new THREE.Vector3(1, 0.05, -0.5 - 0.1 * s);
-      const posFold = new THREE.Vector3(0.1 + o.lift * 1.0 - 0.085 * s, 0.03 - 0.17 * s * o.drop, -0.02 - 0.2 * s);
-      wing.push({
-        s,
-        qOpen: basisQuat(dirOpen, skyward),
-        pOpen: posOpen,
-        lOpen: lerp(o.len0, o.len1, Math.sin(s * Math.PI * 0.5)),
-        qFold: basisQuat(dirFold, normalFold),
-        pFold: posFold,
-        lFold: lerp(o.fold0, o.fold1, s),
-        w: o.width,
-        tint: o.tint + rand(-0.06, 0.06),
-      });
-    }
+  // --- Wings and tail --------------------------------------------------------------
+  const armShape = (v) => {
+    v.set(v.x * 0.044, v.y * 0.5, v.z * 0.034);
   };
-  addRow(17, { arm: 0.74, fan0: 0.05, fan1: 1.32, setback: 0.02, lift: 0, len0: 0.44, len1: 0.72, fold0: 0.44, fold1: 0.6, drop: 1, width: 0.46, tint: 0.95 });
-  addRow(14, { arm: 0.7, fan0: 0.05, fan1: 1.2, setback: 0, lift: 0.014, len0: 0.27, len1: 0.38, fold0: 0.3, fold1: 0.32, drop: 0.9, width: 0.5, tint: 1.25 });
-  addRow(12, { arm: 0.66, fan0: 0.05, fan1: 1.1, setback: -0.02, lift: 0.026, len0: 0.17, len1: 0.22, fold0: 0.2, fold1: 0.18, drop: 0.8, width: 0.6, tint: 1.6 });
+  const armGeo = blob(track, 4, armShape);
+  const armShells = mobile ? 7 : 11;
+  const armMat = furMaterial(track, {
+    shells: armShells,
+    length: 0.024,
+    density: new THREE.Vector3(70, 9, 70),
+    map: plumageMap(track, armShape, (p) => blend(TONE.cream, blend(TONE.back, TONE.cocoa, 0.25), sstep(-0.02, 0.012, p.z + (noise3(p.x * 60, p.y * 14, p.z * 60) - 0.5) * 0.02)), 48, 24),
+    tile,
+    span: new THREE.Vector2(0.5, 0.5),
+    comb: new THREE.Vector3(0, 1, 0),
+    tone,
+    pixel,
+  });
+  const wings = createWings({ track, armFur: () => furMesh(armGeo, armMat, armShells) });
+  torso.add(wings.mesh, ...wings.arms);
 
-  const TAIL = 7;
-  const feathers = new THREE.InstancedMesh(featherGeo, featherMat, wing.length * 2 + TAIL);
-  feathers.frustumCulled = false;
-  feathers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  {
-    const c = new THREE.Color();
-    for (let i = 0; i < feathers.count; i += 1) {
-      const tint = i < wing.length * 2 ? wing[i % wing.length].tint : 0.85 + Math.random() * 0.2;
-      feathers.setColorAt(i, c.setRGB(tint, tint, tint));
-    }
-  }
-  torso.add(feathers);
-
-  {
-    // Tuft swept back from the crown, as in the drawing
-    const crest = new THREE.InstancedMesh(featherGeo, featherMat, 5);
-    const m = new THREE.Matrix4();
-    for (let i = 0; i < 5; i += 1) {
-      const k = i - 2;
-      const q = basisQuat(new THREE.Vector3(k * 0.1, 0.42 - Math.abs(k) * 0.06, -0.9), new THREE.Vector3(k * 0.2, 1, 0.35));
-      const l = 0.2 - Math.abs(k) * 0.022;
-      m.compose(new THREE.Vector3(k * 0.022, HEAD_Y + 0.3 - Math.abs(k) * 0.008, -0.05), q, new THREE.Vector3(l * 0.5, l, l));
-      crest.setMatrixAt(i, m);
-      crest.setColorAt(i, new THREE.Color(1.1, 1.1, 1.2));
-    }
-    head.add(crest);
-  }
+  // In flight the body draws out to the tail instead of ending round
+  const rumpShape = (v) => {
+    const slim = v.y < 0 ? 1 + v.y * 0.45 : 1;
+    v.set(v.x * 0.235 * slim, v.y * 0.3, v.z * 0.2 * slim);
+  };
+  const rump = furMesh(
+    blob(track, mobile ? 5 : 7, rumpShape),
+    furMaterial(track, { shells: armShells, length: 0.05, density: new THREE.Vector3(66, 25, 66), map: plumageMap(track, rumpShape, (p) => blend(TONE.sand, blend(TONE.rump, TONE.back, 0.4 + (noise3(p.x * 24, p.y * 8, 5) - 0.5)), sstep(0.1, 0.02, p.z)), 96, 48), tile, span: new THREE.Vector2(0.3, 0.3), comb, tone, pixel }),
+    armShells
+  );
+  torso.add(rump);
 
   // --- Legs ----------------------------------------------------------------------
-  const legs = new THREE.Group();
-  group.add(legs);
+  const legs = [];
+  const HIP_AT = 0.24; // the legs swing from up inside the plumage
   {
-    const mat = track(new THREE.MeshLambertMaterial({ color: '#8a5230' }));
+    const mat = track(new THREE.MeshLambertMaterial({ color: '#b57a5c' }));
     const claw = track(new THREE.MeshLambertMaterial({ color: '#2b1c14' }));
-    const shin = track(new THREE.CylinderGeometry(0.017, 0.021, 0.24, 8));
-    const toe = track(new THREE.CapsuleGeometry(0.0155, 0.09, 4, 8));
-    const nail = track(new THREE.ConeGeometry(0.012, 0.045, 7));
+    const shin = track(new THREE.LatheGeometry(Array.from({ length: 25 }, (_, i) => new THREE.Vector2(0.0155 + 0.004 * Math.abs(i / 12 - 1) ** 3 + (i % 2 ? 0.0016 : 0), i * 0.01 - 0.12)), 12));
+    const toe = track(limb([[0, -0.052, 0], [0, 0.005, -0.004], [0, 0.056, 0]], [0.0155, 0.0135, 0.0105], { seg: 40, sides: 16, along: (t) => 1 + 0.2 * Math.exp(-(((t - 0.36) / 0.09) ** 2)) + 0.24 * Math.exp(-(((t - 0.72) / 0.08) ** 2)) }));
+    const nail = track(limb([[0, -0.02, 0], [0, 0.004, -0.007], [0, 0.026, 0.004]], [0.0088, 0.0066, 0.0012], { seg: 16, sides: 12 }));
     [-1, 1].forEach((side) => {
+      const hip = new THREE.Group();
       const leg = new THREE.Group();
-      leg.position.set(side * 0.13, 0, 0.05);
+      leg.position.y = -HIP_AT;
+      hip.add(leg);
+      hip.userData = { side, toes: [] };
+      group.add(hip);
       const s = new THREE.Mesh(shin, mat);
       s.position.y = 0.13;
       leg.add(s);
       [-0.55, 0, 0.55, Math.PI].forEach((yaw) => {
         const f = new THREE.Group();
+        f.rotation.order = 'YXZ';
         f.rotation.y = yaw + side * 0.12;
         const t = new THREE.Mesh(toe, mat);
         t.rotation.x = Math.PI / 2 - 0.16;
@@ -772,41 +679,29 @@ export function createBird({ track, mobile }) {
         n.position.set(0, 0.006, 0.132);
         f.add(t, n);
         leg.add(f);
+        hip.userData.toes.push(f);
       });
-      legs.add(leg);
+      legs.push(hip);
     });
   }
 
   // --- Posing --------------------------------------------------------------------
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const qFlap = new THREE.Quaternion();
-  const pos = new THREE.Vector3();
-  const scl = new THREE.Vector3();
-  const shoulder = new THREE.Vector3(0.3, 0.63, 0.0);
-  const forward = back.clone().negate();
-  const tailDir = new THREE.Vector3();
-  const tailUp = new THREE.Vector3();
-
-  const mirror = (m) => {
-    const e = m.elements;
-    e[1] = -e[1];
-    e[2] = -e[2];
-    e[4] = -e[4];
-    e[8] = -e[8];
-    e[12] = -e[12];
-    return m;
-  };
+  const [hipDown, hipUp] = [new THREE.Vector3(), new THREE.Vector3()];
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  let tailFan = 0;
 
   /*
-   * open: 0 folded .. 1 spread. phase/amp: wing beat. pitch: 0 standing ..
-   * 1 flying. blink: 0 open .. 1 shut. crouch: sinks onto the legs.
+   * open, phase, amp, tuck, fan, twist: see ./wings.js. pitch: 0 standing ..
+   * 1 flying. reach: 1 stretches the feet out for a landing. blink: 0 open ..
+   * 1 shut. crouch: sinks onto the legs. wag: flicks the tail. sing: opens the beak.
    */
   const pose = ({
     open = 0,
     phase = 0,
     amp = 0.7,
+    tuck = 0,
     pitch = 0,
+    reach = 0,
     yaw = 0,
     nod = 0,
     tilt = 0,
@@ -814,62 +709,49 @@ export function createBird({ track, mobile }) {
     crouch = 0,
     puff = 0,
     fan = 0,
+    twist = 0,
+    wag = 0,
     flame = 0,
     cornea = 0.5,
+    sing = 0,
   } = {}) => {
-    const p = pitch * FLIGHT_PITCH;
+    const beat = wings.pose({ open: clamp01(open), phase, amp, tuck, pitch, fan: fan + tailFan, twist, bob: wag });
+    tailFan = beat.push * 0.12;
+    // The body rocks with each stroke; the head stays level, as birds hold it
+    const p = pitch * FLIGHT_PITCH + (beat.lift - beat.push) * 0.07;
+    const sleek = pitch * clamp01(open + tuck);
     rig.rotation.x = p;
-    rig.position.y = HIP - crouch * 0.1;
-    body.scale.set(1 + puff * 0.035, 1 - crouch * 0.07 + puff * 0.02, 1 + puff * 0.04);
-    neck.rotation.set(0, 0, 0);
+    rig.position.y = HIP - crouch * 0.1 + beat.heave * 0.045 * pitch;
+    body.scale.set(1 + puff * 0.035 - sleek * 0.19, 1 - crouch * 0.07 + puff * 0.02 + sleek * 0.24, 1 + puff * 0.04 - sleek * 0.2);
+    rump.visible = sleek > 0.05;
+    rump.scale.set(0.6 + 0.2 * sleek, 0.6 + 0.75 * sleek, 0.6 + 0.2 * sleek); // drawn out towards the tail
+    rump.position.set(0, 0.3 - sleek * 0.2, -0.12 + sleek * 0.03);
+    rump.rotation.x = 0.22 - sleek * 0.12;
     head.rotation.set(nod - p * 0.92, yaw, tilt, 'XYZ');
-    neck.position.y = 0.68 - crouch * 0.03 + puff * 0.008;
+    neck.position.set(0, 0.59 - crouch * 0.03 + puff * 0.008 + sleek * 0.085 - beat.heave * 0.02, 0.03);
 
+    jaw.rotation.x = sing * 0.5;
     lids.forEach(([up, down]) => {
-      up.rotation.x = lerp(-0.92, 0.62, blink);
-      down.rotation.x = lerp(0.98, 0.42, blink);
+      up.rotation.x = lerp(-1.2, 0.62, blink);
+      down.rotation.x = lerp(1.25, 0.42, blink);
     });
     flameMat.opacity = flame;
     corneaMat.opacity = cornea * (1 - blink);
-    glintMat.opacity = 0.95 * clamp01(1 - blink * 2.4);
+    glintMat.opacity = 0.95 * clamp01(1 - blink * 2.4) * (1 - flame * 0.6);
 
-    legs.visible = pitch < 0.75;
-    legs.rotation.x = pitch * 1.2;
-    legs.position.y = pitch * 0.1;
-
-    const o = clamp01(open);
-    const n = wing.length;
-    for (let i = 0; i < n; i += 1) {
-      const f = wing[i];
-      // Outer feathers unfold a little later than the shoulder
-      const k = clamp01(o * 1.35 - f.s * 0.35);
-      const kk = k * k * (3 - 2 * k);
-      q.copy(f.qFold).slerp(f.qOpen, kk);
-      pos.copy(f.pFold).lerp(f.pOpen, kk);
-      const beat = kk * amp * (Math.sin(phase) + 0.42 * f.s * Math.sin(phase - 0.95)) + kk * 0.12;
-      qFlap.setFromAxisAngle(forward, beat);
-      pos.applyQuaternion(qFlap);
-      q.premultiply(qFlap);
-      const l = lerp(f.lFold, f.lOpen, kk);
-      scl.set(l * f.w * lerp(0.92, 1.25, kk), l, l);
-      m4.compose(pos.add(shoulder), q, scl);
-      feathers.setMatrixAt(i, m4);
-      feathers.setMatrixAt(i + n, mirror(m4));
-    }
-    for (let i = 0; i < TAIL; i += 1) {
-      const a = (i - (TAIL - 1) / 2) / ((TAIL - 1) / 2);
-      const spread = 0.1 + fan * 0.42;
-      const droop = lerp(-0.72, -0.9, pitch);
-      tailDir.set(a * spread, droop, -0.72 + Math.abs(a) * 0.05);
-      tailUp.set(a * 0.12, 0.7, -0.7);
-      q.copy(basisQuat(tailDir, tailUp));
-      const l = 0.36 - Math.abs(a) * 0.05;
-      scl.set(l * 0.5, l, l);
-      pos.set(a * 0.045, 0.3 - Math.abs(a) * 0.006, -0.3 - Math.abs(a) * 0.004);
-      m4.compose(pos, q, scl);
-      feathers.setMatrixAt(n * 2 + i, m4);
-    }
-    feathers.instanceMatrix.needsUpdate = true;
+    // In the air the feet are drawn up into the belly; for a landing they swing forward
+    const air = clamp01(pitch * 1.25) * (1 - reach);
+    legs.forEach((hip) => {
+      const { side, toes } = hip.userData;
+      hipDown.set(side * 0.13, HIP_AT + reach * 0.03, 0.05 + reach * 0.05);
+      hipUp.set(side * 0.12, -0.02, 0.2).applyAxisAngle(xAxis, p).add(rig.position);
+      hip.position.lerpVectors(hipDown, hipUp, air);
+      hip.rotation.set(lerp(-reach * 0.75, p + 0.35, air), 0, 0);
+      hip.scale.setScalar(lerp(1, 0.8, air));
+      toes.forEach((toe, i) => {
+        toe.rotation.x = air * 0.9 - reach * 0.35 * (i < 3 ? 1 : -1);
+      });
+    });
   };
 
   pose();
@@ -882,5 +764,11 @@ export function createBird({ track, mobile }) {
     pixel.value = v;
   };
 
-  return { group, pose, setTone, setPixel };
+  // Where an eye is in the world, for the close-up: 0 its right, 1 its left
+  const eyeAt = (side, out) => {
+    group.updateWorldMatrix(true, true);
+    return eyes[side].getWorldPosition(out);
+  };
+
+  return { group, pose, setTone, setPixel, eyeAt };
 }

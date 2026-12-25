@@ -1168,6 +1168,26 @@ h3,
   font-size: 0.98rem;
 }
 
+/* Paragraphs: both edges straight, long words may break so no wide gaps open up */
+.hero__desc,
+.section-header__sub,
+.experience-card p,
+.dept-cell__desc,
+.about-desc,
+.faq-answer,
+.council-desc,
+.council-social-sub,
+.become-sponsor-banner__desc,
+.branch-hero__desc,
+.branch-faculty-sub,
+.step-card p,
+.modal-subtitle {
+  text-align: justify;
+  text-wrap: wrap; /* fills each line, so the words are not pulled apart */
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 4;
+}
+
 /* Directory Search */
 .directory-controls {
   display: flex;
@@ -1209,6 +1229,11 @@ h3,
 .search-count {
   font-size: 0.85rem;
   font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.search-empty {
+  margin: 0 0 1.5rem;
   color: var(--ink-muted);
 }
 
@@ -1418,12 +1443,10 @@ h3,
 }
 
 /* Swipeable chip rows: no visible scrollbar */
-.branch-switcher,
 .schedule-track-bar {
   scrollbar-width: none;
 }
 
-.branch-switcher::-webkit-scrollbar,
 .schedule-track-bar::-webkit-scrollbar {
   display: none;
 }
@@ -2517,6 +2540,15 @@ h3,
   gap: 0.65rem;
 }
 
+/* An odd last card takes the whole row, so no gap is left beside it */
+.branch-faculty-chip:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.branch-faculty-panel .branch-student-pill {
+  margin: 1.5rem 0 0.85rem;
+}
+
 .branch-faculty-chip {
   background: var(--surface);
   border: 1px solid var(--line-subtle);
@@ -2987,43 +3019,6 @@ h3,
   border-top: 1px solid var(--line-subtle);
 }
 
-/* Department Page Branch Switcher */
-.branch-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.15rem;
-}
-
-.branch-switcher {
-  margin-bottom: 0;
-}
-
-.branch-chip {
-  background: var(--surface);
-  border: 1px solid var(--line-subtle);
-  color: var(--ink-muted);
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.branch-chip:hover {
-  border-color: var(--chip-accent, var(--neon-cyan));
-  color: var(--ink-primary);
-  transform: translateY(-1px);
-}
-
-.branch-chip.is-active {
-  background: var(--chip-accent, var(--neon-cyan));
-  border-color: transparent;
-  color: #04101f;
-  box-shadow: 0 6px 18px -6px var(--chip-accent, var(--neon-cyan));
-}
-
 /* Dedicated Branch Fest Page */
 .branch-page {
   min-height: 70vh;
@@ -3491,36 +3486,6 @@ h3,
   gap: 0.35rem;
 }
 
-.branch-explore-footer {
-  margin-top: 2.5rem;
-  padding: 1.4rem 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--line-subtle);
-  border-radius: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.branch-explore-footer strong {
-  display: block;
-  font-size: 1.02rem;
-  color: var(--ink-primary);
-}
-
-.branch-explore-footer span {
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-}
-
-.branch-next-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
 /* Responsive */
 @media (max-width: 1024px) {
   main[id],
@@ -3660,7 +3625,6 @@ h3,
     border-top: 1px solid var(--line-subtle);
   }
 
-    .branch-switcher,
   .schedule-track-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -3670,10 +3634,6 @@ h3,
   }
 
   .schedule-track-bar .pill-btn {
-    flex-shrink: 0;
-  }
-
-  .branch-chip {
     flex-shrink: 0;
   }
 
@@ -3889,104 +3849,66 @@ h3,
 
 /* First-visit intro: what sits above the 3D film */
 .intro {
+  /* The evening sky the film starts in */
+  --sky: linear-gradient(180deg, #2a2350 0%, #7a4a72 38%, #e08a5c 72%, #ffcf8d 100%);
+  --cloud: 255, 214, 178;
+  --crest: #eef4ff;
+  --crest-shine: #ffc14a;
   position: fixed;
   inset: 0;
   z-index: 95;
   overflow: hidden;
-  color: #fff3dc;
-  transition: opacity 0.46s ease;
 }
 
-.intro.is-leaving {
-  opacity: 0;
-}
-
-.intro__stencil {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+[data-theme="light"] .intro {
+  --sky: linear-gradient(180deg, #3f86cf 0%, #7fb6e6 42%, #cfe6f6 76%, #fff3dc 100%);
+  --cloud: 255, 255, 255;
+  --crest: #12356b;
+  --crest-shine: #d9951f;
 }
 
 .intro__opening {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 60% 55% at 50% 52%, #140a08 0%, #070406 58%, #040305 100%);
-  transition: opacity 0.55s ease 0.12s;
+  background: var(--sky);
+  transition: opacity 0.45s ease;
 }
 
+/* The same crest stands behind it in golden dots, see intro/goldDots.js */
 .intro.is-rolling .intro__opening {
   opacity: 0;
 }
 
-.intro__glow {
+.intro__cloud {
   position: absolute;
-  left: 50%;
-  top: 47%;
-  width: min(120vmin, 1000px);
+  width: 70vmax;
+  aspect-ratio: 2.1;
+  background:
+    radial-gradient(closest-side at 32% 62%, rgba(var(--cloud), 0.9), rgba(var(--cloud), 0)),
+    radial-gradient(closest-side at 55% 45%, rgba(var(--cloud), 0.95), rgba(var(--cloud), 0)),
+    radial-gradient(closest-side at 74% 64%, rgba(var(--cloud), 0.85), rgba(var(--cloud), 0));
+  animation: intro-drift 7s linear infinite alternate;
+}
+
+.intro__cloud--a { left: -22vmax; bottom: -10vmax; }
+.intro__cloud--b { right: -24vmax; bottom: -14vmax; animation-duration: 9s; animation-direction: alternate-reverse; }
+.intro__cloud--c { left: 14vmax; bottom: -22vmax; animation-duration: 11s; }
+.intro__cloud--d { left: -34vmax; top: 4vmax; opacity: 0.5; animation-duration: 13s; }
+.intro__cloud--e { right: -36vmax; top: -8vmax; opacity: 0.45; animation-duration: 10s; animation-direction: alternate-reverse; }
+
+/* The Silver Jubilee crest, with light passing over it. Size and place: CREST in goldDots.js */
+.intro__crest {
+  position: absolute;
+  left: 50vw;
+  top: 44%;
+  width: clamp(230px, 46vmin, 430px);
   aspect-ratio: 1;
-  margin: calc(min(120vmin, 1000px) / -2) 0 0 calc(min(120vmin, 1000px) / -2);
-  background: radial-gradient(circle, rgba(255, 164, 62, 0.5) 0%, rgba(226, 98, 24, 0.2) 26%, rgba(160, 50, 10, 0.06) 48%, transparent 66%);
+  translate: -50% -50%;
+  background: linear-gradient(105deg, var(--crest) 42%, var(--crest-shine) 50%, var(--crest) 58%) 100% 0 / 300% 100%;
+  -webkit-mask: url('/assets/anits-jubilee-white.webp') center / contain no-repeat;
+  mask: url('/assets/anits-jubilee-white.webp') center / contain no-repeat;
   opacity: 0;
-  animation:
-    intro-glow 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s forwards,
-    intro-breathe 1.7s ease-in-out 1.6s infinite alternate;
-}
-
-.intro__lamp {
-  --lamp: min(38vmin, 260px);
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: var(--lamp);
-  height: auto;
-  margin: calc(var(--lamp) * 0.03) 0 0 calc(var(--lamp) / -2);
-  opacity: 0;
-  animation: intro-rise 0.9s ease 0.5s forwards;
-}
-
-.intro__flame {
-  --flame: min(22vmin, 150px);
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: calc(var(--flame) * 0.75);
-  height: var(--flame);
-  margin: calc(var(--flame) * -0.74) 0 0 calc(var(--flame) * -0.375);
-  transform: scale(0.12);
-  transform-origin: 50% 82%;
-  opacity: 0;
-  animation: intro-ignite 0.85s cubic-bezier(0.2, 1.2, 0.3, 1) 0.2s forwards;
-  transition: scale 0.7s cubic-bezier(0.5, 0, 0.3, 1);
-}
-
-.intro__flame canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 84%;
-  animation: intro-flicker 0.62s ease-in-out infinite alternate;
-}
-
-/* The flame swells to match its reflection in the bird's eye */
-.intro.is-rolling .intro__flame {
-  scale: 3;
-}
-
-.intro__motto {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(47% + min(25vmin, 168px));
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
-  color: #f3cf92;
-  opacity: 0;
-  animation: intro-rise 0.8s ease 0.95s forwards;
+  animation: intro-rise 0.6s ease 0.1s forwards, intro-shine 2.8s ease-in-out 0.8s infinite;
 }
 
 .intro__skip {
@@ -4017,25 +3939,14 @@ h3,
   outline-offset: 3px;
 }
 
-@keyframes intro-glow {
-  from { opacity: 0; transform: scale(0.18); }
-  to { opacity: 1; transform: scale(1); }
+@keyframes intro-shine {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 
-@keyframes intro-breathe {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
-}
-
-@keyframes intro-ignite {
-  from { opacity: 0; transform: scale(0.12); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes intro-flicker {
-  0% { transform: scale(1, 1) skewX(0deg); }
-  45% { transform: scale(0.95, 1.05) skewX(1.4deg); }
-  100% { transform: scale(1.03, 0.97) skewX(-1.6deg); }
+@keyframes intro-drift {
+  from { transform: translateX(-3vmax); }
+  to { transform: translateX(5vmax); }
 }
 
 @keyframes intro-rise {
@@ -4052,18 +3963,17 @@ h3,
   height: 100vh;
   height: 100svh;
   z-index: 0;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.9s ease;
+  /* The tones of the hall, so the hero reads well before the 3D is there */
+  background: linear-gradient(100deg, #1b1a2c 0%, #3a3140 48%, #6d5a55 100%);
 }
 
-.campus-stage.is-live {
-  opacity: 1;
+[data-theme="light"] .campus-stage {
+  background: linear-gradient(100deg, #22355c 0%, #5d7296 48%, #b9b3a6 100%);
 }
 
 .campus-stage.is-film {
   position: fixed;
-  transition: none;
 }
 
 .campus-stage__host,
@@ -4073,8 +3983,64 @@ h3,
   height: 100%;
 }
 
+/* As wide as the window with or without its scrollbar: it comes back as the film ends, and a new size then would hold the picture up */
+.campus-stage {
+  overflow: hidden;
+}
+
+.campus-stage__host {
+  width: 100vw;
+}
+
 .campus-stage__host {
   overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.campus-stage.is-live .campus-stage__host {
+  opacity: 1;
+}
+
+.campus-stage.is-film .campus-stage__host {
+  transition: none;
+}
+
+/* The film and the still picture of the home page, over the 3D until it is ready */
+.campus-stage__films.campus-stage__films {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 1;
+  transition: opacity 0.7s ease, visibility 0s 0.7s;
+}
+
+.campus-stage__films.is-over {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.campus-stage__flights.campus-stage__flights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s 0.35s;
+}
+
+.campus-stage__flights.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+.campus-stage__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .page-shell {
@@ -4086,12 +4052,58 @@ h3,
   visibility: hidden;
 }
 
+/* The sparrow flies to a department: the campus fills the screen, over everything */
+.campus-stage.is-tour {
+  position: fixed;
+  z-index: 82;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 0 0 100vmax #100d1c; /* below it when a phone hides its address bar */
+}
+
+.campus-stage.is-tour.is-soft {
+  animation: tour-in 0.4s ease both;
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 83;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tour__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tour__skip {
+  pointer-events: auto;
+  animation-delay: 0.3s;
+}
+
 /*
  * Hero over the 3D campus. Its text always sits on the scene, not on the page
  * colour, so it keeps its own light-on-dusk palette in both themes.
  */
 .has-stage {
   position: relative;
+}
+
+/* The hero slides up under 80px of header; on phones the links wrap to a second row, which hangs over it */
+.has-stage .site-header {
+  height: 80px;
 }
 
 .has-stage .hero {
@@ -4124,9 +4136,23 @@ h3,
   --scrim: 9, 27, 62;
 }
 
-.has-stage .hero::before,
 .has-stage .hero::after {
   display: none;
+}
+
+/* The same shade carried up behind the header, which is taller on small screens */
+.has-stage .hero.hero::before {
+  inset: auto 0 100% 0;
+  width: auto;
+  height: 90px;
+  border-radius: 0;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
+  background:
+    linear-gradient(90deg, rgba(var(--scrim), 0.84) 0%, rgba(var(--scrim), 0.66) 30%, rgba(var(--scrim), 0.2) 52%, rgba(var(--scrim), 0) 66%),
+    rgba(var(--scrim), 0.5);
 }
 
 .has-stage .hero__grid {
@@ -4136,6 +4162,17 @@ h3,
 .has-stage .hero__title {
   font-size: clamp(2.5rem, 5vw, 4.25rem);
   text-shadow: 0 2px 22px rgba(0, 0, 0, 0.42);
+}
+
+/* The name comes up out of the light of the lamp */
+@media (prefers-reduced-motion: no-preference) {
+  .has-stage .hero__title.is-lit {
+    animation: title-lit 2s ease-out;
+  }
+}
+
+@keyframes title-lit {
+  from { color: #ffdf9a; text-shadow: 0 0 46px rgba(255, 176, 72, 0.95), 0 2px 22px rgba(0, 0, 0, 0.42); }
 }
 
 .has-stage .hero__serif-sub {
@@ -4185,6 +4222,157 @@ h3,
 
 .has-stage .hero .btn--outline:hover {
   border-color: #ffc865;
+}
+
+/* Plays the film again: on the right, level with the clock */
+.replay-intro {
+  position: absolute;
+  right: 0;
+  bottom: 5.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.25rem 1.1rem 0.25rem 0.25rem;
+  border: 1px solid rgba(255, 226, 190, 0.28);
+  border-radius: 999px;
+  background: rgba(14, 9, 18, 0.66);
+  color: #fff3dc;
+  font: 600 0.95rem var(--font-sans);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.replay-intro__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid #ffc865;
+  border-radius: 50%;
+  background: rgba(14, 9, 18, 0.55);
+  color: #ffc865;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.replay-intro:hover .replay-intro__icon {
+  background: #ffc865;
+  color: #2a1503;
+}
+
+.replay-intro:focus-visible {
+  outline: 2px solid #ffc865;
+  outline-offset: 3px;
+}
+
+[data-theme="light"] .replay-intro {
+  border-color: rgba(18, 48, 104, 0.18);
+  background: rgba(255, 255, 255, 0.94);
+  color: #10264f;
+  text-shadow: none;
+  box-shadow: 0 10px 24px -14px rgba(10, 30, 70, 0.7);
+}
+
+[data-theme="light"] .replay-intro__icon {
+  border-color: #1f5fc4;
+  background: #ffffff;
+  color: #1f5fc4;
+}
+
+[data-theme="light"] .replay-intro:hover .replay-intro__icon {
+  background: #1f5fc4;
+  color: #ffffff;
+}
+
+[data-theme="light"] .replay-intro:focus-visible {
+  outline-color: #1f5fc4;
+}
+
+/* Over the sparrow, which is part of the picture: tap it and it answers */
+.tap-bird {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tap-bird:focus-visible {
+  outline: 2px solid #ffc865;
+  outline-offset: 2px;
+}
+
+.sound-btn.is-on {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.intro__skip.intro__sound {
+  right: auto;
+  left: clamp(1rem, 3vw, 2.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* ?check: how this device copes with the 3D */
+.stage-report {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid rgba(255, 226, 190, 0.3);
+  border-radius: 14px;
+  background: #140e1c;
+  color: #fff3dc;
+  font: 400 0.86rem/1.45 var(--font-sans);
+}
+
+.stage-report dl {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0.9rem;
+}
+
+.stage-report dl > div {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr;
+  gap: 0.6rem;
+}
+
+.stage-report dt {
+  color: #ffc865;
+}
+
+.stage-report dd {
+  margin: 0;
+}
+
+.stage-report button {
+  min-height: 40px;
+  padding: 0 1.1rem;
+  border: 1px solid #ffc865;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* No room beside the clock: just under it, on the right */
+@media (max-width: 900px) {
+  .replay-intro {
+    position: static;
+    justify-self: end;
+    margin-top: -1.4rem;
+  }
 }
 
 /* The white wordmark is right over the scene in both themes */
@@ -4277,7 +4465,7 @@ h3,
   --pt-accent: #22d3ee;
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 86; /* over the flights */
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
@@ -5018,3 +5206,13 @@ html {
   border-color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 40%, rgba(16, 48, 100, 0.2));
 }
 
+/* On phones a little smaller, so more words share a justified line */
+@media (max-width: 480px) {
+  .has-stage .hero__desc,
+  .section-header__sub,
+  .about-desc,
+  .council-desc,
+  .branch-hero__desc {
+    font-size: 0.94rem;
+  }
+}

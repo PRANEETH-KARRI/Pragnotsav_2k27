@@ -257,6 +257,7 @@ export default function TimelineSection({
                             <button
                               type="button"
                               className="timeline-branch-pill"
+                              data-flight={entry.deptId}
                               onClick={() => onOpenBranchPage(entry.deptId)}
                               aria-label={`Open ${entry.festName} (${entry.deptCode}) fest page`}
                             >

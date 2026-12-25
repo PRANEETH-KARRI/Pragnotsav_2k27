@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ANITS campus in 3D</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #b9cfe2; font: 500 14px/1.3 system-ui, 'Segoe UI', Arial, sans-serif; color: #14233f; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+      canvas:active { cursor: grabbing; }
+      #names { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+      #names span { position: absolute; left: 0; top: 0; padding: 4px 9px; border-radius: 6px; background: #14233f; color: #fff; font-weight: 600; white-space: nowrap; will-change: transform; }
+      #names span.open { background: #fff; color: #14233f; }
+      #names[hidden] { display: none; }
+      nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; }
+      nav div { display: flex; gap: 6px; padding: 0 12px; }
+      #places { overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: thin; scrollbar-color: #14233f transparent; }
+      #places button { flex: none; }
+      button { font: inherit; min-height: 40px; padding: 0 14px; border: 1px solid #c9d2df; border-radius: 8px; background: #fff; color: #14233f; cursor: pointer; }
+      button:hover { background: #eaf0f8; }
+      button:focus-visible { outline: 3px solid #1f4fa6; outline-offset: 2px; }
+      button[aria-pressed='true'] { background: #1f4fa6; border-color: #1f4fa6; color: #fff; }
+      #help { position: fixed; left: 12px; top: 12px; margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; }
+      #wait { position: fixed; inset: 0; display: grid; place-items: center; background: #14233f; color: #fff; font-size: 17px; }
+      #wait[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="3D model of the ANITS campus"></canvas>
+    <div id="names"></div>
+    <p id="help">Drag to turn. Scroll or pinch to zoom. Right-drag to move.</p>
+    <nav aria-label="Views">
+      <div>
+      <button id="spin" aria-pressed="false">Turn slowly</button>
+      <button id="toggle" aria-pressed="true">Names</button>
+      <button id="light" aria-pressed="false">Sunset</button>
+      </div>
+      <div id="places">
+      <button data-view="whole">Whole campus</button>
+      <button data-view="around">360 view, bus parking</button>
+      <button data-view="top">From the top</button>
+      <button data-view="drone">Drone view</button>
+      <button data-view="mech">MECH</button>
+      <button data-view="gate">Main gate</button>
+      <button data-view="entry">Inside road</button>
+      <button data-view="lawn">Right side</button>
+      <button data-view="shops">Shops</button>
+      <button data-view="shrine">Vinayaka shrine</button>
+      <button data-view="entrance">Entrance</button>
+      <button data-view="lobby">Lobby</button>
+      <button data-view="ground">Ground</button>
+      <button data-view="openstage">Open stage</button>
+      <button data-view="adminside">Admin right side</button>
+      <button data-view="adminback">Admin back</button>
+      <button data-view="garden">Garden</button>
+      <button data-view="shiva">Shiva statue</button>
+      <button data-view="cseside">CSE side</button>
+      <button data-view="eceroad">ECE road</button>
+      <button data-view="walkway">Walkway</button>
+      <button data-view="cse">CSE</button>
+      <button data-view="ece">ECE</button>
+      <button data-view="chem">CHEM</button>
+      <button data-view="eee">EEE</button>
+      <button data-view="lane">Lane to playground</button>
+      <button data-view="track">Dirt track</button>
+      <button data-view="mechfront">MECH front</button>
+      <button data-view="amphi">Amphitheatre</button>
+      <button data-view="jubilee">Jubilee logo</button>
+      <button data-view="seats">From the stage</button>
+      <button data-view="groad">Road to Block G</button>
+      <button data-view="hub">Automotive hub</button>
+      <button data-view="garage">Mechanical Garage</button>
+      <button data-view="iway">Way to I block</button>
+      <button data-view="iblock">I block</button>
+      <button data-view="gside">Block G side</button>
+      <button data-view="itfront">Block G, IT</button>
+      <button data-view="itend">IT corridors</button>
+      <button data-view="mechside">MECH side</button>
+      <button data-view="mechback">Behind MECH</button>
+      <button data-view="exitroad">Road to the exit</button>
+      <button data-view="gap">Block H, Civil</button>
+      <button data-view="canteenway">Canteen way</button>
+      <button data-view="canteen">Canteen</button>
+      <button data-view="itcourt">IT to I block</button>
+      <button data-view="civil">Civil front</button>
+      <button data-view="bikelane">Behind Civil</button>
+      <button data-view="rear">Block behind MECH</button>
+      <button data-view="exitgate">Back gate, inside</button>
+      <button data-view="outgate">Back gate, outside</button>
+      <button data-view="guide">Guide board</button>
+      <button data-view="busyard">Bus parking</button>
+      <button data-view="dining">Dining room</button>
+      <button data-view="incubation">Incubation Centre</button>
+      <button data-view="medical">Way to the hospital</button>
+      <button data-view="creamside">Bike parking</button>
+      <button data-view="toadmin">Side road to Admin</button>
+      <button data-view="panel">Panel room</button>
+      <button data-view="sideroad">Side road</button>
+      <button data-view="adminwall">Admin side wall</button>
+      <button data-view="court">Basketball court</button>
+      <button data-view="front">Front</button>
+      </div>
+    </nav>
+    <div id="wait">Building the campus...</div>
+    <script type="module" src="/src/model/viewer.js"></script>
+  </body>
+</html>

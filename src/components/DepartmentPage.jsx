@@ -3,7 +3,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import {
   ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Award,
   Bookmark,
@@ -25,12 +24,11 @@ import TiltedCard from './TiltedCard';
 export default function DepartmentPage({
   dept,
   onBackHome,
-  onSelectDept,
   savedEvents,
   onToggleSaveEvent,
 }) {
   const { content } = useContent();
-  const { departments, scheduleDays } = content;
+  const { scheduleDays } = content;
   const dayFilters = ['All Days', ...scheduleDays.map((day) => day.label)];
   const pageRef = useRef(null);
   const [dayFilter, setDayFilter] = useState('All Days');
@@ -81,28 +79,11 @@ export default function DepartmentPage({
             type="button"
             className="btn btn--outline btn--sm"
             onClick={onBackHome}
+            data-flight="home"
           >
             <ArrowLeft size={15} />
             <span>Home</span>
           </button>
-
-          <div className="branch-switcher" role="navigation" aria-label="Switch Department Fest">
-            {departments.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`branch-chip ${item.id === dept.id ? 'is-active' : ''}`}
-                style={{ '--chip-accent': item.accent }}
-                onClick={() => {
-                  setDayFilter('All Days');
-                  setExpandedEventTitle(item.events[0]?.title || null);
-                  onSelectDept(item.id);
-                }}
-              >
-                {item.deptCode}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -161,6 +142,7 @@ export default function DepartmentPage({
                 type="button"
                 className="btn btn--outline"
                 onClick={onBackHome}
+                data-flight="home"
               >
                 <span>Return to Pragnotsav Home</span>
               </button>
@@ -236,17 +218,21 @@ export default function DepartmentPage({
                 ))}
               </div>
 
-              <span className="section-pill branch-student-pill">
-                Student coordinators
-              </span>
-              <div className="branch-faculty-list">
-                {(dept.studentCoordinators || []).map((coordinator) => (
-                  <div key={coordinator.name} className="branch-faculty-chip">
-                    <strong>{coordinator.name}</strong>
-                    <span>{coordinator.role}</span>
+              {dept.studentCoordinators?.length > 0 && (
+                <>
+                  <span className="section-pill branch-student-pill">
+                    Student coordinators
+                  </span>
+                  <div className="branch-faculty-list">
+                    {dept.studentCoordinators.map((coordinator) => (
+                      <div key={coordinator.name} className="branch-faculty-chip">
+                        <strong>{coordinator.name}</strong>
+                        <span>{coordinator.role}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -390,35 +376,6 @@ export default function DepartmentPage({
                 </article>
               );
             })}
-          </div>
-
-          {/* Bottom Next/Explore Other Branches Strip */}
-          <div className="branch-explore-footer">
-            <div>
-              <strong>Explore Other Departmental Fests</strong>
-              <span>Jump directly to another ANITS department page</span>
-            </div>
-            <div className="branch-next-links">
-              {departments.filter((d) => d.id !== dept.id)
-                .slice(0, 4)
-                .map((other) => (
-                  <button
-                    key={other.id}
-                    type="button"
-                    className="btn btn--outline btn--sm"
-                    onClick={() => {
-                      setDayFilter('All Days');
-                      setExpandedEventTitle(other.events[0]?.title || null);
-                      onSelectDept(other.id);
-                    }}
-                  >
-                    <span>
-                      {other.deptCode} - {other.festName}
-                    </span>
-                    <ArrowRight size={13} />
-                  </button>
-                ))}
-            </div>
           </div>
         </div>
       </section>

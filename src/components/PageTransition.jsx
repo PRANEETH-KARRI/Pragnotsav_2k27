@@ -10,7 +10,7 @@ import { useContent } from '../content/ContentContext';
  * (kicker, big title, accent rule, meta line, outlined watermark) and lifts
  * back up to reveal the new page underneath. `play()` runs the whole sequence
  * and calls `onCovered` while the screen is fully covered so the caller can
- * swap the page state.
+ * swap the page state. It returns false when it is still busy with the last one.
  *
  * Respects `prefers-reduced-motion`: the page swaps immediately with no overlay.
  */
@@ -48,7 +48,7 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
       if (typeof window === 'undefined') {
         onCovered?.();
         onComplete?.();
-        return;
+        return true;
       }
 
       const reduced = window.matchMedia(
@@ -57,10 +57,10 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
       if (reduced) {
         onCovered?.();
         onComplete?.();
-        return;
+        return true;
       }
 
-      if (busyRef.current || !rootRef.current) return;
+      if (busyRef.current || !rootRef.current) return false;
       busyRef.current = true;
 
       const root = rootRef.current;
@@ -121,6 +121,7 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
         )
         .to(slab, { yPercent: -104, duration: 0.74, ease: 'power4.inOut' }, 1.56)
         .to(trail, { yPercent: -104, duration: 0.74, ease: 'power4.inOut' }, 1.48);
+      return true;
     },
     []
   );

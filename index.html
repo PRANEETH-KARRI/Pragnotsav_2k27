@@ -8,7 +8,13 @@
       name="description"
       content="Pragnotsav 2K27 is the ANITS Silver Jubilee techno-cultural fest, 7 and 8 January 2027 in Visakhapatnam. Nine department fests, 36 events and a INR 6L+ prize pool."
     />
-    <meta name="theme-color" content="#050814" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eaf2fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050814" media="(prefers-color-scheme: dark)" />
+    <script>
+      // The device's light or dark, before anything is drawn
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    </script>
     <meta property="og:title" content="Pragnotsav 2K27 | ANITS Silver Jubilee Techno-Cultural Fest" />
     <meta
       property="og:description"
@@ -22,6 +28,8 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
   </head>
   <body>

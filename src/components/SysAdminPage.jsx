@@ -135,9 +135,6 @@ function SysAdminLogin({ onLogin, onExit }) {
           <span>Sys Admin</span>
         </span>
         <h1 className="admin-login__title">Sys Admin Sign In</h1>
-        <p className="admin-login__sub">
-          Sign in with your single authorized Pragnotsav 2K27 Sys Admin account to manage fest content and sync changes to Supabase.
-        </p>
 
         <input
           type="text"

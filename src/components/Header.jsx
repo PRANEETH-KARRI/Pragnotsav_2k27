@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Bookmark, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Menu, Volume2, VolumeX, X } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 
 const NAV_LINKS = [
@@ -17,6 +17,8 @@ export default function Header({
   onNavigateHomeSection,
   themeMode,
   onChangeTheme,
+  soundOn,
+  onToggleSound,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -53,6 +55,7 @@ export default function Header({
         <a
           href="#top"
           className="brand-lockup"
+          data-flight="home"
           aria-label="Pragnotsav 2K27 Home"
           onClick={(e) => handleNavClick(e, 'top')}
         >
@@ -77,6 +80,15 @@ export default function Header({
         </nav>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className={`btn btn--dark-pill btn--sm planner-icon-btn sound-btn${soundOn ? ' is-on' : ''}`}
+            onClick={onToggleSound}
+            aria-label={soundOn ? 'Turn off sound' : 'Turn on sound'}
+            title={soundOn ? 'Turn off sound' : 'Turn on sound'}
+          >
+            {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
           <ThemeSwitcher themeMode={themeMode} onChangeTheme={onChangeTheme} />
           <button
             type="button"

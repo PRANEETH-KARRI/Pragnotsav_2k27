@@ -21,7 +21,7 @@ export default function AboutFaqSection({ crest = null }) {
               Celebrating its Silver Jubilee milestone,{' '}
               <strong>{meta.institution}</strong> hosts{' '}
               <strong>{meta.name}</strong> from{' '}
-              <strong>{meta.dates}</strong>. Orchestrated by {meta.organizer}
+              <strong>{meta.dates}</strong>. Orchestrated by {meta.organizer}{' '}
               alongside all {departments.length} departmental associations, the
               symposium bridges software engineering, silicon design, robotics,
               clean energy, chemical catalysis, and structural innovation.

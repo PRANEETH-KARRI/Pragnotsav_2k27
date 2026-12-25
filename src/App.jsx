@@ -7,10 +7,9 @@ import 'lenis/dist/lenis.css';
 import {
   ArrowRight,
   ArrowUp,
-  Bell,
-  BellRing,
   Calendar,
   CalendarPlus,
+  RotateCcw,
   Search,
 } from 'lucide-react';
 import { useContent } from './content/ContentContext';
@@ -19,7 +18,8 @@ import HologramCrest from './components/HologramCrest';
 import TiltedCard from './components/TiltedCard';
 import DeptEmblem from './components/DeptEmblem';
 
-const DepartmentPage = lazy(() => import('./components/DepartmentPage'));
+const loadDepartmentPage = () => import('./components/DepartmentPage');
+const DepartmentPage = lazy(loadDepartmentPage);
 const SysAdminPage = lazy(() => import('./components/SysAdminPage'));
 import TimelineSection from './components/TimelineSection';
 import PlannerModal from './components/PlannerModal';
@@ -30,8 +30,10 @@ import StatsBand from './components/StatsBand';
 import AboutFaqSection from './components/AboutFaqSection';
 import MouseEffects from './components/MouseEffects';
 import IntroCurtain from './components/IntroCurtain';
+import { createCampusSound } from './components/intro/campusSound';
 import CampusStage from './components/CampusStage';
 import PageTransition from './components/PageTransition';
+import TourOverlay from './components/TourOverlay';
 import Footer from './components/Footer';
 import KillScreen from './components/KillScreen';
 
@@ -91,8 +93,6 @@ function isSysAdminRoute() {
   );
 }
 
-const REMEMBER_STORAGE_KEY = 'pragnotsav_2k27_dates_remembered';
-const THEME_STORAGE_KEY = 'pragnotsav_2k27_theme';
 const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
 const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
 
@@ -104,38 +104,6 @@ function loadSavedEvents() {
   } catch {
     return [];
   }
-}
-
-function formatIcsDate(date) {
-  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-}
-
-/* Build a calendar file so the reminder button really adds the dates. */
-function buildFestIcs(meta) {
-  const start = new Date(meta.targetIso);
-  if (Number.isNaN(start.getTime())) return null;
-  // Two-day fest: start at inauguration time, end next day at 6:00 PM.
-  const end = new Date(start.getTime() + 33 * 60 * 60 * 1000);
-  const esc = (value) =>
-    String(value || '')
-      .replace(/([,;\\])/g, '\\$1')
-      .replace(/\r?\n/g, '\\n');
-  return [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Pragnotsav 2K27//EN',
-    'CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT',
-    'UID:pragnotsav-2k27@anits.edu.in',
-    `DTSTAMP:${formatIcsDate(new Date())}`,
-    `DTSTART:${formatIcsDate(start)}`,
-    `DTEND:${formatIcsDate(end)}`,
-    `SUMMARY:${esc(`${meta.name} ${meta.edition}`)}`,
-    `LOCATION:${esc(`${meta.institution}, ${meta.location}`)}`,
-    `DESCRIPTION:${esc(`${meta.tagline}. ${meta.dates}. Organized by ${meta.organizer}.`)}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
 }
 
 function shouldShowIntro() {
@@ -191,16 +159,8 @@ export default function App() {
   // The website itself is only on screen once live settings are known and the kill switch is off.
   const siteVisible = remoteReady && !siteControl?.killSwitch;
   const calendarUrl = useMemo(() => buildCalendarUrl(meta), [meta]);
-  const [themeMode, setThemeMode] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === 'light' || saved === 'dark' || saved === 'system'
-        ? saved
-        : 'system';
-    } catch {
-      return 'system';
-    }
-  });
+  // Always the light or dark of the device; a choice in the menu lasts for this visit
+  const [themeMode, setThemeMode] = useState('system');
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
   const resolvedTheme = themeMode === 'system' ? systemTheme : themeMode;
   const [isSysAdmin, setIsSysAdmin] = useState(isSysAdminRoute);
@@ -209,21 +169,20 @@ export default function App() {
   );
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const [introDone, setIntroDone] = useState(() => !shouldShowIntro());
-  // 3D campus backdrop: loading -> live, or off when the device cannot show it
+  // The campus behind the page: loading until the film plays or the picture is there, then live
   const [stageState, setStageState] = useState('loading');
   const stageRef = useRef(null);
-  const introFrameRef = useRef(null);
+  // The sparrow on its way to a department or back: { id, back, soft, phase: fly | there | leave }
+  const [tour, setTour] = useState(null);
+  const tourRef = useRef(null);
+  const tourSwapRef = useRef(null);
+  const tourTimers = useRef([]);
+  // With reduced motion the stage is a still picture, so there is no film to play
+  const [stillOnly] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [searchQuery, setSearchQuery] = useState('');
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [savedEvents, setSavedEvents] = useState(loadSavedEvents);
-  const [datesRemembered, setDatesRemembered] = useState(() => {
-    try {
-      return window.localStorage.getItem(REMEMBER_STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
 
   useEffect(() => {
     try {
@@ -251,7 +210,10 @@ export default function App() {
   useEffect(() => {
     if (!window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-color-scheme: light)');
-    const onChange = (e) => setSystemTheme(e.matches ? 'light' : 'dark');
+    const onChange = (e) => {
+      setSystemTheme(e.matches ? 'light' : 'dark');
+      setThemeMode('system');
+    };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
@@ -278,9 +240,115 @@ export default function App() {
     }
   }, []);
 
+  // Veena, wings, bell and chirps: off until somebody asks for them
+  const soundRef = useRef(null);
+  const [sound, setSound] = useState(null); // the player, while it is on
+  const toggleSound = () => {
+    soundRef.current ||= createCampusSound();
+    const player = soundRef.current;
+    if (import.meta.env.DEV) window.__sound = player;
+    if (sound) {
+      player.stop();
+      setSound(null);
+      return;
+    }
+    setSound(player);
+    player.start().catch(() => setSound(null));
+  };
+  useEffect(
+    () => () => {
+      soundRef.current?.dispose();
+      soundRef.current = null;
+    },
+    []
+  );
+  const [birdSpot, setBirdSpot] = useState(null);
   const handleStageLive = useCallback(() => setStageState('live'), []);
-  const handleStageFail = useCallback(() => setStageState('off'), []);
-  const handleStageFrame = useCallback((t, cut) => introFrameRef.current?.(t, cut), []);
+  const changeTour = useCallback((next) => {
+    tourRef.current = next;
+    setTour(next);
+  }, []);
+  const closeTour = useCallback(() => {
+    tourTimers.current.forEach(clearTimeout);
+    tourTimers.current = [];
+    tourSwapRef.current = null;
+    stageRef.current?.endTour();
+    changeTour(null);
+    lenisRef.current?.start();
+  }, [changeTour]);
+  // The wings are open (or the flight is skipped, or its film does not come): the title screen of
+  // the department falls over the sparrow, and the page changes behind it
+  const landTour = useCallback(() => {
+    const now = tourRef.current;
+    if (!now || now.phase !== 'fly') return;
+    const swap = tourSwapRef.current;
+    if (now.back) {
+      swap?.();
+      closeTour();
+      return;
+    }
+    changeTour({ ...now, phase: 'there' });
+    now.plain(closeTour);
+  }, [changeTour, closeTour]);
+  // Home again: the department page stays until the film of the way back can be seen
+  const handleTourGo = useCallback(() => {
+    const now = tourRef.current;
+    if (now?.phase !== 'wait') return;
+    changeTour({ ...now, phase: 'fly' });
+    tourTimers.current.push(
+      setTimeout(() => {
+        tourSwapRef.current?.();
+        tourSwapRef.current = null;
+      }, 420)
+    );
+  }, [changeTour]);
+  // The film does not come: the title screen at once
+  const handleTourLost = useCallback(() => {
+    const now = tourRef.current;
+    if (now?.phase === 'wait') {
+      closeTour();
+      now.plain();
+    } else landTour();
+  }, [closeTour, landTour]);
+  const startTour = useCallback(
+    (id, back, swap, plain) => {
+      if (tourRef.current || !stageRef.current?.canTour(id)) return false;
+      loadDepartmentPage().catch(() => {});
+      const logo = departments.find((d) => d.id === id)?.logo;
+      if (logo) new Image().src = logo;
+      lenisRef.current?.stop();
+      // Down the page or on another page the picture has to fade in first
+      if (back) tourRef.current = { id, back, soft: true, phase: 'wait', plain };
+      else changeTour({ id, back, soft: window.scrollY > window.innerHeight * 0.4, phase: 'fly', plain });
+      tourSwapRef.current = swap;
+      stageRef.current.tour(id, back);
+      return true;
+    },
+    [changeTour, departments]
+  );
+  const handleStageFail = useCallback(() => setBirdSpot(null), []);
+  // Pointing at a department already loads the flight there
+  const warmTimer = useRef(0);
+  const handleWarm = useCallback(
+    (event) => {
+      clearTimeout(warmTimer.current);
+      const id = event.target.closest?.('[data-flight]')?.dataset.flight;
+      if (!id) return;
+      const load = () => (id === 'home' ? activeBranchId && stageRef.current?.warmTour(activeBranchId, true) : !activeBranchId && stageRef.current?.warmTour(id));
+      // Not everything the mouse passes over, nor what a finger touches to scroll (pointercancel)
+      warmTimer.current = setTimeout(load, event.pointerType === 'touch' ? 130 : 90);
+    },
+    [activeBranchId]
+  );
+  // The film again, from the clouds
+  const handleReplayIntro = useCallback(() => {
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
+    setStageState('loading');
+    setIntroDone(false);
+    setShowIntro(true);
+    stageRef.current?.replay();
+  }, []);
   const handleSkipIntro = useCallback(() => {
     stageRef.current?.skip();
     handleIntroDone();
@@ -311,6 +379,7 @@ export default function App() {
 
   useEffect(() => {
     function onRouteChange() {
+      if (tourRef.current?.phase === 'wait' || (tourRef.current?.phase === 'fly' && !tourRef.current.back)) closeTour(); // the browser's own back or forward button
       const sysAdmin = isSysAdminRoute();
       setIsSysAdmin(sysAdmin);
       const branchId = sysAdmin ? null : getDeptIdFromHash(departments);
@@ -325,7 +394,7 @@ export default function App() {
       window.removeEventListener('hashchange', onRouteChange);
       window.removeEventListener('popstate', onRouteChange);
     };
-  }, [departments]);
+  }, [departments, closeTour]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -351,9 +420,10 @@ export default function App() {
     };
   }, []);
 
+  const tourOn = Boolean(tour?.back);
   useGSAP(
     () => {
-      if (activeBranchId || !introDone || !siteVisible) return;
+      if (activeBranchId || !introDone || !siteVisible || tourOn) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // One short fade and rise for the main content on load.
@@ -410,17 +480,17 @@ export default function App() {
         });
       });
     },
-    { scope: rootRef, dependencies: [activeBranchId, introDone, siteVisible], revertOnUpdate: true }
+    { scope: rootRef, dependencies: [activeBranchId, introDone, siteVisible, tourOn], revertOnUpdate: true }
   );
 
   const runPageCut = useCallback((options) => {
     const overlay = transitionRef.current;
     if (!overlay) {
       options.onCovered?.();
-      return;
+      return true;
     }
     lenisRef.current?.stop();
-    overlay.play({
+    return overlay.play({
       ...options,
       onComplete: () => {
         lenisRef.current?.start();
@@ -432,27 +502,38 @@ export default function App() {
   const openBranchPage = useCallback(
     (deptId) => {
       const dept = departments.find((item) => item.id === deptId);
-      if (!dept) return;
+      if (!dept || tourRef.current) return; // one flight at a time
       if (deptId === activeBranchId) {
         window.scrollTo({ top: 0, behavior: 'auto' });
         return;
       }
 
-      runPageCut({
-        kicker: `Department of ${dept.deptCode}`,
-        title: dept.festName,
-        meta: `${dept.deptCode} · ${dept.events.length} competitions · ${dept.totalPrize} prize pool`,
-        watermark: dept.deptCode,
-        accent: dept.accent,
-        onCovered: () => {
-          setActiveBranchId(deptId);
-          window.location.hash = `#/fest/${deptId}`;
-          window.scrollTo({ top: 0, behavior: 'auto' });
-          lenisRef.current?.scrollTo(0, { immediate: true, force: true });
-        },
-      });
+      const showBranch = () => {
+        setActiveBranchId(deptId);
+        window.location.hash = `#/fest/${deptId}`;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+      };
+      const cut = (after) => {
+        const covered = () => {
+          showBranch();
+          after?.();
+        };
+        const falls = runPageCut({
+          kicker: `Department of ${dept.deptCode}`,
+          title: dept.festName,
+          meta: `${dept.deptCode} · ${dept.events.length} competitions · ${dept.totalPrize} prize pool`,
+          watermark: dept.deptCode,
+          accent: dept.accent,
+          onCovered: covered,
+        });
+        if (!falls && after) covered(); // still busy with the last one: a flight must not end nowhere
+      };
+      // The sparrow flies there first, if it can
+      if (!activeBranchId && startTour(deptId, false, null, cut)) return;
+      cut();
     },
-    [activeBranchId, runPageCut, departments]
+    [activeBranchId, runPageCut, departments, startTour]
   );
 
   const navigateHomeSection = useCallback(
@@ -491,7 +572,16 @@ export default function App() {
         }
       };
 
-      if (wasInBranch) {
+      const showHome = () => {
+        revealHome();
+        window.scrollTo(0, 0);
+        lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+      };
+      if (!wasInBranch) {
+        revealHome();
+        return;
+      }
+      const cutHome = () => {
         const card = { ...(sectionCards[targetId] || sectionCards.top) };
         if (targetId === 'top' || targetId === 'schedule') {
           card.meta = meta.dates;
@@ -501,11 +591,11 @@ export default function App() {
           accent: '#22d3ee',
           onCovered: revealHome,
         });
-      } else {
-        revealHome();
-      }
+      };
+      if (tourRef.current) return; // one flight at a time
+      if (targetId !== 'top' || !startTour(activeBranchId, true, showHome, cutHome)) cutHome();
     },
-    [activeBranchId, runPageCut, meta.dates, sectionCards]
+    [activeBranchId, runPageCut, meta.dates, sectionCards, startTour]
   );
 
   const activeBranchDept = useMemo(
@@ -533,41 +623,6 @@ export default function App() {
       }
       return [...prev, eventItem];
     });
-  }
-
-  function handleToggleRememberDates() {
-    setDatesRemembered((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(REMEMBER_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage restrictions
-      }
-      if (next) {
-        const ics = buildFestIcs(meta);
-        if (ics) {
-          const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-      }
-      return next;
-    });
-  }
-
-  function handleChangeTheme(nextMode) {
-    setThemeMode(nextMode);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextMode);
-    } catch {
-      // Ignore storage restrictions
-    }
   }
 
   if (isSysAdmin) {
@@ -604,49 +659,51 @@ export default function App() {
   }
 
   const onHome = !activeBranchDept;
-  const withStage = stageState !== 'off' && onHome;
 
   return (
-    <div ref={rootRef} className={withStage ? 'has-stage' : undefined}>
+    <div ref={rootRef} className={onHome ? 'has-stage' : undefined} onPointerOver={handleWarm} onPointerCancel={() => clearTimeout(warmTimer.current)} onFocus={handleWarm}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
       {playIntro && (
         <IntroCurtain
-          frameRef={introFrameRef}
           rolling={stageState === 'live'}
-          failed={stageState === 'off'}
+          soundOn={Boolean(sound)}
+          onToggleSound={toggleSound}
           onSkip={handleSkipIntro}
-          onDone={handleSkipIntro}
         />
       )}
-      {stageState !== 'off' && (
-        <div
-          className={`campus-stage${playIntro ? ' is-film' : ''}${stageState === 'live' ? ' is-live' : ''}`}
-          hidden={!onHome}
-        >
-          <CampusStage
-            ref={stageRef}
-            film={playIntro}
-            theme={resolvedTheme}
-            active={onHome}
-            title={meta.name.toUpperCase()}
-            onFrame={handleStageFrame}
-            onLive={handleStageLive}
-            onFilmEnd={handleIntroDone}
-            onFail={handleStageFail}
-          />
-        </div>
-      )}
+      <div
+        className={`campus-stage${playIntro ? ' is-film' : ''}${stageState === 'live' ? ' is-live' : ''}${tour ? ' is-tour' : ''}${tour?.soft ? ' is-soft' : ''}`}
+        hidden={!onHome && !tour}
+      >
+        <CampusStage
+          ref={stageRef}
+          film={playIntro}
+          theme={resolvedTheme}
+          active={onHome}
+          onLive={handleStageLive}
+          onFilmEnd={handleIntroDone}
+          onFail={handleStageFail}
+          onTourGo={handleTourGo}
+          onTour={landTour}
+          onTourLost={handleTourLost}
+          onSpot={setBirdSpot}
+          sound={sound}
+        />
+      </div>
+      {tour && <TourOverlay tour={tour} dept={departments.find((d) => d.id === tour.id)} onSkip={landTour} />}
       <MouseEffects resolvedTheme={resolvedTheme} />
       {siteVisible && (
-      <div className={`page-shell${playIntro ? ' is-waiting' : ''}`} inert={playIntro ? true : undefined}>
+      <div className={`page-shell${playIntro ? ' is-waiting' : ''}`} inert={playIntro || tour ? true : undefined}>
       <Header
         savedCount={savedEvents.length}
         onOpenItinerary={() => setPlannerOpen(true)}
         onNavigateHomeSection={navigateHomeSection}
         themeMode={themeMode}
-        onChangeTheme={handleChangeTheme}
+        onChangeTheme={setThemeMode}
+        soundOn={Boolean(sound)}
+        onToggleSound={toggleSound}
       />
 
       {activeBranchDept ? (
@@ -658,9 +715,9 @@ export default function App() {
           }
         >
           <DepartmentPage
+            key={activeBranchDept.id}
             dept={activeBranchDept}
             onBackHome={() => navigateHomeSection('top')}
-            onSelectDept={openBranchPage}
             savedEvents={savedEvents}
             onToggleSaveEvent={handleToggleSaveEvent}
           />
@@ -671,7 +728,7 @@ export default function App() {
           <section className="hero">
             <div className="container hero__grid">
               <div className="hero__content">
-                <h1 className="hero__title hero-stagger">{meta.name}</h1>
+                <h1 className={`hero__title hero-stagger${introDone ? ' is-lit' : ''}`}>{meta.name}</h1>
                 <p className="hero__serif-sub hero-stagger">
                   {meta.tagline} ({meta.motto})
                 </p>
@@ -709,26 +766,6 @@ export default function App() {
                   <CountdownBar targetIso={meta.targetIso} />
 
                   <div className="remember-actions">
-                    <button
-                      type="button"
-                      className={`btn btn--sm ${
-                        datesRemembered ? 'btn--neon' : 'btn--outline'
-                      }`}
-                      aria-pressed={datesRemembered}
-                      onClick={handleToggleRememberDates}
-                    >
-                      {datesRemembered ? (
-                        <BellRing size={15} />
-                      ) : (
-                        <Bell size={15} />
-                      )}
-                      <span>
-                                                  {datesRemembered
-                            ? `Dates Saved: ${meta.dates}`
-                            : 'Add dates to device calendar'}
-                      </span>
-                    </button>
-
                     <a
                       href={calendarUrl}
                       target="_blank"
@@ -742,9 +779,29 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Across from the clock, on the right */}
+              {stageState === 'live' && !stillOnly && (
+                <button type="button" className="replay-intro" onClick={handleReplayIntro} aria-label="Replay the intro">
+                  <span className="replay-intro__icon" aria-hidden="true">
+                    <RotateCcw size={18} strokeWidth={2.4} />
+                  </span>
+                  <span>Intro</span>
+                </button>
+              )}
+
               {/* This side belongs to the bird; the crest moves to the About section */}
-              {!withStage && <HologramCrest resolvedTheme={resolvedTheme} />}
+              {!onHome && <HologramCrest resolvedTheme={resolvedTheme} />}
             </div>
+            {/* The sparrow itself is part of the picture; this lies over it */}
+            {stageState === 'live' && !stillOnly && birdSpot && (
+              <button
+                type="button"
+                className="tap-bird"
+                style={{ left: birdSpot.x, top: birdSpot.y, width: Math.max(60, birdSpot.size * 1.5) }}
+                onClick={() => stageRef.current?.greet()}
+                aria-label="Say hello to the sparrow"
+              />
+            )}
           </section>
 
           <StatsBand />
@@ -804,6 +861,11 @@ export default function App() {
                   {departments.length} department fests
                 </span>
               </div>
+              {filteredDepartments.length === 0 && (
+                <p className="search-empty" role="status">
+                  No fest matches "{searchQuery.trim()}". Try a department such as CSE or a fest name.
+                </p>
+              )}
 
               {/* 3D Department Wing Grid — Tapping any branch opens its dedicated page */}
               <div className="dept-grid">
@@ -817,7 +879,7 @@ export default function App() {
                     }}
                     onClick={() => openBranchPage(dept.id)}
                   >
-                    <div className="dept-cell__inner">
+                    <div className="dept-cell__inner" data-flight={dept.id}>
                       <div className="dept-cell__top">
                         <div>
                           <span className="dept-cell__badge">{dept.deptCode}</span>
@@ -831,7 +893,7 @@ export default function App() {
                       <p className="dept-cell__hod">HOD: {dept.hod.name}</p>
                     </div>
 
-                    <div className="dept-cell__flagship">
+                    <div className="dept-cell__flagship" data-flight={dept.id}>
                       <span className="dept-cell__flagship-name">
                         Flagship: {dept.events[0].title}
                       </span>
@@ -865,7 +927,7 @@ export default function App() {
 
           <SponsorsSection />
 
-          <AboutFaqSection crest={withStage ? <HologramCrest resolvedTheme={resolvedTheme} wide /> : null} />
+          <AboutFaqSection crest={onHome ? <HologramCrest resolvedTheme={resolvedTheme} wide /> : null} />
         </main>
       )}
 

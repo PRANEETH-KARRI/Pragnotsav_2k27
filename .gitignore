@@ -22,3 +22,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# generated from the 3D campus, too large for GitHub (the .glb alone is about 190 MB)
+college-3d-model/
+Pragnotsav-Intro-Transitions.pdf

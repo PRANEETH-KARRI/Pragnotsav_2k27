@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Record the films</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" />
+    <style>
+      body { margin: 2rem; font: 500 16px/1.5 system-ui, sans-serif; color: #14233f; }
+      button { min-height: 44px; padding: 0 1rem; margin-right: 0.5rem; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1>Record the films</h1>
+    <p>Each button records dark and light. Keep this tab open until it says Saved, then press the next one.</p>
+    <button type="button" data-film="intro" data-shape="wide">Intro, laptop</button>
+    <button type="button" data-film="intro" data-shape="tall">Intro, phone</button>
+    <button type="button" data-film="flights" data-shape="wide">Flights, laptop</button>
+    <button type="button" data-film="flights" data-shape="tall">Flights, phone</button>
+    <p id="say" role="status"></p>
+    <script type="module" src="/src/model/record.js"></script>
+  </body>
+</html>
