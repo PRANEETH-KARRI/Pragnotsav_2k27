@@ -619,13 +619,14 @@
 
 /* Eleven logos: short markers so they stay on one row */
 .holo-dots {
-  flex-wrap: wrap;
   gap: 0.15rem;
+  max-width: calc(100% - 1rem);
 }
 
 .holo-dot,
 .holo-dot.is-active {
-  width: 24px;
+  flex: 0 1 24px;
+  min-width: 0;
   justify-content: center;
 }
 
