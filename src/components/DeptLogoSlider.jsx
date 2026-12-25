@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useSwipe } from '../lib/useSwipe';
 import DeptEmblem from './DeptEmblem';
 
 const SLIDE_MS = 3600;
 
-/* Department logo, then ANITS, then the Student Council, sliding in turn. */
+/* Department logo, then ANITS, then the Student Council, sliding in turn or by a swipe. */
 export default function DeptLogoSlider({ dept }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -14,23 +15,27 @@ export default function DeptLogoSlider({ dept }) {
     { id: 'council', label: 'ANITS Student Council', src: '/assets/student-council-holo.webp' },
   ];
 
+  const { trackRef, swiping, area } = useSwipe(index, slides.length, setIndex);
+  const waits = paused || swiping;
+
   // Every department opens on its own logo
   useEffect(() => setIndex(0), [dept.id]);
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (waits || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setTimeout(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, slides.length, dept.id]);
+  }, [index, waits, slides.length, dept.id]);
 
   return (
     <div
-      className="logo-slider"
+      className="logo-slider swipe-area"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
       onPointerLeave={() => setPaused(false)}
+      {...area}
     >
       <div className="logo-slider__view">
-        <div className="logo-slider__track" style={{ transform: `translateX(-${index * 100}%)` }}>
+        <div ref={trackRef} className="logo-slider__track" style={{ transform: `translateX(-${index * 100}%)` }}>
           {slides.map((slide, i) => (
             <div key={slide.id} className="logo-slider__slide" aria-hidden={i !== index}>
               {slide.src ? (

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useContent } from '../content/ContentContext';
+import { useSwipe } from '../lib/useSwipe';
 
 const SLIDE_DURATION_MS = 4000;
 
 /*
  * Every emblem of the fest, one at a time and in order: ANITS, the Student
  * Council, then the departments. It stands under the numbers on the home page.
+ * They change by themselves, by a swipe or by the markers below.
  */
 export default function HologramCrest({ resolvedTheme }) {
   const { content } = useContent();
@@ -51,14 +53,19 @@ export default function HologramCrest({ resolvedTheme }) {
       })),
   ], [departments, resolvedTheme]);
 
+  const currentIndex = Math.min(activeIndex, slides.length - 1);
+  const currentSlide = slides[currentIndex];
+  const { trackRef, swiping, area } = useSwipe(currentIndex, slides.length, setActiveIndex);
+  const waits = paused || swiping;
+
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (waits || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
     }, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
     // Restart the count whenever a logo is picked by hand
-  }, [slides.length, paused, activeIndex]);
+  }, [slides.length, waits, activeIndex]);
 
   function onPointerMove(e) {
     const el = cardRef.current;
@@ -82,15 +89,13 @@ export default function HologramCrest({ resolvedTheme }) {
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   }
 
-  const currentIndex = Math.min(activeIndex, slides.length - 1);
-  const currentSlide = slides[currentIndex];
-
   return (
     <aside
-      className="holo-stage holo-stage--wide"
+      className="holo-stage holo-stage--wide swipe-area"
       aria-label="ANITS, Student Council and department logos"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
       onPointerLeave={() => setPaused(false)}
+      {...area}
     >
       <div
         ref={cardRef}
@@ -116,6 +121,7 @@ export default function HologramCrest({ resolvedTheme }) {
 
         <div className="holo-slider-viewport">
           <div
+            ref={trackRef}
             className="holo-slider-track"
             style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
@@ -163,7 +169,7 @@ export default function HologramCrest({ resolvedTheme }) {
           ))}
         </div>
 
-        {!paused && <div key={currentIndex} className="holo-progress" aria-hidden="true" />}
+        {!waits && <div key={currentIndex} className="holo-progress" aria-hidden="true" />}
       </div>
     </aside>
   );
