@@ -1,5 +1,6 @@
 import { createCampusScene } from '../campus/campusScene.js';
 import { makeMp4 } from './mp4.js';
+import { DEPARTMENT_FESTS } from '../data/festData.js';
 
 /*
  * Records the films from the 3D campus: npm run film, then open the page. The intro, and
@@ -215,7 +216,7 @@ export async function recordFlights(name, { themes = THEMES, ids = FLIGHTS, dry 
     for (const id of ids) {
       const back = id === 'back';
       stage.home(0, 0); // where every flight begins
-      stage.startTour(back ? 'cse' : id, back);
+      stage.startTour(back ? 'cse' : id, back, back ? '' : DEPARTMENT_FESTS.find((dept) => dept.id === id).accent);
       const { arrive, done } = stage.tourPlan(back ? 'cse' : id, back);
       const to = back ? done : arrive + AFTER;
       if (dry) {

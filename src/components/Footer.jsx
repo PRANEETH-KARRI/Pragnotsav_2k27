@@ -76,6 +76,12 @@ export default function Footer() {
           <span>
             &copy; 2027 {meta.institution}. All rights reserved.
           </span>
+          <span>
+            Music: &ldquo;Lonesome Journey&rdquo; by{' '}
+            <a href="https://keysofmoon.bandcamp.com" target="_blank" rel="noopener noreferrer">
+              Keys of Moon
+            </a>
+          </span>
         </div>
       </div>
     </footer>

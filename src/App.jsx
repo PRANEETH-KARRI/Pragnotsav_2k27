@@ -166,7 +166,7 @@ export default function App() {
     }
   }, []);
 
-  // Veena, wings, bell and chirps: off until somebody asks for them
+  // Music, wings, bell and chirps: off until somebody asks for them
   const soundRef = useRef(null);
   const [sound, setSound] = useState(null); // the player, while it is on
   const toggleSound = () => {
@@ -216,6 +216,11 @@ export default function App() {
     changeTour({ ...now, phase: 'there' });
     now.plain(closeTour);
   }, [changeTour, closeTour]);
+  // The colours are out: its logo comes up under the bird
+  const handleTourLogo = useCallback(() => {
+    const now = tourRef.current;
+    if (now?.phase === 'fly') changeTour({ ...now, logo: true });
+  }, [changeTour]);
   // Home again: the department page stays until the film of the way back can be seen
   const handleTourGo = useCallback(() => {
     const now = tourRef.current;
@@ -600,6 +605,7 @@ export default function App() {
           onFilmEnd={handleIntroDone}
           onFail={handleStageFail}
           onTourGo={handleTourGo}
+          onTourLogo={handleTourLogo}
           onTour={landTour}
           onTourLost={handleTourLost}
           onSpot={setBirdSpot}

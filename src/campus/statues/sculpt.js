@@ -322,17 +322,18 @@ export function sculptor(p, { fine = 1, rough = 1 } = {}) {
   /*
    * A foot in one skin, see footForm. ankle: the middle of the joint. toward: the
    * way the toes point. shin: the way the leg leaves it; the back of the foot then
-   * faces between the two, as an ankle bends. top: that direction when there is no
-   * shin. left: a left foot. size: heel to toe. wide: fuller or slimmer.
+   * faces between the two, as an ankle bends. top: where the back of the foot faces, if
+   * it should be another way. left: a left foot. size: heel to toe. wide: fuller or slimmer.
+   * leg, even: see footForm. Gives back the way from its own measure to the statue's.
    */
-  const foot = (ankle, { toward = [0, 0, 1], top = [0, 1, 0], shin = null, left = false, size, wide = 1, skin: tone, nail = '#c8443f', shade = null, alta = null }) => {
+  const foot = (ankle, { toward = [0, 0, 1], shin = null, top = shin || [0, 1, 0], left = false, size, wide = 1, leg = 1, even = false, skin: tone, nail = '#c8443f', shade = null, alta = null }) => {
     const z = V(toward).normalize();
-    const up = V(shin || top);
+    const up = V(top);
     const y = up.addScaledVector(z, -up.dot(z)).normalize();
     const x = new THREE.Vector3().crossVectors(y, z).multiplyScalar(left ? -1 : 1); // to the big toe
     const world = new THREE.Matrix4().makeBasis(x, y, z).scale(new THREE.Vector3(size, size, size)).setPosition(V(ankle)).multiply(new THREE.Matrix4().makeTranslation(0, -0.3, 0));
     const bend = shin ? Math.atan2(-V(shin).normalize().dot(z), V(shin).normalize().dot(y)) : 0;
-    const { geo, digits } = footForm({ bend, wide, cell: (0.0168 * rough) / Math.max(1, Math.sqrt(fine)) });
+    const { geo, digits } = footForm({ bend, wide, leg, even, cell: (0.0168 * rough) / Math.max(1, Math.sqrt(fine)) });
     geo.applyMatrix4(world);
     if (world.determinant() < 0) for (let i = 0, k = geo.index.array; i < k.length; i += 3) [k[i], k[i + 1]] = [k[i + 1], k[i]];
     const inverse = world.clone().invert();
@@ -358,6 +359,7 @@ export function sculptor(p, { fine = 1, rough = 1 } = {}) {
         out.copy(mid).addScaledVector(side, s * r * 0.64).addScaledVector(d, l * r * (i ? 0.72 : 0.78)).addScaledVector(back, r * (1.05 + Math.cos(q) * 0.12 - s * s * 0.26 - Math.max(0, l) ** 2 * 0.2)).applyMatrix4(world);
       }), nail);
     });
+    return world;
   };
 
   return { put, tube, orb, beads, bangle, group, scroll, gem, flower, garland, hand, foot, count };

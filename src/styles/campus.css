@@ -239,6 +239,50 @@
   clip-path: inset(50%);
 }
 
+.tour__logo {
+  --shade: color-mix(in srgb, var(--dept-accent) 16%, #05070d);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template: 100% / 100%;
+  width: min(80vw, 480px);
+  height: min(43svh, 390px);
+  translate: -50% 0;
+}
+
+.tour__logo::before {
+  content: '';
+  position: absolute;
+  inset: -16% -22%;
+  background: radial-gradient(closest-side, var(--shade) 0%, color-mix(in srgb, var(--shade) 82%, transparent) 45%, transparent 100%);
+  opacity: 0.86;
+  animation: tour-shade 0.7s ease-out both;
+}
+
+.tour__logo.is-dark {
+  --shade: #f4f8ff;
+}
+
+.tour__logo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  animation: tour-logo 0.75s cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+
+/* Out of the bird, down to its place */
+@keyframes tour-logo {
+  from { opacity: 0; transform: translateY(-34%) scale(0.25); }
+  45% { opacity: 1; }
+}
+
+@keyframes tour-shade {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
 .tour__skip {
   pointer-events: auto;
   animation-delay: 0.3s;

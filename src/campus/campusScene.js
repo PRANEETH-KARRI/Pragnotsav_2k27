@@ -18,6 +18,7 @@ import { buildExitSide, CIVIL, REAR } from './places/exitSide.js';
 import { buildGateYard, DINING, CREAM as CREAM_BLOCK, WHITE as WHITE_BLOCK, YARD_END } from './places/gateYard.js';
 import { buildMechSide, REACH, ROAD as MECH_ROAD } from './places/mechSide.js';
 import { createGoldDots } from './scene/goldDots.js';
+import { createColourBurst } from './scene/colourBurst.js';
 import { createGrass } from './scene/grass.js';
 import { createFinish, markStuff } from './scene/finish.js';
 import { createFilmLens } from './scene/filmLens.js';
@@ -2688,7 +2689,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
   // path(t, out); land: when its feet touch the stone; leave: when they left it; brake: when it slows to hover
   const NEVER = 1e6;
   const WIDE = 2.5; // the moment of a stroke when the wings are at their widest
-  const carry = (t, { path, beat, land = NEVER, leave = -NEVER, brake = NEVER, bow = 0, blink = 0, grow = 5, big = 1.25, rest = 1, look = -0.3, show = NEVER, lead = 0 }) => {
+  const carry = (t, { path, beat, land = NEVER, leave = -NEVER, brake = NEVER, bow = 0, blink = 0, grow = 5, big = 1.25, rest = 1, look = -0.3, show = NEVER, lead = 0, glance = 0, wink = 0 }) => {
     const h = 0.1;
     path(t, own0);
     path(t + h, ahead);
@@ -2740,9 +2741,11 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
       fan: Math.max(bloom, flare * (1 - fold), (0.16 + 0.5 * lead) * (1 - down) * (1 - drop * 0.6) + Math.abs(bank) * 0.3),
       twist: clamp(bank * 0.9, -0.6, 0.6),
       wag: Math.sin(span(t, land + 0.8, land + 1.5) * Math.PI * 3) * (1 - span(t, land + 0.8, land + 1.5)) * 0.35,
-      yaw: mix(clamp(-bank * 0.4, -0.4, 0.4), mix(look, -0.85, bow), down),
-      nod: bow * 0.22 + bloom * 0.85,
+      yaw: mix(clamp(-bank * 0.4, -0.4, 0.4), mix(look, -0.85, bow), down) + glance * 0.95,
+      nod: bow * 0.22 + bloom * (0.85 - Math.abs(glance) * 0.3),
+      tilt: wink * 0.2,
       blink,
+      wink,
       cornea: 0.5,
     });
     contact.material.opacity = Math.max(ease(span(t, land - 0.25, land)), 1 - ease(span(t, leave - 0.02, leave + 0.2))) * (1 - hop * 0.5);
@@ -2935,16 +2938,24 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
 
   // --- Home page: the bird lives beside the deepam, in front of the idol -----------------------
   const CHIRPS = [[0.12, 0.13], [0.36, 0.11], [0.56, 0.24]]; // the song: [start, length]
-  const life = { yaw: -0.3, nod: 0, tilt: 0, aimYaw: -0.3, aimNod: 0, aimTilt: 0, next: 0, blinkAt: 1.2, hopAt: 7, px: 0, py: 0 };
+  const life = { yaw: -0.3, nod: 0, tilt: 0, aimYaw: -0.3, aimNod: 0, aimTilt: 0, next: 0, blinkAt: 1.2, hopAt: 7, actAt: 5, was: 0, px: 0, py: 0 };
   // What it does when somebody taps it, one after the other: [seconds]
-  const TRICKS = { chirp: 1.15, hop: 1.3, flap: 1.5 };
-  const act = { kind: '', at: 0, next: 0 };
+  const TRICKS = { chirp: 1.15, wink: 1.25, hop: 1.3, wings: 3.1, flap: 1.5, ruffle: 1.2 };
+  const BY_ITSELF = ['wink', 'wings', 'wink', 'ruffle']; // and what it does when nobody does
+  const act = { kind: '', at: 0, next: 0, own: 0 };
+  const perform = (kind, time) => {
+    act.kind = kind;
+    act.at = time;
+    life.hopAt = time + TRICKS[kind] + rand(5, 11);
+    life.actAt = time + TRICKS[kind] + rand(5, 9);
+  };
+  // A quick look at one wing, then at the other: -1 .. 1
+  const lookAlong = (t, a, b, c) => ease(span(t, a, a + 0.14)) - 2 * ease(span(t, b, b + 0.18)) + ease(span(t, c, c + 0.16));
   const greet = (time) => {
     if (act.kind && time < act.at + TRICKS[act.kind]) return null; // let it finish
-    act.kind = Object.keys(TRICKS)[act.next % 3];
+    const all = Object.keys(TRICKS);
+    perform(all[act.next % all.length], time);
     act.next += 1;
-    act.at = time;
-    life.hopAt = time + rand(7, 13);
     return act.kind;
   };
   // Where the bird stands on the page, in pixels, and how large it is there
@@ -3017,6 +3028,13 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     }
     if (time > life.blinkAt + 0.3) life.blinkAt = time + (Math.random() < 0.25 ? 0.12 : rand(1.8, 4.6));
     if (time > life.hopAt + 0.5) life.hopAt = time + rand(7, 13);
+    // Back after a while away it stands still first
+    if (time - life.was > 1) life.actAt = time + rand(3, 6);
+    life.was = time;
+    if (time > life.actAt && !(act.kind && time < act.at + TRICKS[act.kind])) {
+      perform(BY_ITSELF[act.own % BY_ITSELF.length], time);
+      act.own += 1;
+    }
     // It watches the pointer when there is one
     const wantYaw = pointer ? mix(-0.95, 0.75, clamp01(pointer.x * 0.5 + 0.5)) : life.aimYaw;
     const wantNod = pointer ? pointer.y * 0.26 : life.aimNod;
@@ -3032,7 +3050,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     homeLook(time, life.px, life.py, scroll);
     const hop = clamp01((time - life.hopAt) / 0.42);
     const air01 = Math.sin(hop * Math.PI);
-    // Tapped: it answers with a song, two hops round itself, or a stretch of the wings
+    // A song, a wink, two hops round itself, a look at its wings, a stretch of them, or it shakes its feathers
     const s = act.kind ? time - act.at : 9;
     const on = (kind) => (act.kind === kind && s < TRICKS[kind] ? 1 : 0);
     const held = on(act.kind) * ease(span(s, 0, 0.12)) * (1 - ease(span(s, TRICKS[act.kind] - 0.25, TRICKS[act.kind]))) || 0;
@@ -3040,23 +3058,28 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     const jump = on('hop') * Math.max(Math.sin(span(s, 0.12, 0.5) * Math.PI), Math.sin(span(s, 0.68, 1.06) * Math.PI));
     const spin = on('hop') * 0.75 * (ease(span(s, 0.12, 0.5)) - ease(span(s, 0.68, 1.06)));
     const beat = on('flap') * ease(span(s, 0.08, 0.3)) * (1 - ease(span(s, 1.1, 1.4)));
+    const wink = on('wink') * ease(span(s, 0.3, 0.4)) * (1 - ease(span(s, 0.72, 0.86)));
+    const shown = on('wings') * ease(span(s, 0.1, 0.5)) * (1 - ease(span(s, 2.6, 2.95)));
+    const side = on('wings') * lookAlong(s, 0.5, 1.35, 2.2);
+    const ruffle = on('ruffle') * Math.sin(span(s, 0.1, 1.05) * Math.PI);
     const dip = Math.max(on('hop') * Math.max(bump(s, 0.08, 0.1), bump(s, 0.58, 0.1), bump(s, 1.12, 0.1)), on('flap') * Math.max(bump(s, 0.08, 0.1), bump(s, 1.38, 0.1))) * 0.7;
     placeBird(LAND.x, LAND.y + air01 * 0.035 + jump * 0.075 + beat * 0.05, LAND.z, REST_YAW + spin, 0, BIRD_HOME);
     bird.pose({
-      yaw: mix(life.yaw, act.kind === 'hop' ? 0 : -0.35, held),
-      nod: mix(life.nod, act.kind === 'chirp' ? -0.24 - song * 0.08 : -0.06, held),
-      tilt: mix(life.tilt, on('chirp') * 0.12, held),
+      yaw: mix(life.yaw, act.kind === 'hop' ? 0 : -0.35, held) + side * 1.05 + ruffle * Math.sin(s * 42) * 0.3,
+      nod: mix(life.nod, act.kind === 'chirp' ? -0.24 - song * 0.08 : -0.06, held) + Math.abs(side) * 0.16,
+      tilt: mix(life.tilt, on('chirp') * 0.12, held) + wink * 0.22 + ruffle * Math.sin(s * 42 + 1) * 0.12,
       sing: song,
-      blink: bump(time, life.blinkAt, 0.085),
-      puff: 0.5 + 0.5 * Math.sin(time * 1.9),
+      blink: act.kind === 'wink' && held ? 0 : Math.max(bump(time, life.blinkAt, 0.085), ruffle * 0.7),
+      wink,
+      puff: 0.5 + 0.5 * Math.sin(time * 1.9) + ruffle * 2.2,
       crouch: Math.max(dip, Math.max(0, Math.sin(clamp01((time - life.hopAt + 0.14) / 0.14) * Math.PI)) * 0.5),
-      open: Math.max(air01 * 0.24, jump * 0.35, beat),
+      open: Math.max(air01 * 0.24, jump * 0.35, beat, shown * 0.92, ruffle * (0.16 + 0.05 * Math.sin(s * 42))),
       phase: beat ? 1.4 + s * 38 : 1.4,
-      amp: mix(0.3, 0.8, beat),
-      fan: Math.max(air01 * 0.6, jump * 0.6, beat * 0.8),
+      amp: mix(mix(0.3, 0.8, beat), 0.12, shown),
+      fan: Math.max(air01 * 0.6, jump * 0.6, beat * 0.8, shown, ruffle * 0.5),
       cornea: 0.5,
     });
-    contact.material.opacity = 1 - Math.max(air01, jump, beat) * 0.5;
+    contact.material.opacity = 1 - Math.max(air01, jump, beat, shown * 0.5) * 0.5;
     driftMotes(time, tmp.set(0.7, 2.4, 0.4), 5, 0.02);
     draw(time, { cinema: true, seen: shows.done ? shows : null });
   };
@@ -3134,7 +3157,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     plan.way = plan.way.map(([t, ...at], i, all) => [i === all.length - 1 ? plan.open + 1.6 : sooner(t), ...at]);
   });
   Object.values(TOURS).forEach((plan) => {
-    plan.arrive = plan.open + 1.05; // the title screen may fall from here
+    plan.arrive = plan.open + 1.55; // the title screen may fall from here: it has looked at its wings and winked, and the colours are out
     plan.beat = wingClock(5.8, [[1.62, 0.2], [2.55, 0.24], [3.7, 0.26], [4.6, 0.3], [5.4, 0.26], [6.3, 0.3], [7.1, 0.26], [7.9, 0.24], [8.65, 0.24]].filter(([at]) => at < plan.open - 1.2));
   });
   // The first stretch is the same for all: from the home view past the idol, down the hall
@@ -3239,14 +3262,17 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
   };
   const backBeat = wingClock(5.6, [[0.35, 0.26], [1.0, 0.2]]);
   const trip = { id: '', eye: [], bird: [], shape: '' };
+  let burst = null; // the colours of the department, see ./scene/colourBurst.js
   // The first row of the camera is where it stands at this moment, the bird starts from the stone
-  const startTour = (id, back = false) => {
+  const startTour = (id, back = false, colour = '') => {
     const from = back ? BACK : TOURS[id] && layTour(TOURS[id]);
     if (!from) return false;
     const h = homeCam();
     const seat = [h.x, h.y, h.z, h.yaw, h.pitch, h.fov];
     trip.id = id;
     trip.back = back;
+    if (colour) (burst ||= createColourBurst({ scene, track, bird: bird.group })).setColour(colour);
+    trip.burst = Boolean(colour);
     trip.look = life.yaw;
     if (back) life.yaw = -0.3;
     trip.shape = `${viewW}x${viewH}`;
@@ -3279,10 +3305,11 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     camera.rotation.set(pitch, yaw, turn * 0.1 * out, 'YXZ');
     lens(fov);
     camera.updateMatrixWorld();
-    bird.setTone(theme === 'light' ? mix(0.84, 1.35, out) : mix(1, 2.1, out));
+    bird.setTone((theme === 'light' ? mix(0.84, 1.35, out) : mix(1, 2.1, out)) * (trip.burst ? 1 + 0.35 * ease(span(t, plan.open, plan.open + 0.5)) : 1)); // it stands out against the colours
     if (!back && z < -19) setPorch(ease(span(t, plan.open - 1.1, plan.open)), tmp.set(...plan.lamp));
     else setPorch(null);
-    carry(t, back ? { path: tourPath, beat: backBeat, land: plan.land, big: 1.5 } : { path: tourPath, beat: plan.beat, leave: 0.3, brake: plan.open - 0.8, show: plan.open, grow: 3.4, big: 2, look: trip.look, lead: ease(span(t, 1.5, 2.2)) });
+    carry(t, back ? { path: tourPath, beat: backBeat, land: plan.land, big: 1.5 } : { path: tourPath, beat: plan.beat, leave: 0.3, brake: plan.open - 0.8, show: plan.open, grow: 3.4, big: 2, look: trip.look, lead: ease(span(t, 1.5, 2.2)), glance: lookAlong(t - plan.open, 0.24, 0.5, 0.78), wink: ease(span(t, plan.open + 1.02, plan.open + 1.12)) * (1 - ease(span(t, plan.open + 1.5, plan.open + 1.64))) });
+    burst?.show(trip.burst ? t - plan.open + 0.02 : 0, bird.group.position, camera, 1.5);
     motes.visible = z > -14;
     if (motes.visible) driftMotes(t, tmp.set(0.7, 2.4, 0.4), 5, 0.02);
     film(t, eye, back ? 0.9 * (1 - ease(span(t, 0.9, 3))) : 0.95 * ease(span(t, 0.15, 1.3)));

@@ -19,6 +19,8 @@ const HOME_FRAME_MS = 1000 / 31; // the backdrop does not need more than 30 fps
 const FILM_WAIT_MS = 9000; // a film that has not started by then is left out
 const FLIGHT_WAIT_MS = 3500; // the home page stands there meanwhile
 const BACK_WAIT_MS = 1800; // the department page does
+const LOGO_AT = -0.35; // seconds from the moment the colours are out: the logo of the department
+const TITLE_AT = 1.05; // and its title screen
 const TOO_SLOW_MS = 95; // a home page at under 10 pictures a second is no good: keep the still picture
 
 // Same rule as `tall` in campusScene.js
@@ -55,14 +57,14 @@ const nextFrame = () =>
 // Open the site with ?check at the end of the address to read how a device copes with the 3D
 const checking = () => new URLSearchParams(window.location.search).has('check');
 
-export default function CampusStage({ film, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTour, onTourLost, onSpot, sound, ref }) {
+export default function CampusStage({ film, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound, ref }) {
   const hostRef = useRef(null);
   const filmHostRef = useRef(null);
   const flightHostRef = useRef(null);
   const engineRef = useRef(null);
   // Always read the latest props from inside the long-lived loop
   const live = useRef({});
-  live.current = { theme, active, onLive, onFilmEnd, onFail, onTourGo, onTour, onTourLost, onSpot, sound };
+  live.current = { theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound };
   const filmRef = useRef(film);
   const [report, setReport] = useState(null);
 
@@ -72,7 +74,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       skip: () => engineRef.current?.skip(),
       replay: () => engineRef.current?.replay(),
       // Is there a flight to this department now? tour() starts it. onTourGo() tells when it can
-      // be seen, onTour() when the bird is there, onTourLost() that the film does not come.
+      // be seen, onTourLogo() when the colours are out, onTour() when the title may fall, onTourLost() that the film does not come.
       canTour: (id) => Boolean(engineRef.current?.canTour(id)),
       // Somebody is about to choose it: load it
       warmTour: (id, back) => engineRef.current?.warmTour(id, back),
@@ -219,7 +221,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
         wait: back ? BACK_WAIT_MS : FLIGHT_WAIT_MS,
         flaps,
         sound: () => live.current.sound,
-        marks: back ? [] : [[arrive, () => live.current.onTour?.()]],
+        marks: back ? [] : [[arrive + LOGO_AT, () => live.current.onTourLogo?.()], [arrive + TITLE_AT, () => live.current.onTour?.()]],
         onStart: () => {
           flightHost.classList.add('is-on');
           setTimeout(() => (now.seen = true), 350); // the 3D below may rest

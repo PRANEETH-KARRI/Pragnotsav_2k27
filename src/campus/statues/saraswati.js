@@ -19,23 +19,25 @@ const HAIR = '#1d1615';
 const SWAN = '#e4dcee';
 const BLUE = '#34619a';
 
-/* The sari falling over the hanging leg, in pleats that open towards the hem. */
-function fall(from, to) {
-  const [top, hem] = [V([-0.055, 0.7, 0.36]), V([0.015, 0.065, 0.415])];
-  return skin(to - from > 0.5 ? 16 : to - from > 0.05 ? 9 : 2, 238, (u, a, out) => {
+const bump = (d, w) => Math.exp(-(d * d) / (w * w));
+
+/* The sari falling over the hanging leg, in pleats that open towards the hem. It parts over the foot. */
+const PARTING = 0.085; // where along x
+function fall(from, to, rows, columns) {
+  const [top, hem] = [V([-0.03, 0.7, 0.35]), V([0.01, 0.045, 0.4])];
+  return skin(rows, columns, (u, a, out) => {
     const v = mix(from, to, u);
     out.lerpVectors(top, hem, v);
-    const r = mix(0.132, 0.2, v ** 0.9);
+    const r = mix(0.142, 0.205, v ** 0.9);
     const front = 0.35 + 0.65 * Math.max(0, Math.sin(a)); // the pleats are gathered in front
     const crease = Math.cos(17 * a + Math.sin(v * 5) * 0.7) + 0.35 * Math.cos(34 * a + 1);
     const k = 1 + 0.085 * v ** 0.7 * front * crease;
     out.x += Math.cos(a) * r * k;
     out.z += Math.sin(a) * r * k * 0.92;
     out.y += Math.cos(17 * a) * 0.008 * v * front;
+    if (Math.sin(a) > 0) out.y += 0.185 * v ** 6 * Math.sin(a) * bump(out.x - PARTING, 0.07);
   });
 }
-
-const bump = (d, w) => Math.exp(-(d * d) / (w * w));
 
 export function buildSaraswati(p, { mobile = false } = {}) {
   const S = sculptor(p, { fine: mobile ? 0.72 : 1, rough: mobile ? 1.25 : 1 });
@@ -145,39 +147,93 @@ export function buildSaraswati(p, { mobile = false } = {}) {
   bangle([0, 0.55, 0], [0, 1, 0], 0.355, 0.018, GOLD);
   beads(Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) * 0.4, 0.59, Math.sin((i / 12) * Math.PI) * 0.32]), 40, 0.012, GOLD);
   const cloth = { ripple: 0.034, folds: 11, seg: 40, sides: 120 };
-  const cuff = { seg: 10, sides: 60, shade: null };
-  tube([[-0.13, 0.68, -0.04], [-0.12, 0.7, 0.16], [-0.06, 0.685, 0.35]], [0.15, 0.15, 0.137], CREAM, cloth);
-  const pleat = (c, at, n, u) => {
+  tube([[0.13, 0.68, -0.04], [0.14, 0.7, 0.16], [0.09, 0.66, 0.35]], [0.15, 0.145, 0.125], CREAM, cloth);
+  tube([[-0.13, 0.69, -0.04], [-0.11, 0.7, 0.16], [-0.04, 0.68, 0.34]], [0.15, 0.15, 0.14], CREAM, cloth);
+  const [olive, teal] = ['#8f9a62', '#16463f'].map(tint);
+  const green = tint(GREEN);
+  const PETALS = 23;
+  // The hem is worked finer, for its painted edge
+  [[0, 0.843, 34, 238], [0.838, 1, 44, 476]].forEach(([from, to, rows, columns]) => put(fall(from, to, rows, columns), CREAM, { shade: (c, at, n, u, t) => {
+    const v = mix(from, to, t);
     // Dark between the pleats, straw-coloured along their crests
     const crest = Math.cos(17 * u * Math.PI * 2 + 0.4);
+    // The hem: a row of petals standing on dark green, and a green edge down the open side
+    const across = ((u * PETALS) % 1) * 2 - 1;
+    const low = (v - 0.855) / 0.145;
+    const petal = low - 0.42 * (1 - Math.sqrt(1 - across * across));
+    if (petal > 0) {
+      const inside = low + 0.36 * Math.abs(across) ** 2.4 < 0.78;
+      c.copy(inside ? olive : teal).lerp(green, inside ? 0.75 * bump(petal, 0.13) + 0.35 * low : 0.25);
+      c.multiplyScalar(0.8 + 0.22 * crest);
+      return;
+    }
     c.lerp(shadow, 0.62 * clamp01(-crest * 0.8 + 0.1) + 0.2 * clamp01(-n.z)).lerp(straw, 0.8 * clamp01(crest * 3 - 1.9));
-  };
-  const border = (c, at, n, u, v) => {
-    c.multiplyScalar(0.62 + 0.42 * clamp01(Math.cos(17 * u * Math.PI * 2 + 0.4) + 0.5));
-    if (Math.abs(((u * 51) % 1) - 0.5) + Math.abs(v - 0.5) < 0.27) c.set(GOLD);
-  };
-  put(fall(0, 0.86), CREAM, { shade: pleat });
-  put(fall(0.86, 0.885), GOLD);
-  put(fall(0.885, 0.975), GREEN, { shade: border });
-  put(fall(0.975, 1), GOLD);
-  put(fall(0.79, 0.8), GOLD);
-  tube([[0.17, 0.69, -0.04], [0.12, 0.735, 0.17], [-0.015, 0.76, 0.4]], [0.15, 0.145, 0.118], CREAM, cloth);
-  tube([[-0.02, 0.757, 0.405], [0.1, 0.7, 0.445], [0.225, 0.62, 0.45]], [0.118, 0.106, 0.092], CREAM, cloth);
-  tube([[0.222, 0.622, 0.45], [0.234, 0.614, 0.4505]], [0.0955, 0.0955], GOLD, cuff);
-  tube([[0.24, 0.61, 0.4505], [0.268, 0.592, 0.452]], [0.0945, 0.0935], GREEN, cuff);
-  tube([[0.274, 0.588, 0.4525], [0.282, 0.583, 0.453]], [0.0935, 0.0925], GOLD, cuff);
-  // The loose end of the sari, hanging beside the knee
-  for (let i = 0; i < 5; i += 1) {
-    const d = i * 0.02;
-    tube([[0.2 + d * 0.4, 0.66, 0.24 + d], [0.21 + d * 0.5, 0.5, 0.33 + d * 0.7], [0.215 + d * 0.6, 0.3, 0.35 + d * 0.6], [0.21 + d * 0.9, 0.12, 0.345 + d * 0.5]], [0.02, 0.021, 0.022, 0.024], [GREEN, '#3a8060', GREEN, '#3a8060', GOLD][i], { seg: 20, sides: 10 });
-  }
+    if (Math.abs(u - 0.415 - 0.02 * v) < 0.017) c.copy(green).multiplyScalar(0.82 + 0.25 * crest);
+  } }));
 
-  // Feet: heel, instep and toes, with anklets
-  const foot = (ankle, more) => S.foot(ankle, { skin: SKIN, shade: flesh, alta: '#cf4a35', size: 0.235, ...more });
-  foot([0.015, 0.075, 0.475], { toward: [0.1, 0, 1] });
-  tube([[0.27, 0.59, 0.4525], [0.33, 0.556, 0.46], [0.385, 0.524, 0.468]], [0.05, 0.036, 0.018], SKIN);
-  [[0.372, 0.531, 0.466, GOLD, 0.0305], [0.386, 0.523, 0.468, DEEP, 0.0295], [0.4, 0.515, 0.47, GOLD, 0.029]].forEach(([x, y, z, c, r]) => bangle([x, y, z], [0.85, -0.5, 0.13], r, 0.0052, c));
-  foot([0.448, 0.487, 0.478], { toward: [0.5, -0.55, 0.67], shin: [-0.85, 0.51, -0.13], left: true });
+  // The leg laid across: the sari hangs over it, longer below, with a thin green edge
+  const way = new THREE.CatmullRomCurve3([[-0.15, 0.7, 0.02], [-0.09, 0.752, 0.24], [0.02, 0.755, 0.385], [0.14, 0.7, 0.43], [0.262, 0.622, 0.452]].map(V), false, 'centripetal');
+  const [here, ahead, over, side] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const drape = (t, a, out, inner = 0) => {
+    way.getPoint(t, here);
+    way.getTangent(t, ahead);
+    over.set(0, 1, 0).addScaledVector(ahead, -ahead.y).normalize();
+    side.crossVectors(ahead, over); // towards us
+    const below = Math.max(0, -Math.sin(a));
+    const wave = Math.sin(t * 15 + 0.6) * 0.5 + Math.sin(t * 27) * 0.25;
+    const r = mix(0.148, 0.069, t ** 1.1) - inner;
+    // Folds sag along the leg like hammocks
+    const fold = Math.sin(a * 9 + 7 * t * (1 - 0.5 * Math.cos(a))) * (0.0065 - 0.003 * t) * (inner ? 0.4 : 1);
+    const hang = inner ? 0 : (0.04 + 0.012 * wave) * below ** 7;
+    out.copy(here).addScaledVector(side, Math.cos(a) * (r + fold) * (1 - 0.35 * below ** 5)).addScaledVector(over, Math.sin(a) * (r + fold + hang));
+    // The end is cut aslant and waves a little
+    if (t > 0.8) out.addScaledVector(ahead, ((t - 0.8) / 0.2) * (0.007 * Math.sin(a * 3 + 0.5) + 0.012 * Math.cos(a) + 0.008 * Math.sin(a)));
+  };
+  put(skin(S.count(110), S.count(170), (u, a, out) => drape(u, a, out)), CREAM, { shade: (c, at, n, u, v) => {
+    const a = u * Math.PI * 2;
+    const line = Math.sin(a * 9 + 7 * v * (1 - 0.5 * Math.cos(a)));
+    c.lerp(shadow, 0.55 * clamp01(-line * 0.75 + 0.05) + 0.25 * clamp01(-n.y)).lerp(straw, 0.75 * clamp01(line * 2.6 - 1.5));
+    const edge = Math.max((v - 0.945) / 0.03, (0.21 - Math.abs(a - Math.PI * 1.5)) / 0.04);
+    if (edge > 0) c.copy(green).multiplyScalar(0.72 + 0.4 * clamp01(n.y * 0.5 + n.z * 0.6));
+  } });
+  // Its inside, seen in the opening
+  put(skin(S.count(14), S.count(60), (u, a, out) => drape(1 - u * 0.25, a, out, 0.003 + u * 0.05)), FOLD, { shade: (c, at, n, u, v) => c.lerp(shadow, 0.35 + 0.65 * v).multiplyScalar(1 - 0.6 * v) });
+
+  // --- Feet, after the photographs: broad, the toes short and side by side, deep orange towards
+  // their tips; a wide gold anklet set with blue stones, and rings on two toes
+  const warm = airbrush('#b23a1a', 0.62, '#ffc48c');
+  const anklet = (at, dir, r) => {
+    const z = V(dir).normalize();
+    const x = new THREE.Vector3(0, 0, 1).addScaledVector(z, -z.z).normalize(); // the side we see
+    const y = new THREE.Vector3().crossVectors(z, x);
+    const place = (a, up, out) => V(at).addScaledVector(z, up).addScaledVector(x, Math.cos(a) * out).addScaledVector(y, Math.sin(a) * out);
+    const band = (low, high, grow, colour) => put(skin(S.count(12), S.count(48), (u, a, out) => {
+      const q = u * Math.PI * 2;
+      out.copy(place(a, mix(low, high, 0.5 - 0.5 * Math.cos(q)), r + (Math.sin(q) > 0 ? grow * Math.sin(q) ** 0.6 : -0.002)));
+    }), colour);
+    band(-0.0105, 0.0105, 0.0045, GOLD);
+    band(-0.0135, -0.0098, 0.0058, HAIR);
+    band(0.0095, 0.0135, 0.0062, DEEP);
+    for (let i = -3; i <= 3; i += 1) {
+      const a = i * 0.36;
+      const out = place(a, 0, 1).sub(V(at)).toArray();
+      S.gem(place(a, 0, r + 0.0045).toArray(), out, i % 2 ? 0.0042 : 0.0056, i % 2 ? '#b3262a' : '#2a62b8', GOLD, { tall: 1.1 });
+    }
+  };
+  const foot = (ankle, more) => {
+    const world = S.foot(ankle, { skin: '#e98f55', shade: warm, alta: '#d2452c', nail: '#b81f24', even: true, ...more });
+    const turn = (v) => V(v).transformDirection(world).toArray();
+    // Rings on the second and the third toe
+    [[0.0375, 0.672, 0.0395], [-0.032, 0.652, 0.037]].forEach(([x, z, r]) => bangle(V([x * more.wide, 0.069, z]).applyMatrix4(world).toArray(), turn([0, -0.12, 1]), r * more.size * 1.17, 0.0023, GOLD));
+    return world;
+  };
+  // The one on the stone, coming out where the hem parts
+  foot([0.06, 0.104, 0.495], { toward: [0.24, -0.33, 0.91], shin: [-0.1, 0.8, -0.6], top: [0, 0.95, 0.3], left: true, size: 0.225, wide: 1.2, leg: 1.25 });
+  anklet([0.059, 0.119, 0.486], [-0.1, 0.8, -0.6], 0.0355);
+  // The one laid across, its back turned to us
+  tube([[0.17, 0.685, 0.44], [0.25, 0.63, 0.453], [0.316, 0.578, 0.464]], [0.052, 0.0485, 0.0395], '#e98f55', { shade: warm, seg: 40, sides: 40 });
+  foot([0.356, 0.543, 0.47], { toward: [0.56, -0.7, 0.44], shin: [-0.75, 0.65, -0.1], top: [-0.28, 0.33, 0.9], size: 0.215, wide: 1.25, leg: 1.3 });
+  anklet([0.342, 0.556, 0.468], [-0.75, 0.65, -0.1], 0.0405);
 
   // --- Body, blouse, the end of the sari over the shoulder, necklaces and belt
   p.lathe([[0.178, 0.68], [0.155, 0.76], [0.138, 0.83], [0.142, 0.89], [0.155, 0.93]], 0, 0, 0, SKIN, { scale: [1, 1, 0.78], seg: 48, shade: flesh });

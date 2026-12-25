@@ -581,7 +581,7 @@ export function createBird({ track, mobile }) {
     const up = new THREE.Mesh(lidUp, lidMat);
     const down = new THREE.Mesh(lidDown, lidMat);
     eye.add(up, down);
-    lids.push([up, down]);
+    lids.push([up, down, cornea, glint, spark]);
     head.add(eye);
     eyes.push(eye);
   });
@@ -693,7 +693,7 @@ export function createBird({ track, mobile }) {
   /*
    * open, phase, amp, tuck, fan, twist: see ./wings.js. pitch: 0 standing ..
    * 1 flying. reach: 1 stretches the feet out for a landing. blink: 0 open ..
-   * 1 shut. crouch: sinks onto the legs. wag: flicks the tail. sing: opens the beak.
+   * 1 shut. wink: the same for its left eye alone. crouch: sinks onto the legs. wag: flicks the tail. sing: opens the beak.
    */
   const pose = ({
     open = 0,
@@ -706,6 +706,7 @@ export function createBird({ track, mobile }) {
     nod = 0,
     tilt = 0,
     blink = 0,
+    wink = 0,
     crouch = 0,
     puff = 0,
     fan = 0,
@@ -731,9 +732,11 @@ export function createBird({ track, mobile }) {
     neck.position.set(0, 0.59 - crouch * 0.03 + puff * 0.008 + sleek * 0.085 - beat.heave * 0.02, 0.03);
 
     jaw.rotation.x = sing * 0.5;
-    lids.forEach(([up, down]) => {
-      up.rotation.x = lerp(-1.2, 0.62, blink);
-      down.rotation.x = lerp(1.25, 0.42, blink);
+    lids.forEach(([up, down, ...shine], side) => {
+      const shut = Math.max(blink, side ? wink : wink * 0.16); // the other eye smiles along
+      up.rotation.x = lerp(-1.2, 0.62, shut);
+      down.rotation.x = lerp(1.25, 0.42, shut);
+      shine.forEach((part) => (part.visible = shut < 0.45));
     });
     flameMat.opacity = flame;
     corneaMat.opacity = cornea * (1 - blink);

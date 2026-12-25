@@ -240,8 +240,8 @@ export function buildDeepam({ std, track }) {
     const kit = sculptor(p, { fine: 1.5 });
     const bloom = (x, y, z, r, c) => [[1.05, 0, 0.5], [0.8, 0.34, 0.5], [0.5, 0.6, 0.55]].forEach(([size, up, flat], i) => kit.flower([x, y + r * up, z], r * size, c, { turn: x * 9 + i * 0.7, flat }));
     const tones = ['#f39a1d', '#f7bd2f', '#e5651a'];
-    // Laid at her feet and round the lamp
-    [[-0.27, 0.16, 0.036, 0], [-0.33, 0.1, 0.03, 1], [-0.2, 0.19, 0.028, 2], [-0.52, 0.15, 0.034, 1], [-0.6, 0.12, 0.03, 0], [-0.98, 0.14, 0.034, 0], [-1.05, 0.1, 0.03, 2], [0.27, 0.15, 0.03, 0], [0.58, 0.13, 0.032, 1]].forEach(([x, z, r, c]) => bloom(x, r * 0.6, z, r, tones[c]));
+    // Laid beside her foot, never on it, and round the lamp
+    [[-0.49, 0.17, 0.036, 0], [-0.55, 0.11, 0.03, 1], [-0.12, 0.18, 0.028, 2], [-0.68, 0.15, 0.034, 1], [-0.76, 0.12, 0.03, 0], [-0.98, 0.14, 0.034, 0], [-1.05, 0.1, 0.03, 2], [0.27, 0.15, 0.03, 0], [0.58, 0.13, 0.032, 1]].forEach(([x, z, r, c]) => bloom(x, r * 0.6, z, r, tones[c]));
     for (let i = 0; i < 44; i += 1) p.ball(0.017, 0.003, 0.01, rand(-1.4, 0.6), 0.004, rand(0.02, 0.2), ['#f7bd2f', '#e5651a', '#c2321d', '#fbe3c0'][i % 4], { rot: [rand(-0.2, 0.2), rand(0, 3), 0], seg: 7, rings: 4 });
     add(p.merge(), bounce(std({ vertexColors: true }), 0.7), false, group);
   }

@@ -211,6 +211,8 @@ export function handForm({ curl = 0.1, spread = 1, full = 1, cell = 0.0027 } = {
 /*
  * A foot, 1 from heel to toe: the sole on y = 0, toes along +z, the big toe on +x,
  * the ankle joint at (0, 0.3, 0). bend: how far the leg leans back from upright.
+ * leg: how full the ankle and the shin are. even: the straight, full toes of a painted
+ * idol, nearly in one line, instead of those of a walking foot.
  */
 const TOES = [
   [[0.122, 0.064, 0.53], [0.13, 0.058, 0.66], [0.126, 0.049, 0.752], [0.05, 0.049, 0.045]],
@@ -219,16 +221,27 @@ const TOES = [
   [[-0.082, 0.055, 0.49], [-0.085, 0.063, 0.562], [-0.083, 0.043, 0.62], [-0.079, 0.031, 0.655], [0.0295, 0.028, 0.026, 0.0255]],
   [[-0.137, 0.05, 0.43], [-0.141, 0.055, 0.498], [-0.138, 0.039, 0.55], [-0.132, 0.029, 0.58], [0.029, 0.0275, 0.0255, 0.0245]],
 ];
-export function footForm({ bend = 0, wide = 1, cell = 0.012 } = {}) {
+// Side by side from the ball to the tip: [x at the ball, z, x at the tip, z, radius]
+const EVEN = [
+  [0.116, 0.565, 0.126, 0.765, 0.0585],
+  [0.036, 0.6, 0.0395, 0.768, 0.0395],
+  [-0.033, 0.585, -0.031, 0.742, 0.037],
+  [-0.095, 0.545, -0.095, 0.7, 0.035],
+  [-0.15, 0.49, -0.152, 0.645, 0.034],
+].map(([x0, z0, x1, z1, r], i) => {
+  const at = (t, y) => [mix(x0, x1, t), y, mix(z0, z1, t)];
+  return [at(0, 0.078), at(0.42, 0.075), at(0.76, 0.06), at(1, r * 1.02), [r * 0.98, r, r * (i ? 1.02 : 1.05), r * 0.9]];
+});
+export function footForm({ bend = 0, wide = 1, leg = 1, even = false, cell = 0.012 } = {}) {
   // The leg turns about the ankle
   const lean = ([x, y, z], share = 1) => {
     const [c, s] = [Math.cos(bend * share), Math.sin(bend * share)];
     return [x, 0.3 + (y - 0.3) * c - z * s, z * c - (y - 0.3) * s];
   };
   const palm = [
-    [...lean([0, 0.78, -0.035]), ...lean([0, 0.45, -0.028]), 0.104, 0.092],
-    [...lean([0, 0.45, -0.028]), ...lean([0, 0.32, -0.005], 0.5), 0.092, 0.098],
-    [...lean([0, 0.32, -0.005], 0.5), 0, 0.2, 0.04, 0.098, 0.098],
+    [...lean([0, 0.78, -0.035]), ...lean([0, 0.45, -0.028]), 0.104 * leg, 0.092 * leg],
+    [...lean([0, 0.45, -0.028]), ...lean([0, 0.32, -0.005], 0.5), 0.092 * leg, 0.098 * mix(1, leg, 0.5)],
+    [...lean([0, 0.32, -0.005], 0.5), 0, 0.2, 0.04, 0.098 * mix(1, leg, 0.5), 0.098],
     // The cord behind the ankle, and the heel
     [...lean([0, 0.5, -0.075], 0.9), 0, 0.12, -0.105, 0.05, 0.076],
     [0, 0.09, -0.118, 0, 0.088, -0.03, 0.09, 0.086],
@@ -244,7 +257,7 @@ export function footForm({ bend = 0, wide = 1, cell = 0.012 } = {}) {
     [0.078, 0.33, 0.0, 0.074, 0.3, 0.005, 0.036, 0.034],
     [-0.08, 0.292, -0.026, -0.074, 0.262, -0.024, 0.034, 0.032],
   ];
-  const digits = TOES.map((row) => {
+  const digits = (even ? EVEN : TOES).map((row) => {
     const radii = row[row.length - 1];
     return row.slice(1, -1).map((to, i) => [...row[i], ...to, radii[i], radii[i + 1]]);
   });
