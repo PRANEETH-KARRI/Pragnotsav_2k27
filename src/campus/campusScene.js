@@ -3090,8 +3090,10 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
   // reached by the roads. Every flight ends alike: the sparrow rises to the middle
   // of the picture, turns to us and opens its wings, and the title screen falls over it.
   // way: the camera, [time, x, y, z]; it looks where it goes, until it turns to its seat
+  // aside: the bird goes up right (1) or left (-1) of the name over the doors, not across it
   // seat: how it stands at the end [yaw, pitch, lens]; open: when the wings open; lamp: over the doors
   const byWalk = (side, z, late) => ({
+    aside: -side,
     open: 4.15 + late,
     turn: side * 0.13,
     way: [
@@ -3116,6 +3118,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     chemical: byWalk(1, -126.5, 1.3),
     eee: byWalk(-1, -126.5, 1.3),
     mech: {
+      aside: 1,
       open: 5.7,
       way: [[2.85, 0, 5.2, -46.5], [3.5, 0, 6.4, -75], [4.2, 0, 6, -110], [4.85, 0, 5, -141], [5.45, 0, 4.4, -158], [7.4, 0, 4.2, -162]],
       seat: [0, 0.13, 54],
@@ -3174,7 +3177,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     [1.8, 0.1, 3.35, -21.3],
   ];
   // The whole way of one tour for this screen: a row for the camera and one for the bird every tenth of a second
-  const layTour = ({ way: via, seat, open, turn = 0, rush = 0 }) => {
+  const layTour = ({ way: via, seat, open, turn = 0, rush = 0, aside = 0 }) => {
     const path = [...OUT_EYE.map((row) => row.slice(0, 4)), [2.35, 0.1, 4.2, -33], ...via];
     const end = path[path.length - 1][0];
     const spot = (t) => along(path, Math.min(t, end), []).slice(1);
@@ -3225,9 +3228,17 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     };
     const rowAt = (t) => along(seen, Math.min(t, last[0]), []);
     const put = (t, ...where) => bird.push([t, ...place([0, ...rowAt(t).slice(1)], ...where).toArray()]);
-    put(open - 0.62, 0.1, -0.42, 1.5); // low before the doors
-    put(open - 0.3, 0.03, -0.2, 0.7);
-    put(open + 0.1, 0, 0.2, 0.05); // up into the middle
+    if (aside) { // up beside the name, so it can be read
+      const right = Math.min(0.57 * aspect, 0.62) * aside;
+      put(open - 0.8, right * 0.45, -0.16, -0.5);
+      put(open - 0.45, right, 0.02, -0.3);
+      put(open - 0.14, right * 0.76, 0.2, 0);
+      put(open + 0.16, 0, 0.26, 0.02);
+    } else {
+      put(open - 0.62, 0.1, -0.42, 1.5); // low before the doors
+      put(open - 0.3, 0.03, -0.2, 0.7);
+      put(open + 0.1, 0, 0.2, 0.05); // up into the middle
+    }
     for (let t = open + 0.4; t < last[0]; t += 0.3) put(t, 0, 0.24, 0);
     put(last[0], 0, 0.24, 0);
     return { eye: [[0, 0, 0, 0, 0, 0, 0], ...OUT_EYE.map((row) => [...row]), ...seen], bird };

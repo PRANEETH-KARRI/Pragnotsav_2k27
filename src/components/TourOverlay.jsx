@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
+import FilmSoundButton from './FilmSoundButton';
 
 /*
- * Over the film while the sparrow flies to a department or home: a way to skip it, and the
+ * Over the film while the sparrow flies to a department or home: ways to mute and skip it, and the
  * logo of the department, which comes up under the bird on the colours it spreads.
  * At the end the title screen falls over it (PageTransition), see App.jsx.
  */
 const DARK_LOGOS = ['chemical']; // these need light behind them, the others shade
 
-export default function TourOverlay({ tour, dept, onSkip }) {
+export default function TourOverlay({ tour, dept, soundOn, onToggleSound, onSkip }) {
   const skipRef = useRef(null);
   useEffect(() => {
     skipRef.current?.focus({ preventScroll: true });
@@ -28,6 +29,7 @@ export default function TourOverlay({ tour, dept, onSkip }) {
           <img src={dept.logo} alt="" />
         </div>
       )}
+      <FilmSoundButton on={soundOn} onToggle={onToggleSound} />
       {tour.phase === 'fly' && (
         <button ref={skipRef} type="button" className="intro__skip tour__skip" onClick={onSkip}>
           Skip

@@ -129,6 +129,17 @@ export async function fetchSiteContent() {
   };
 }
 
+/* Only the kill switch: visitors ask for it each time they come back to the tab */
+export async function fetchSiteControl() {
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from('fest_content')
+    .select('siteControl:payload->siteControl')
+    .eq('id', CONTENT_ROW_ID)
+    .maybeSingle();
+  return data?.siteControl ?? null;
+}
+
 /**
  * Save fest content snapshot to Supabase `fest_content` table.
  */

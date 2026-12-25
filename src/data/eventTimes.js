@@ -1,0 +1,73 @@
+/*
+ * When an event takes place. Its day and slot are the ones at the fest; the day can be both
+ * ('Day 01 & Day 02'). An event can also hold rounds before the fest
+ * (rounds: [{ name, date: '2027-01-03', time, venue }]); then the one at the fest is its final
+ * round. An event with the day BEFORE_FEST is not at the fest at all: its rounds are all there is.
+ *
+ * The schedule, the planner and the department pages all ask here, so they always agree.
+ */
+export const BEFORE_FEST = 'Before the fest';
+export const NOT_FIXED = 'To be announced';
+
+const PARTS_OF_DAY = { morning: 9 * 60, forenoon: 9 * 60, afternoon: 14 * 60, evening: 17 * 60 };
+
+export function timeToMinutes(text) {
+  const words = String(text || '').toLowerCase();
+  const match = words.match(/(\d{1,2}):(\d{2})\s*(am|pm)/);
+  if (match) return ((parseInt(match[1], 10) % 12) + (match[3] === 'pm' ? 12 : 0)) * 60 + parseInt(match[2], 10);
+  const part = Object.keys(PARTS_OF_DAY).find((name) => words.includes(name));
+  return part ? PARTS_OF_DAY[part] : 0;
+}
+
+const midnight = (date) => new Date(`${date}T00:00`);
+
+export const onlyEarly = (ev) => ev.day === BEFORE_FEST;
+
+/* The rounds before the fest, in order, those without a date last */
+export function earlyRounds(ev) {
+  const list = ev.rounds?.length ? ev.rounds : onlyEarly(ev) ? [{}] : [];
+  // The one date of an event that is not at the fest is the event itself, not a round of it
+  const single = onlyEarly(ev) && list.length === 1;
+  return list
+    .map((round, index) => {
+      const day = round.date
+        ? midnight(round.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+        : 'Date to be announced';
+      return {
+        name: round.name || (single ? '' : `Round ${index + 1}`),
+        venue: round.venue || '',
+        when: [day, round.time].filter(Boolean).join(', '),
+        order: round.date ? midnight(round.date).getTime() / 60000 + timeToMinutes(round.time) : Number.MAX_SAFE_INTEGER,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+/* The days of the fest it is on, of the labels given */
+const festDays = (ev, labels) => labels.filter((label) => ev.day?.includes(label));
+
+/* Every tab it belongs under: before the fest, its days, or not fixed yet */
+export function tabsOf(ev, labels) {
+  const tabs = earlyRounds(ev).length ? [BEFORE_FEST] : [];
+  if (onlyEarly(ev)) return tabs;
+  const days = festDays(ev, labels);
+  return [...tabs, ...(days.length ? days : [NOT_FIXED])];
+}
+
+/* The slot at the fest, in words */
+export const festSlot = (ev) =>
+  ev.slot || (ev.day ? `${ev.day}, time to be announced` : 'Day and time to be announced');
+
+/* Its time alone, for a list that is already sorted by day; order puts the open ones last */
+export function festTime(ev) {
+  const time = ev.slot?.includes(',') ? ev.slot.split(',')[1].trim() : ev.slot;
+  if (time) return { time, order: timeToMinutes(time) };
+  return { time: ev.day ? 'Time to be announced' : 'Day and time to be announced', order: 24 * 60 };
+}
+
+export const venueOf = (ev, dept) => ev.venue || dept.venue;
+
+export const countEvents = (departments) => departments.reduce((sum, dept) => sum + dept.events.length, 0);
+
+export const roundsNote = (dates) =>
+  `Some events, or their first rounds, are held before the fest. The finals are on the fest days, ${dates}.`;

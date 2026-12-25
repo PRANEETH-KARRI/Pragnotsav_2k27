@@ -9,11 +9,9 @@ import {
 } from 'react';
 import {
   DEPARTMENT_FESTS,
-  FEST_EXPERIENCES,
   FEST_FAQS,
   FEST_META,
   SCHEDULE_DAYS,
-  SILVER_JUBILEE_STATS,
   SOCIAL_LINKS,
   SPONSORS,
 } from '../data/festData';
@@ -23,11 +21,64 @@ import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
 import { SECTION_CARDS } from '../data/sectionCards';
 import {
   fetchSiteContent,
+  fetchSiteControl,
   isSupabaseConfigured,
   saveSiteContent,
 } from '../lib/supabaseClient';
 
 const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v9';
+
+// What a department publishes itself, on its poster or website
+const PUBLISHED = [
+  'studentCoordinators',
+  'facultyCoordinators',
+  'totalPrize',
+  'shortDesc',
+  'venue',
+  'email',
+  'instagram',
+  'registerUrl',
+  'registerNote',
+  'websiteUrl',
+  'fromPoster',
+];
+
+// Sample texts that do not match the programme any more: a saved copy that has one gets the new text
+const OLD_TEXTS = [
+  'INR 6,00,000+',
+  '"Competitions"',
+  '"value":12000',
+  "Each fest page lists its desk's email.",
+];
+const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title' };
+
+// Sample competitions from before the departments published theirs
+const OLD_EVENTS = [
+  'CodeSprint 24H Hackathon',
+  'AlgoArena Competitive Programming',
+  'UI/UX Craft Studio',
+  'Systems & Research Paper Expo',
+  'Silver Jubilee Predictive Datathon',
+  'VoltQuest Technical Quiz',
+  'Executive BI Dashboard Duel',
+  'SQL & Data Pipeline Race',
+  'Empirical Data Storytelling',
+  'Smart Grid & EV Architecture',
+  'PLC & Industrial Automation Sprint',
+  'Power Electronics Hardware Build',
+  'All-Terrain RC Rally & Torque Track',
+  'CAD/CAM Precision Modeling',
+  'Aero-Glider & Propulsion Test',
+  'Lathe & Assembly Fabrication',
+  'Zero-Day Capture The Flag',
+  'Full-Stack Rapid Buildathon',
+  'Cloud & DevOps Architecture Sprint',
+  'Product Strategy & Tech Debate',
+  'Agentic AI & LLM Hackathon',
+  'Computer Vision Detection Arena',
+  'Neural Optimization Sprint',
+  'AI Safety & Research Colloquium',
+];
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>
@@ -44,9 +95,12 @@ function buildMockContent() {
         ...dept,
         hod: { ...dept.hod },
         facultyMembers: dept.facultyMembers.map((member) => ({ ...member })),
+        facultyCoordinators: (dept.facultyCoordinators || []).map((person) => ({ ...person })),
+        studentCoordinators: (dept.studentCoordinators || []).map((person) => ({ ...person })),
         events: dept.events.map((ev) => ({
           ...ev,
           rules: [...ev.rules],
+          rounds: (ev.rounds || []).map((round) => ({ ...round })),
         })),
       }))
     ),
@@ -54,10 +108,8 @@ function buildMockContent() {
       ...day,
       items: day.items.map((item) => ({ ...item })),
     })),
-    experiences: FEST_EXPERIENCES.map((exp) => ({ ...exp })),
     sponsors: SPONSORS.map((sponsor) => ({ ...sponsor })),
     faqs: FEST_FAQS.map((faq) => ({ ...faq })),
-    legacyStats: SILVER_JUBILEE_STATS.map((stat) => ({ ...stat })),
     homeStats: HOME_STATS.map((stat) => ({ ...stat })),
     festGallery: FEST_GALLERY.map((photo) => ({ ...photo })),
     deptGalleries: Object.fromEntries(
@@ -99,6 +151,19 @@ function mergeContentSnapshot(base, saved) {
           // How a logo is framed depends on the artwork file, never on saved data
           next.logoTone = def.logoTone;
           next.logoWide = def.logoWide;
+          // The posters are files of the site too
+          next.poster = def.poster;
+          // A copy saved before the department published its details gets them once; from the
+          // next save on, what Sys Admin keeps or removes counts
+          if (def.fromPoster && item.fromPoster !== def.fromPoster) {
+            for (const field of PUBLISHED) next[field] = def[field];
+            const known = new Set([...OLD_EVENTS, ...def.events.map((ev) => ev.title)]);
+            // Events added in Sys Admin stay. One with nothing but a name came from a poster
+            const added = (item.events || []).filter((ev) => !known.has(ev.title) && (ev.day || ev.slot || ev.format));
+            next.events = [...def.events, ...added];
+          }
+          // An introduction saved before the year stood in it
+          if (item.shortDesc === def.shortDesc.replace(' 2K27', '')) next.shortDesc = def.shortDesc;
           return next;
         })
       );
@@ -117,7 +182,13 @@ function mergeContentSnapshot(base, saved) {
       }
       merged.deptGalleries = mergedGalleries;
     } else if (Array.isArray(base[key]) && Array.isArray(saved[key])) {
-      merged[key] = saved[key];
+      const by = SAME_BY[key];
+      merged[key] = by
+        ? saved[key].map((item) => {
+            const text = JSON.stringify(item);
+            return (OLD_TEXTS.some((old) => text.includes(old)) && base[key].find((now) => now[by] === item[by])) || item;
+          })
+        : saved[key];
     }
   }
   return merged;
@@ -206,12 +277,9 @@ export function ContentProvider({ children }) {
     if (!isSupabaseConfigured) return undefined;
     const onVisible = async () => {
       if (document.visibilityState !== 'visible') return;
-      const res = await fetchSiteContent();
-      if (res.status !== 'connected' || !res.payload?.siteControl) return;
-      setContent((prev) => ({
-        ...prev,
-        siteControl: { ...prev.siteControl, ...res.payload.siteControl },
-      }));
+      const control = await fetchSiteControl();
+      if (!control) return;
+      setContent((prev) => ({ ...prev, siteControl: { ...prev.siteControl, ...control } }));
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);

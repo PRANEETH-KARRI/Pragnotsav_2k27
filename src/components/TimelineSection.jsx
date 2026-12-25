@@ -9,17 +9,26 @@ import {
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import {
+  BEFORE_FEST,
+  countEvents,
+  earlyRounds,
+  festTime,
+  NOT_FIXED,
+  onlyEarly,
+  roundsNote,
+  tabsOf,
+  timeToMinutes,
+  venueOf,
+} from '../data/eventTimes';
 
-function parseTimeToMinutes(timeStr) {
-  const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-  if (!match) return 0;
-  let hours = parseInt(match[1], 10);
-  const minutes = parseInt(match[2], 10);
-  const period = match[3].toUpperCase();
-  if (period === 'PM' && hours !== 12) hours += 12;
-  if (period === 'AM' && hours === 12) hours = 0;
-  return hours * 60 + minutes;
-}
+// The tabs for rounds before the fest, and for events whose day is not fixed yet
+const EARLY = 'early';
+const LATER = 'later';
+
+// An event with two rounds before the fest is still one event
+const eventsIn = (entries) => new Set(entries.map((entry) => entry.saveKey || entry.id)).size;
+const inWords = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export default function TimelineSection({
   savedEvents,
@@ -27,7 +36,7 @@ export default function TimelineSection({
   onOpenBranchPage,
 }) {
   const { content } = useContent();
-  const { departments, scheduleDays } = content;
+  const { meta, departments, scheduleDays } = content;
   const [selectedDay, setSelectedDay] = useState(
     () => scheduleDays[0]?.id || 'day1'
   );
@@ -44,15 +53,15 @@ export default function TimelineSection({
 
   const fullTimelineByDay = useMemo(() => {
     const days = scheduleDays.map((day) => ({ ...day, entries: [] }));
+    const early = { id: EARLY, label: BEFORE_FEST, entries: [] };
+    const later = { id: LATER, label: NOT_FIXED, entries: [] };
 
     days.forEach((day) => {
       (day.items || []).forEach((item) => {
         day.entries.push({
           id: `general::${day.id}::${item.time}::${item.title}`,
-          dayId: day.id,
-          dayLabel: day.label,
           time: item.time,
-          sortMinutes: parseTimeToMinutes(item.time),
+          sortMinutes: timeToMinutes(item.time),
           title: item.title,
           venue: item.venue,
           category: item.track,
@@ -67,37 +76,54 @@ export default function TimelineSection({
 
     departments.forEach((dept) => {
       dept.events.forEach((ev) => {
-        const dayObj = days.find((day) => day.label === ev.day) || days[0];
-        if (!dayObj) return;
-        const timePart = ev.slot.includes(',')
-          ? ev.slot.split(',')[1].trim()
-          : ev.slot;
-
-        dayObj.entries.push({
-          id: `${dept.id}::${ev.title}`,
-          dayId: dayObj.id,
-          dayLabel: dayObj.label,
-          time: timePart,
-          sortMinutes: parseTimeToMinutes(timePart),
+        const { time, order } = festTime(ev);
+        const saveKey = `${dept.id}::${ev.title}`;
+        const rounds = earlyRounds(ev);
+        const entry = {
+          saveKey,
           title: ev.title,
-          venue: dept.venue,
           category: ev.type,
           teamSize: ev.teamSize,
-          slot: ev.slot,
           prize: ev.prize,
           deptId: dept.id,
           deptCode: dept.deptCode,
           festName: dept.festName,
           accent: dept.accent,
           isDepartmentEvent: true,
-        });
+        };
+
+        rounds.forEach((round, index) =>
+          early.entries.push({
+            ...entry,
+            id: `${saveKey}::${index}`,
+            time: round.when,
+            sortMinutes: round.order,
+            venue: round.venue || venueOf(ev, dept),
+            stage: round.name,
+          })
+        );
+        if (onlyEarly(ev)) return;
+        const tabs = tabsOf(ev, days.map((day) => day.label));
+        [...days, later].filter((day) => tabs.includes(day.label)).forEach((day) =>
+          day.entries.push({
+            ...entry,
+            id: saveKey,
+            time,
+            sortMinutes: order,
+            venue: venueOf(ev, dept),
+            stage: rounds.length > 0 && 'Final round',
+          })
+        );
       });
     });
+
+    if (early.entries.length) days.unshift(early);
+    if (later.entries.length) days.push(later);
 
     days.forEach((day) => {
       day.entries.sort(
         (a, b) =>
-          a.sortMinutes - b.sortMinutes || a.deptCode.localeCompare(b.deptCode)
+          a.sortMinutes - b.sortMinutes || a.time.localeCompare(b.time) || a.deptCode.localeCompare(b.deptCode)
       );
     });
 
@@ -105,32 +131,42 @@ export default function TimelineSection({
   }, [departments, scheduleDays]);
 
   const matchesBranch = useCallback(
-    (entry) => {
-      if (selectedBranch === 'All Events') return true;
-      if (selectedBranch === 'Ceremonial & General') return !entry.isDepartmentEvent;
-      return entry.deptCode === selectedBranch;
+    (entry, branch = selectedBranch) => {
+      if (branch === 'All Events') return true;
+      if (branch === 'Ceremonial & General') return !entry.isDepartmentEvent;
+      return entry.deptCode === branch;
     },
     [selectedBranch]
   );
+
+  // Choosing a department with nothing on the open day goes to the first tab where it has something
+  const chooseBranch = (branch) => {
+    setSelectedBranch(branch);
+    const has = (day) => day.entries.some((entry) => matchesBranch(entry, branch));
+    if (has(activeDay)) return;
+    const next = fullTimelineByDay.find(has);
+    if (next) setSelectedDay(next.id);
+  };
 
   const dayTabs = useMemo(
     () =>
       fullTimelineByDay.map((day) => ({
         id: day.id,
         label: day.label,
-        date: day.date,
-        weekday: new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' }),
-        count: day.entries.filter(matchesBranch).length,
+        when: day.date
+          ? `${new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' })}, ${day.date.replace(', 2027', '')}`
+          : day.id === EARLY ? 'Events and early rounds' : 'Day not fixed yet',
+        count: eventsIn(day.entries.filter((entry) => matchesBranch(entry))),
       })),
     [fullTimelineByDay, matchesBranch]
   );
 
-  const activeDay = fullTimelineByDay.find((d) => d.id === selectedDay) || fullTimelineByDay[0];
+  const activeDay = fullTimelineByDay.find((d) => d.id === selectedDay) || fullTimelineByDay.find((d) => d.id !== EARLY);
 
   // Group the selected day's events by start time so each slot is shown once
   const slots = useMemo(() => {
     const groups = [];
-    activeDay.entries.filter(matchesBranch).forEach((entry) => {
+    activeDay.entries.filter((entry) => matchesBranch(entry)).forEach((entry) => {
       const last = groups[groups.length - 1];
       if (last && last.time === entry.time) {
         last.entries.push(entry);
@@ -141,7 +177,15 @@ export default function TimelineSection({
     return groups;
   }, [activeDay, matchesBranch]);
 
-  const visibleCount = slots.reduce((sum, slot) => sum + slot.entries.length, 0);
+  const visibleCount = eventsIn(slots.flatMap((slot) => slot.entries));
+
+  // The whole programme, each event counted once however many days or rounds it has
+  const eventTotal = countEvents(departments);
+  const ceremonyTotal = scheduleDays.reduce((sum, day) => sum + (day.items || []).length, 0);
+  const chosenTotal = {
+    'All Events': eventTotal + ceremonyTotal,
+    'Ceremonial & General': ceremonyTotal,
+  }[selectedBranch] ?? countEvents(departments.filter((dept) => dept.deptCode === selectedBranch));
 
   return (
     <section id="schedule" className="section section--surface">
@@ -151,8 +195,9 @@ export default function TimelineSection({
             <span className="section-pill">Two-day schedule</span>
             <h2 className="section-header__title">Event schedule</h2>
             <p className="section-header__sub">
-              Pick a day to see its ceremonies and competitions in time order.
-              Save events to your planner as you go.
+              The programme has {inWords(eventTotal, 'event')} from {departments.length} department fests
+              and {ceremonyTotal} ceremonies and shows. Pick a day to see them in time order and save
+              events to your planner as you go. {roundsNote(meta.dates)}
             </p>
           </div>
         </div>
@@ -163,16 +208,14 @@ export default function TimelineSection({
               key={tab.id}
               type="button"
               role="tab"
-              aria-selected={selectedDay === tab.id}
-              className={`day-tab ${selectedDay === tab.id ? 'is-active' : ''}`}
+              aria-selected={activeDay.id === tab.id}
+              className={`day-tab ${activeDay.id === tab.id ? 'is-active' : ''}`}
               onClick={() => setSelectedDay(tab.id)}
             >
               <span className="day-tab__label">{tab.label}</span>
-              <span className="day-tab__date">
-                {tab.weekday}, {tab.date.replace(', 2027', '')}
-              </span>
+              <span className="day-tab__date">{tab.when}</span>
               <span className="day-tab__count">
-                {tab.count} {tab.count === 1 ? 'event' : 'events'}
+                {inWords(tab.count, 'event')}
               </span>
             </button>
           ))}
@@ -193,21 +236,23 @@ export default function TimelineSection({
                 className={`pill-btn pill-btn--sm ${
                   selectedBranch === branch ? 'is-active' : ''
                 }`}
-                onClick={() => setSelectedBranch(branch)}
+                onClick={() => chooseBranch(branch)}
               >
                 {branch === 'Ceremonial & General' ? 'Ceremonies' : branch}
               </button>
             ))}
           </div>
           <span className="search-count">
-            {visibleCount} {visibleCount === 1 ? 'event' : 'events'} on {activeDay.label}
+            {inWords(visibleCount, 'event')}{' '}
+            {{ [LATER]: 'to be announced', [EARLY]: 'before the fest' }[activeDay.id] || `on ${activeDay.label}`}, {chosenTotal} in all{selectedBranch === 'All Events' && ' with the ceremonies'}
           </span>
         </div>
 
         {slots.length === 0 ? (
           <p className="timeline-empty">
-            No {selectedBranch} events on {activeDay.label}. Try another day or
-            filter.
+            {fullTimelineByDay.some((day) => day.entries.some((entry) => matchesBranch(entry)))
+              ? `No ${selectedBranch} events here. Try another day or filter.`
+              : `The ${selectedBranch} events will be announced soon.`}
           </p>
         ) : (
           <div className="timeline-rail" role="tabpanel" aria-label={`${activeDay.label} schedule`}>
@@ -222,7 +267,7 @@ export default function TimelineSection({
                   {slot.entries.map((entry) => {
                     const isSaved =
                       entry.isDepartmentEvent &&
-                      savedEvents.some((item) => item.key === entry.id);
+                      savedEvents.some((item) => item.key === entry.saveKey);
 
                     return (
                       <div
@@ -253,6 +298,7 @@ export default function TimelineSection({
                         </div>
 
                         <div className="timeline-badges">
+                          {entry.stage && <span className="timeline-general-pill">{entry.stage}</span>}
                           {entry.isDepartmentEvent ? (
                             <button
                               type="button"
@@ -267,7 +313,7 @@ export default function TimelineSection({
                           ) : (
                             <span className="timeline-general-pill">{entry.festName}</span>
                           )}
-                          {entry.category !== entry.festName && (
+                          {entry.category && entry.category !== entry.festName && (
                             <span className="timeline-type-tag">{entry.category}</span>
                           )}
                         </div>
@@ -281,18 +327,7 @@ export default function TimelineSection({
                               }`}
                               aria-pressed={isSaved}
                               onClick={() =>
-                                onToggleSaveEvent({
-                                  key: entry.id,
-                                  deptCode: entry.deptCode,
-                                  festName: entry.festName,
-                                  venue: entry.venue,
-                                  accent: entry.accent,
-                                  title: entry.title,
-                                  type: entry.category,
-                                  teamSize: entry.teamSize,
-                                  slot: entry.slot,
-                                  prize: entry.prize,
-                                })
+                                onToggleSaveEvent({ key: entry.saveKey, title: entry.title, deptCode: entry.deptCode })
                               }
                             >
                               {isSaved ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}

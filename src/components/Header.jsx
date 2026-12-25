@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bookmark, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import InstallButton from './InstallButton';
 import ThemeSwitcher from './ThemeSwitcher';
 
 const NAV_LINKS = [
@@ -8,13 +9,14 @@ const NAV_LINKS = [
   { id: 'rules', label: 'Rules' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'sponsors', label: 'Sponsors' },
-  { id: 'about', label: 'FAQ' },
+  { id: '/map', label: 'Map' }, // a page of its own
 ];
 
 export default function Header({
   savedCount,
-  onOpenItinerary,
+  onOpenPlanner,
   onNavigateHomeSection,
+  onOpenMap,
   themeMode,
   onChangeTheme,
   soundOn,
@@ -46,7 +48,8 @@ export default function Header({
   function handleNavClick(e, sectionId) {
     e.preventDefault();
     setMobileOpen(false);
-    onNavigateHomeSection(sectionId);
+    if (sectionId === '/map') onOpenMap();
+    else onNavigateHomeSection(sectionId);
   }
 
   return (
@@ -93,7 +96,7 @@ export default function Header({
           <button
             type="button"
             className="btn btn--dark-pill btn--sm planner-icon-btn"
-            onClick={onOpenItinerary}
+            onClick={onOpenPlanner}
             aria-label={`My Planner, ${savedCount} saved`}
             title={`My Planner (${savedCount})`}
           >
@@ -104,6 +107,7 @@ export default function Header({
               </span>
             )}
           </button>
+          <InstallButton />
           <a
             href="#departments"
             className="btn btn--fest-cta btn--sm header-explore-btn"

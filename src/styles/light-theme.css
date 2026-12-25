@@ -51,14 +51,8 @@
   color: #0f2f64;
 }
 
-[data-theme="light"] .experiences-strip {
+[data-theme="light"] .emblem-band {
   background: linear-gradient(180deg, #b9d0ee 0%, #cfdef2 100%);
-}
-
-[data-theme="light"] .experience-card {
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--exp-accent, #0369a1) 18%, #ffffff) 0%, #ffffff 60%);
-  border-color: color-mix(in srgb, var(--exp-accent, #0369a1) 34%, rgba(16, 48, 100, 0.2));
 }
 
 /* Cards: crisp edges and a tint, never bare white on pale */
@@ -88,21 +82,6 @@
 [data-theme="light"] .faq-item.is-open {
   background: linear-gradient(180deg, #e3eefd 0%, #ffffff 70%);
   border-color: #1f5fb4;
-}
-
-[data-theme="light"] .legacy-stat {
-  --ink-primary: #ffd071;
-  --ink-muted: #dbe6f8;
-  background: linear-gradient(140deg, #0f2f64 0%, #1a4a94 100%);
-  border-color: transparent;
-}
-
-[data-theme="light"] .legacy-stat strong {
-  color: #ffd071;
-}
-
-[data-theme="light"] .legacy-stat span {
-  color: #dbe6f8;
 }
 
 [data-theme="light"] .day-tab.is-active {

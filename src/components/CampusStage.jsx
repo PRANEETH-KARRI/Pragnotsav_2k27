@@ -1,10 +1,11 @@
+/* global __FILM_MARKS__ -- made in vite.config.js */
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import wideMoments from '../data/film/wide.json';
 import tallMoments from '../data/film/tall.json';
 import wideFlights from '../data/film/flights-wide.json';
 import tallFlights from '../data/film/flights-tall.json';
-import { loadFilm } from '../campus/film/filmPlayer';
+import { callTimes, loadFilm } from '../campus/film/filmPlayer';
 
 /*
  * The campus behind everything. The intro film is a video, recorded from our own 3D
@@ -17,6 +18,7 @@ import { loadFilm } from '../campus/film/filmPlayer';
 const MIN_OPENING_MS = 1700; // the crest is on screen at least this long
 const HOME_FRAME_MS = 1000 / 31; // the backdrop does not need more than 30 fps
 const FILM_WAIT_MS = 9000; // a film that has not started by then is left out
+const SLIDE_MS = 2400; // the title screen, see PageTransition
 const FLIGHT_WAIT_MS = 3500; // the home page stands there meanwhile
 const BACK_WAIT_MS = 1800; // the department page does
 const LOGO_AT = -0.35; // seconds from the moment the colours are out: the logo of the department
@@ -28,7 +30,7 @@ const shapeOf = (w, h) => (w / h < (w <= 760 ? 1.05 : 0.85) ? 'tall' : 'wide');
 const MOMENTS = { wide: wideMoments, tall: tallMoments };
 const FLIGHTS = { wide: wideFlights, tall: tallFlights };
 const flightOf = (id, back) => (back ? 'back' : id);
-const filmFile = (shape, theme, kind) => `/assets/film/${shape}-${theme}.${kind}`;
+const filmFile = (name) => `/assets/film/${name}?v=${__FILM_MARKS__[name] || 0}`;
 const savesData = () => Boolean(navigator.connection?.saveData); // then neither film nor 3D
 const pictureOnly = () => savesData() || (navigator.deviceMemory || 8) <= 2;
 
@@ -107,6 +109,8 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     let touring = null; // { film, back, seen }
     let warm = null; // the flight that is loaded, { src, film }
     let scrolledAt = 0;
+    let quietTill = 0; // the title screen falls and lifts: nothing else may hold up the page
+    let waking = 0;
     const onScroll = () => {
       scrolledAt = performance.now();
     };
@@ -141,7 +145,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     let shape = '';
     const hang = () => {
       const { width, height } = size();
-      const src = filmFile((shape = shapeOf(width, height)), live.current.theme, 'webp');
+      const src = filmFile(`${(shape = shapeOf(width, height))}-${live.current.theme}.webp`);
       if (!paper.src.endsWith(src)) paper.src = src;
     };
     hang();
@@ -162,15 +166,17 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       const done = film.ended || film.currentTime > film.duration - 0.1;
       intro.stop(done ? 1500 : 0); // the still below shows the same as its last picture
       intro = null;
-      live.current.onFilmEnd?.();
-      show3d();
+      if (done && !still) quietTill = performance.now() + SLIDE_MS;
+      live.current.onFilmEnd?.(done);
+      clearTimeout(waking);
+      waking = setTimeout(show3d, Math.max(0, quietTill - performance.now()));
     };
 
     const startFilm = () => {
       filming = true;
       filmHost.classList.remove('is-over');
       hang();
-      intro = loadFilm(filmHost, filmFile(shape, live.current.theme, 'mp4'));
+      intro = loadFilm(filmHost, filmFile(`${shape}-${live.current.theme}.mp4`));
       const { film, go } = intro;
       const { bell, flaps } = MOMENTS[shape];
       go({
@@ -178,6 +184,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
         wait: FILM_WAIT_MS,
         bell,
         flaps,
+        calls: callTimes(flaps),
         sound: () => live.current.sound,
         marks: seen ? [1, 5, 10, 15, 20, 25, 27.5].map((at) => [at, () => (seen.video = film.getVideoPlaybackQuality?.())]) : [],
         onStart: () => {
@@ -199,7 +206,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     const flightFilm = (id, back) => {
       const { width, height } = size();
       const on = shapeOf(width || window.innerWidth, height || window.innerHeight);
-      return { src: `/assets/film/${flightOf(id, back)}-${on}-${live.current.theme}.mp4`, moments: FLIGHTS[on][flightOf(id, back)] };
+      return { src: filmFile(`${flightOf(id, back)}-${on}-${live.current.theme}.mp4`), moments: FLIGHTS[on][flightOf(id, back)] };
     };
     const canTour = (id) => Boolean(!gone && !still && !prefersReduced() && !savesData() && !filming && !touring && FLIGHTS.wide[flightOf(id)]);
     const warmTour = (id, back = false) => {
@@ -220,6 +227,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       film.go({
         wait: back ? BACK_WAIT_MS : FLIGHT_WAIT_MS,
         flaps,
+        calls: callTimes(flaps, arrive + 0.3),
         sound: () => live.current.sound,
         marks: back ? [] : [[arrive + LOGO_AT, () => live.current.onTourLogo?.()], [arrive + TITLE_AT, () => live.current.onTour?.()]],
         onStart: () => {
@@ -234,6 +242,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     const endTour = () => {
       if (!touring) return;
       flightHost.classList.remove('is-on');
+      if (touring.back) quietTill = performance.now() + SLIDE_MS / 2; // half of it has fallen by now
       touring.film.stop(touring.back ? 450 : 0); // home again it melts into the home page
       touring = null;
     };
@@ -306,7 +315,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
 
     // Getting the 3D ready holds up the page for moments: never while the visitor scrolls or a film plays
     const calm = async () => {
-      while (!gone && !flat && (filming || touring || performance.now() - scrolledAt < 250)) await new Promise((resolve) => setTimeout(resolve, 60));
+      while (!gone && !flat && (filming || touring || performance.now() < quietTill || performance.now() - scrolledAt < 250)) await new Promise((resolve) => setTimeout(resolve, 60));
     };
     const start = async () => {
       if (filming) await filmRolls; // until then the film has the network to itself
@@ -383,7 +392,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
         const dt = Math.min(gap, 0.1);
         last = now;
         clock += dt;
-        if (filming || touring?.seen) return;
+        if (filming || touring?.seen || now < quietTill) return;
         if (live.current.theme !== shownTheme) {
           shownTheme = live.current.theme;
           scene.setTheme(shownTheme);
@@ -414,6 +423,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
 
     return () => {
       gone = true;
+      clearTimeout(waking);
       freeWay();
       [intro, warm?.film, touring?.film].forEach((film) => film?.stop());
       paper.remove();

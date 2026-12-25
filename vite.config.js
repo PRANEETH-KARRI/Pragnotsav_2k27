@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -19,7 +19,18 @@ const inlineScriptIsAllowed = {
   },
 };
 
+/*
+ * Browsers keep a film for a day. Its address ends in a mark made from the file, so a film
+ * that was recorded again is a new address and nobody is shown the old one.
+ */
+const filmMarks = () => {
+  const folder = new URL('./public/assets/film/', import.meta.url);
+  const mark = (name) => createHash('sha256').update(readFileSync(new URL(name, folder))).digest('hex').slice(0, 8);
+  return Object.fromEntries(readdirSync(folder).map((name) => [name, mark(name)]));
+};
+
 export default defineConfig({
+  define: { __FILM_MARKS__: JSON.stringify(filmMarks()) },
   plugins: [react(), inlineScriptIsAllowed],
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   build: {

@@ -73,10 +73,6 @@
   color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 52%, #0b1f38);
 }
 
-[data-theme="light"] .experience-card__meta {
-  color: color-mix(in srgb, var(--exp-accent, var(--neon-cyan)) 40%, #0b1f38);
-}
-
 [data-theme="light"] .sponsor-card__mark {
   color: color-mix(in srgb, var(--sponsor-accent, var(--neon-cyan)) 40%, #0b1f38);
 }
@@ -117,7 +113,6 @@
 
 [data-theme="light"] .timeline-card,
 [data-theme="light"] .faq-item,
-[data-theme="light"] .legacy-stat,
 [data-theme="light"] .step-card,
 [data-theme="light"] .council-social-panel,
 [data-theme="light"] .countdown-panel {
@@ -224,11 +219,9 @@ h3,
 .dept-cell__fest,
 .branch-hero__title,
 .council-title,
-.modal-title,
 .page-transition__title,
 .countdown-cell__val,
-.stat-tile__value,
-.legacy-stat strong {
+.stat-tile__value {
   font-family: var(--font-display);
   font-optical-sizing: auto;
 }

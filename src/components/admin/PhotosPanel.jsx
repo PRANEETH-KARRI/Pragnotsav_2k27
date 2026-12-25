@@ -123,7 +123,8 @@ export default function PhotosPanel({ content, updateContent }) {
       <p className="admin-note">
         Upload images directly (compressed automatically in-browser) or paste an
         image path / HTTPS URL. Photos appear in the gallery grid and lightbox on
-        the selected page.
+        the selected page. Every visitor loads uploaded photos with the page, so
+        keep uploads to a few and give the others as an image path or URL.
       </p>
 
       {activePhotos.length === 0 ? (

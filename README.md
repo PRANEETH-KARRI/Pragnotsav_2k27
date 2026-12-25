@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 | Folder | What is in it |
 | --- | --- |
-| `src/App.jsx` | Puts the pages together: home, department, Sys Admin |
+| `src/App.jsx` | Puts the pages together: home, department, map, FAQ, planner, Sys Admin |
 | `src/components` | Parts of the page; `home` for the home page, `admin` for Sys Admin |
 | `src/content` | The content of the site and saving it |
 | `src/data` | The starting content, and the moments of the films |
@@ -36,11 +36,23 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch blanks the public site. The kill switch hides the page in the browser; it does not keep the content secret.
 
+## Events and rounds
+
+The day and slot of an event are the ones at the fest. Rounds before the fest are added to the event in Sys Admin; the one at the fest is then shown as its final round. An event can also be on both days, or only before the fest. Schedule, department page, planner and every count of events follow by themselves (`src/data/eventTimes.js`).
+
+The events the departments have published are in `src/data/departmentEvents.js`. After a department publishes new details there, raise its `fromPoster` number in `festData.js`: the saved copy in Supabase then gets them once, and later changes in Sys Admin count again. Phone numbers of people are not put on the site.
+
 ## Security
 
 - Everybody can read the content. Only the one Sys Admin account can change it; the database enforces that, not the page. If the account changes, change it in `supabase/schema.sql` and in `src/lib/supabaseClient.js`.
 - The publishable key is meant to be public. The secret key of Supabase must never be in this project.
 - `vercel.json` sets the security headers. The small script in `index.html` is allowed by its hash: when it changes, the build stops and prints the new hash. A new outside service (fonts, videos, forms) has to be added there too.
+
+## Credits
+
+Music: "Lonesome Journey" by [Keys of Moon](https://keysofmoon.bandcamp.com/track/lonesome-journey), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), saved as m4a for this site. The licence asks for this credit.
+
+Photographs: Penta Balaram Murthy.
 
 ## House rules
 
@@ -51,6 +63,7 @@ At `/sys-admin`, with a password only. All content of the site can be changed th
 
 ## Still open
 
+- The events, prizes and student coordinators of Civil, ECE and Chemical are samples. CSE has not announced its events and contacts yet, ARC not its email.
 - Sponsor names and the number of colleges are samples: replace them in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

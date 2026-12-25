@@ -1,7 +1,9 @@
+import { countEvents } from '../../data/eventTimes';
 import Field from './Field';
 
 export default function FestPanel({ content, updateContent }) {
-  const { meta, socials } = content;
+  const { meta, socials, departments } = content;
+  const counted = { events: countEvents(departments), departments: departments.length };
   const setMeta = (field, value) =>
     updateContent('meta', (prev) => ({ ...prev, [field]: value }));
   const setSocial = (field, value) =>
@@ -33,6 +35,7 @@ export default function FestPanel({ content, updateContent }) {
         <Field label="Motto" value={meta.motto} onChange={(v) => setMeta('motto', v)} />
         <Field label="Organizer" value={meta.organizer} onChange={(v) => setMeta('organizer', v)} />
         <Field label="Institution" value={meta.institution} onChange={(v) => setMeta('institution', v)} />
+        <Field label="Principal" value={meta.principal} onChange={(v) => setMeta('principal', v)} hint="Shown in About ANITS on the home page" />
         <Field label="Location" value={meta.location} onChange={(v) => setMeta('location', v)} />
         <Field label="Contact email" value={meta.email} onChange={(v) => setMeta('email', v)} />
         <Field label="Instagram URL" value={socials.instagram} onChange={(v) => setSocial('instagram', v)} />
@@ -44,7 +47,7 @@ export default function FestPanel({ content, updateContent }) {
       </h2>
       <p className="admin-note">
         Expected footfall and colleges are sample numbers for now. Change them
-        to real values before launch. Competitions and Engineering Departments
+        to real values before launch. Events and Engineering Departments
         update automatically from your department data.
       </p>
       <div className="admin-list admin-list--two">
@@ -55,8 +58,8 @@ export default function FestPanel({ content, updateContent }) {
                 <span className="admin-field__label">Value</span>
                 <input
                   type="number"
-                  value={stat.value}
-                  disabled={stat.id === 'events' || stat.id === 'departments'}
+                  value={counted[stat.id] ?? stat.value}
+                  disabled={stat.id in counted}
                   onChange={(e) =>
                     updateContent('homeStats', (prev) =>
                       prev.map((item, i) =>
@@ -80,7 +83,7 @@ export default function FestPanel({ content, updateContent }) {
                 }
               />
             </div>
-            {(stat.id === 'events' || stat.id === 'departments') && (
+            {stat.id in counted && (
               <span className="admin-field__hint">
                 Counted automatically from departments and events.
               </span>

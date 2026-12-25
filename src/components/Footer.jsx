@@ -1,8 +1,8 @@
-import { Calendar, Mail, MapPin } from 'lucide-react';
+import { Calendar, CircleHelp, Mail, MapPin } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import { InstagramIcon, LinkedInIcon } from './SocialIcons';
 
-export default function Footer() {
+export default function Footer({ home, onOpenFaq }) {
   const { content } = useContent();
   const { meta, socials, departments } = content;
   return (
@@ -39,6 +39,18 @@ export default function Footer() {
                 <Mail size={17} />
                 <a href={`mailto:${meta.email}`}>{meta.email}</a>
               </div>
+              <div className="council-fact">
+                <CircleHelp size={17} />
+                <a
+                  href="#/faq"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenFaq();
+                  }}
+                >
+                  Questions and answers (FAQ)
+                </a>
+              </div>
             </div>
           </div>
 
@@ -72,15 +84,18 @@ export default function Footer() {
           </div>
         </div>
 
+        {home && (
+          <div className="footer-contribution">
+            <span className="section-pill">Website contribution</span>
+            <h3>Penta Balaram Murthy</h3>
+            <p>Roll No. A24126511039</p>
+            <p>Took and shared 250+ photographs for this website.</p>
+          </div>
+        )}
+
         <div className="footer-bottom">
           <span>
             &copy; 2027 {meta.institution}. All rights reserved.
-          </span>
-          <span>
-            Music: &ldquo;Lonesome Journey&rdquo; by{' '}
-            <a href="https://keysofmoon.bandcamp.com" target="_blank" rel="noopener noreferrer">
-              Keys of Moon
-            </a>
           </span>
         </div>
       </div>

@@ -465,8 +465,8 @@ export function buildMechSide({ std, track, mobile, plaster, land, green }) {
     // Boards, light, rails
     flat(makeResults(), 3.94, 2.02, 0, 6.86, FACE + 0.05);
     p.box(3.98, 2.06, 0.04, 0, 6.86, FACE + 0.02, '#26253f');
-    flat(makeName(['DEPT. OF', 'MECHANICAL ENGG'], 0.88), 4.5, 1.07, 0.06, 5.3, FACE + 0.065);
-    p.box(4.54, 1.11, 0.06, 0.06, 5.3, FACE + 0.03, '#3f57a6');
+    flat(makeName(['DEPT. OF', 'MECHANICAL ENGG'], 1.03), 4.9, 1.36, 0.06, 5.16, FACE + 0.065);
+    p.box(4.94, 1.4, 0.06, 0.06, 5.16, FACE + 0.03, '#3f57a6');
     p.box(0.24, 0.24, 0.16, -0.05, 9.62, FACE + 0.08, '#f1f0ea');
     p.bar([-H, 9.66, FACE + 0.02], [-0.1, 9.66, FACE + 0.02], 0.016, '#c9c5ba', { seg: 5 });
     const rail = (y0, y1, x0, x1, z) => {

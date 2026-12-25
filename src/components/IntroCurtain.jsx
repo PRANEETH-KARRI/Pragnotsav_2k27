@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Volume2, VolumeX } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import FilmSoundButton from './FilmSoundButton';
 
 /*
  * The intro for Pragnotsav 2K27: the bird who brings the light. This overlay only
@@ -43,10 +43,7 @@ export default function IntroCurtain({ rolling, soundOn, onToggleSound, onSkip }
         ))}
         <span className="intro__crest" />
       </div>
-      <button type="button" className="intro__skip intro__sound" onClick={onToggleSound}>
-        {soundOn ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-        <span>{soundOn ? 'Turn off sound' : 'Turn on sound'}</span>
-      </button>
+      <FilmSoundButton on={soundOn} onToggle={onToggleSound} />
       <button type="button" className="intro__skip" onClick={onSkip}>
         Skip intro
       </button>

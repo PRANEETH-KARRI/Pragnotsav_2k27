@@ -7,7 +7,10 @@ const BANNER_LABELS = {
   rules: 'Rules',
   gallery: 'Gallery',
   sponsors: 'Sponsors',
-  about: 'About and FAQ',
+  about: 'About',
+  map: 'Campus map',
+  faq: 'Questions and answers',
+  planner: 'My Fest Planner',
 };
 
 export default function BannersPanel({ content, updateContent }) {

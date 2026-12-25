@@ -1,0 +1,113 @@
+/* The drawing of the campus map: on its page, and in the picture people download */
+.campus-map {
+  --land: #16241f;
+  --lawn: #24452f;
+  --sand: #4a3a2a;
+  --paved: #2b3347;
+  --road: #3d4760;
+  --block: #dfe7f5;
+  --block-ink: #10203f;
+  --other: #58627a;
+  --words: #dbe4f4;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-subtle);
+  border-radius: 14px;
+}
+
+[data-theme="light"] .campus-map {
+  --land: #dfe9cf;
+  --lawn: #a9d08a;
+  --sand: #ead2a6;
+  --paved: #cfd6e0;
+  --road: #ffffff;
+  --block: #1d3f78;
+  --block-ink: #ffffff;
+  --other: #93a0b5;
+  --words: #14233f;
+}
+
+.campus-map text {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+
+.map-land { fill: var(--land); }
+.map-lawn { fill: var(--lawn); }
+.map-sand { fill: var(--sand); }
+.map-paved { fill: var(--paved); }
+.map-road { fill: var(--road); }
+.map-other { fill: var(--other); }
+.map-court { fill: #b4685f; }
+.map-seats { fill: #a32a35; }
+.map-gate { fill: #f0a52b; }
+.map-label { fill: var(--words); }
+.map-north { fill: var(--words); }
+
+.map-block polygon {
+  fill: var(--block);
+  transition: fill 0.2s ease;
+}
+
+.map-block text {
+  fill: var(--block-ink);
+}
+
+.map-block .map-letter {
+  font-weight: 600;
+}
+
+.map-block.is-open {
+  cursor: pointer;
+}
+
+.map-block.is-chosen polygon {
+  fill: #ffcf5c;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+.map-block.is-chosen text {
+  fill: #1b1300;
+}
+
+.map-way polyline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.map-way {
+  pointer-events: none;
+}
+
+.map-way__edge {
+  stroke: #ffffff;
+  stroke-width: 5;
+}
+
+.map-way__line {
+  stroke: #e02d3c;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: map-way 1.4s ease-out both;
+}
+
+.map-way circle {
+  fill: #e02d3c;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+@keyframes map-way {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-way__line { animation: none; }
+}

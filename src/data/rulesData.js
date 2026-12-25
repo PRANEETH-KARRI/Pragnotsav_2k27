@@ -12,7 +12,7 @@ export const PARTICIPATION_STEPS = [
   },
   {
     title: 'Register',
-    text: "Register with the organising department. Each fest page lists its desk's email.",
+    text: "Press Register on the page of the fest or beside its event, or write to its desk.",
   },
   {
     title: 'Collect your badge',

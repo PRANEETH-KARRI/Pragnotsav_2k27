@@ -41,9 +41,27 @@ export const SECTION_CARDS = {
     watermark: 'PARTNERS',
   },
   about: {
-    kicker: 'Delegate guide',
-    title: 'About and FAQ',
+    kicker: 'Silver Jubilee legacy',
+    title: 'About ANITS',
     meta: '25 years of ANITS',
+    watermark: '25',
+  },
+  map: {
+    kicker: 'Find your way',
+    title: 'Campus map',
+    meta: 'ANITS, Sangivalasa',
+    watermark: 'MAP',
+  },
+  faq: {
+    kicker: 'Good to know',
+    title: 'Questions and answers',
+    meta: 'Pragnotsav 2K27',
     watermark: 'FAQ',
+  },
+  planner: {
+    kicker: 'Your two days',
+    title: 'My Fest Planner',
+    meta: 'The events you saved',
+    watermark: 'PLAN',
   },
 };

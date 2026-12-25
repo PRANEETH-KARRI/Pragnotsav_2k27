@@ -5,7 +5,7 @@ const SLIDE_DURATION_MS = 4000;
 
 /*
  * Every emblem of the fest, one at a time and in order: ANITS, the Student
- * Council, then the departments. It fills a row of the About section.
+ * Council, then the departments. It stands under the numbers on the home page.
  */
 export default function HologramCrest({ resolvedTheme }) {
   const { content } = useContent();

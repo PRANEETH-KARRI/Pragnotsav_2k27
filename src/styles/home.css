@@ -48,56 +48,11 @@
   }
 }
 
-/* Experiences Strip */
-.experiences-strip {
+/* The slide board under the numbers */
+.emblem-band {
   padding: 2.25rem 0;
   background: var(--surface);
   border-bottom: 1px solid var(--line-subtle);
-}
-
-.experiences-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.experience-card {
-  background: var(--surface-alt);
-  border: 1px solid var(--line-subtle);
-  border-left: 3px solid var(--exp-accent, var(--neon-cyan));
-  border-radius: 10px;
-  padding: 1.25rem;
-  transition: border-color 0.2s ease, box-shadow 0.22s ease;
-}
-
-.experience-card:hover {
-  border-color: var(--exp-accent, var(--neon-cyan));
-  box-shadow: 0 12px 28px -14px var(--exp-accent, var(--neon-cyan));
-}
-
-.experience-card__meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--exp-accent, var(--neon-cyan));
-  margin-bottom: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.experience-card h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.experience-card p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-  line-height: 1.5;
 }
 
 /* Sections */
@@ -153,17 +108,17 @@
 /* Paragraphs: both edges straight, long words may break so no wide gaps open up */
 .hero__desc,
 .section-header__sub,
-.experience-card p,
 .dept-cell__desc,
 .about-desc,
+.map-card p,
 .faq-answer,
 .council-desc,
 .council-social-sub,
 .become-sponsor-banner__desc,
 .branch-hero__desc,
+.branch-poster__line,
 .branch-faculty-sub,
-.step-card p,
-.modal-subtitle {
+.step-card p {
   text-align: justify;
   text-wrap: wrap; /* fills each line, so the words are not pulled apart */
   hyphens: auto;

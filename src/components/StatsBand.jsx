@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useContent } from '../content/ContentContext';
+import { countEvents } from '../data/eventTimes';
 
 const format = (n) => Math.round(n).toLocaleString('en-IN');
 
@@ -47,13 +48,9 @@ export default function StatsBand() {
   const { departments, homeStats } = content;
   const [inView, setInView] = useState(false);
 
-  // Competitions and department count always follow the live data.
-  const eventCount = departments.reduce(
-    (sum, dept) => sum + dept.events.length,
-    0
-  );
+  // The number of events and departments always follows the live data
   const stats = homeStats.map((stat) => {
-    if (stat.id === 'events') return { ...stat, value: eventCount };
+    if (stat.id === 'events') return { ...stat, value: countEvents(departments) };
     if (stat.id === 'departments') return { ...stat, value: departments.length };
     return stat;
   });

@@ -51,19 +51,42 @@
   .hero__grid,
   .branch-hero__grid,
   .about-grid,
-  .council-grid{
+  .council-grid {
     grid-template-columns: 1fr;
     gap: 2.25rem;
   }
 
   .dept-grid,
-  .experiences-grid,
   .sponsors-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .branch-faculty-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .map-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* The choice first, then the map it changes */
+  .map-side {
+    display: contents;
+  }
+
+  .map-choices {
+    order: -1;
+  }
+
+  .map-card {
+    margin-top: 0;
+  }
+
+  .map-note {
+    margin-top: -0.6rem;
   }
 }
 
@@ -150,7 +173,6 @@
   }
 
   .dept-grid,
-  .experiences-grid,
   .sponsors-grid {
     grid-template-columns: 1fr;
   }
@@ -167,10 +189,13 @@
     grid-template-columns: 1fr;
   }
 
-    .modal-event-item,
   .branch-event-card__header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .branch-event-card__header > :first-child {
+    flex: none;
   }
 
   .branch-event-card__right {
@@ -209,7 +234,6 @@
     gap: 0.65rem;
   }
 
-  .legacy-stats-grid,
   .branch-holo-panel__stats {
     grid-template-columns: 1fr;
   }

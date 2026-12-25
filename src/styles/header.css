@@ -108,6 +108,36 @@
   color: var(--neon-cyan);
 }
 
+/* The button that installs the site as an app, and its help */
+.install {
+  position: relative;
+}
+
+.install__help {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(270px, 78vw);
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card), var(--shadow-neon);
+  z-index: 55;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  animation: accordion-reveal 0.16s ease-out;
+}
+
+.install__help strong {
+  color: var(--ink-primary);
+}
+
+.install__help p {
+  margin: 0.4rem 0 0;
+}
+
 /* Theme Switcher Dropdown */
 .theme-switcher {
   position: relative;

@@ -1,8 +1,17 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useContent } from '../../content/ContentContext';
+import { countEvents } from '../../data/eventTimes';
 import DeptEmblem from '../DeptEmblem';
 import TiltedCard from '../TiltedCard';
+
+/* How many events, with the main one or the first two */
+function highlight(events) {
+  if (!events.length) return 'Events to be announced';
+  const flagship = events.find((ev) => ev.type === 'Flagship');
+  const named = flagship ? [flagship] : events.slice(0, 2);
+  return `${events.length} events: ${named.map((ev) => ev.title).join(', ')}${events.length > named.length ? ' and more' : ''}`;
+}
 
 export default function DepartmentDirectory({ onOpenBranchPage }) {
   const { content } = useContent();
@@ -33,9 +42,8 @@ export default function DepartmentDirectory({ onOpenBranchPage }) {
               Departmental fests
             </h2>
             <p className="section-header__sub">
-              {departments.length} engineering departments bring their
-              flagship technical competitions and exhibitions to{' '}
-              {meta.name}. Open any fest to see its full lineup.
+              {departments.length} engineering departments bring {countEvents(departments)} events
+              to {meta.name}. Open any fest to see its full lineup.
             </p>
           </div>
         </div>
@@ -91,7 +99,7 @@ export default function DepartmentDirectory({ onOpenBranchPage }) {
 
               <div className="dept-cell__flagship" data-flight={dept.id}>
                 <span className="dept-cell__flagship-name">
-                  Flagship: {dept.events[0].title}
+                  {highlight(dept.events)}
                 </span>
                 <button
                   type="button"

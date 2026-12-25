@@ -11,15 +11,65 @@ import {
   Clock,
   Mail,
   MapPin,
+  Ticket,
   Trophy,
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import { BEFORE_FEST, earlyRounds, festSlot, NOT_FIXED, onlyEarly, tabsOf } from '../data/eventTimes';
 import DeptLogoSlider from './DeptLogoSlider';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
 import { InstagramIcon } from './SocialIcons';
 import TiltedCard from './TiltedCard';
+
+/* A headed group of names inside one of the two cards */
+function People({ title, list }) {
+  const named = (list || []).filter((person) => person.name);
+  if (!named.length) return null;
+  return (
+    <>
+      <span className="section-pill branch-people-pill">{title}</span>
+      <div className="branch-faculty-list">
+        {named.map((person) => (
+          <div key={person.name} className="branch-faculty-chip">
+            <strong>{person.name}</strong>
+            <span>{person.role}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* The first tap shows the email inside the button, the next one opens a new mail to it */
+function ContactDesk({ festName, email }) {
+  const [shown, setShown] = useState(false);
+  // Phones have a mail app; on a computer Gmail opens in the browser
+  const phone = window.matchMedia('(pointer: coarse)').matches;
+  const href = phone
+    ? `mailto:${email}`
+    : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
+
+  return (
+    <a
+      href={href}
+      target={phone ? undefined : '_blank'}
+      rel="noopener noreferrer"
+      className="btn btn--neon contact-desk"
+      onClick={(e) => {
+        if (shown) return;
+        e.preventDefault();
+        setShown(true);
+      }}
+    >
+      <Mail size={16} />
+      <span aria-live="polite">
+        Contact {festName} Desk {shown && <span className="contact-desk__mail">({email})</span>}
+      </span>
+    </a>
+  );
+}
 
 export default function DepartmentPage({
   dept,
@@ -29,7 +79,11 @@ export default function DepartmentPage({
 }) {
   const { content } = useContent();
   const { scheduleDays } = content;
-  const dayFilters = ['All Days', ...scheduleDays.map((day) => day.label)];
+  // Only days that have an event of this department
+  const dayLabels = scheduleDays.map((day) => day.label);
+  const onTab = (tab) => dept.events.filter((ev) => tabsOf(ev, dayLabels).includes(tab));
+  const dayFilters = ['All Days', ...[BEFORE_FEST, ...dayLabels, NOT_FIXED].filter((tab) => onTab(tab).length)];
+  const hasDays = dayFilters.length > 2;
   const pageRef = useRef(null);
   const [dayFilter, setDayFilter] = useState('All Days');
   const [expandedEventTitle, setExpandedEventTitle] = useState(
@@ -53,10 +107,7 @@ export default function DepartmentPage({
     { scope: pageRef, dependencies: [dept.id], revertOnUpdate: true }
   );
 
-  const visibleEvents =
-    dayFilter === 'All Days'
-      ? dept.events
-      : dept.events.filter((ev) => ev.day === dayFilter);
+  const visibleEvents = dayFilter === 'All Days' ? dept.events : onTab(dayFilter);
 
   return (
     <main
@@ -94,11 +145,6 @@ export default function DepartmentPage({
         </div>
         <div className="container branch-hero__grid">
           <div>
-            <div className="branch-badge-row">
-              <span className="dept-cell__badge">Department of {dept.deptCode}</span>
-              <span className="branch-dates-chip">{content.meta.dates}</span>
-            </div>
-
             <h1 className="branch-hero__title">{dept.festName}</h1>
             <p className="branch-hero__org">
               Organized by Department of {dept.deptName}
@@ -110,10 +156,12 @@ export default function DepartmentPage({
                 <MapPin size={15} />
                 {dept.venue}
               </span>
-              <span className="branch-meta-pill">
-                <Mail size={15} />
-                {dept.email}
-              </span>
+              {dept.email && (
+                <span className="branch-meta-pill">
+                  <Mail size={15} />
+                  {dept.email}
+                </span>
+              )}
               {dept.instagram && (
                 <a
                   href={`https://www.instagram.com/${dept.instagram.replace(/^@/, '')}/`}
@@ -129,23 +177,12 @@ export default function DepartmentPage({
               )}
               <span className="branch-meta-pill">
                 <Trophy size={15} />
-                Branch Prize Pool: {dept.totalPrize}
+                Branch Prize Pool: {dept.totalPrize || 'to be announced'}
               </span>
             </div>
 
             <div className="branch-hero__actions">
-              <a href={`mailto:${dept.email}`} className="btn btn--neon">
-                <Mail size={16} />
-                <span>Contact {dept.festName} Desk</span>
-              </a>
-              <button
-                type="button"
-                className="btn btn--outline"
-                onClick={onBackHome}
-                data-flight="home"
-              >
-                <span>Return to Pragnotsav Home</span>
-              </button>
+              <ContactDesk key={dept.id} festName={dept.festName} email={dept.email || content.meta.email} />
             </div>
           </div>
 
@@ -153,11 +190,11 @@ export default function DepartmentPage({
             <DeptLogoSlider dept={dept} />
             <div className="branch-holo-panel__stats">
               <div>
-                <strong>{dept.events.length}</strong>
-                <span>Competitions</span>
+                <strong>{dept.events.length || 'TBA'}</strong>
+                <span>Events</span>
               </div>
               <div>
-                <strong>{dept.totalPrize}</strong>
+                <strong>{dept.totalPrize || 'TBA'}</strong>
                 <span>Prize pool</span>
               </div>
               <div>
@@ -172,6 +209,53 @@ export default function DepartmentPage({
         </div>
       </section>
 
+      {dept.poster && (
+        <section className="branch-poster">
+          <div className="container branch-poster__grid">
+            <a
+              href={dept.poster.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="branch-poster__picture"
+              aria-label={`Open the ${dept.festName} poster in full size`}
+            >
+              <img
+                src={dept.poster.src}
+                width={dept.poster.width}
+                height={dept.poster.height}
+                alt={`${dept.festName} 2K27 poster, Department of ${dept.deptName}`}
+                loading="lazy"
+              />
+            </a>
+            <div>
+              <p className="branch-poster__line">
+                {dept.poster.line || 'The fest'} of the Department of {dept.deptName}, {content.meta.dates}.
+              </p>
+              {/* Every line of the note is a paragraph */}
+              {(dept.registerNote || '').split('\n').filter(Boolean).map((text) => (
+                <p key={text} className="branch-poster__line">{text}</p>
+              ))}
+              {(dept.registerUrl || dept.websiteUrl) && (
+                <div className="branch-hero__actions">
+                  {dept.registerUrl && (
+                    <a href={dept.registerUrl} target="_blank" rel="noopener noreferrer" className="btn btn--neon">
+                      <span>Register for {dept.festName}</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                  {dept.websiteUrl && (
+                    <a href={dept.websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn--outline">
+                      <span>{dept.festName} website</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Verified ANITS Department Faculty Leadership */}
       <section className="branch-faculty-section">
         <div className="container">
@@ -179,15 +263,6 @@ export default function DepartmentPage({
             <div className="branch-hod-card">
               <div className="branch-hod-card__head">
                 <span className="section-pill">Head of department</span>
-                <a
-                  href={dept.deptUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--outline btn--sm"
-                >
-                  <span>Official ANITS Page</span>
-                  <ArrowUpRight size={14} />
-                </a>
               </div>
               <h3>{dept.hod.name}</h3>
               <p className="branch-hod-card__role">{dept.hod.role}</p>
@@ -201,6 +276,7 @@ export default function DepartmentPage({
                   {dept.hod.experience} Experience
                 </span>
               </div>
+              <People title="Faculty coordinators" list={dept.facultyCoordinators} />
             </div>
 
             <div className="branch-faculty-panel">
@@ -210,7 +286,7 @@ export default function DepartmentPage({
                 {dept.deptName}, as listed on the official ANITS website.
               </p>
               <div className="branch-faculty-list">
-                {dept.facultyMembers.map((member) => (
+                {dept.facultyMembers.filter((member) => member.name).map((member) => (
                   <div key={member.name} className="branch-faculty-chip">
                     <strong>{member.name}</strong>
                     <span>{member.role}</span>
@@ -218,21 +294,7 @@ export default function DepartmentPage({
                 ))}
               </div>
 
-              {dept.studentCoordinators?.length > 0 && (
-                <>
-                  <span className="section-pill branch-student-pill">
-                    Student coordinators
-                  </span>
-                  <div className="branch-faculty-list">
-                    {dept.studentCoordinators.map((coordinator) => (
-                      <div key={coordinator.name} className="branch-faculty-chip">
-                        <strong>{coordinator.name}</strong>
-                        <span>{coordinator.role}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
+              <People title="Student coordinators" list={dept.studentCoordinators} />
             </div>
           </div>
         </div>
@@ -261,35 +323,47 @@ export default function DepartmentPage({
             <div>
               <span className="section-pill">Event directory</span>
               <h2 className="section-header__title">
-                {dept.festName} competitions and rules
+                {dept.festName} events and rules
               </h2>
               <p className="section-header__sub">
-                Filter by festival day, expand any competition card to inspect
-                rules and format, or save events to your personal planner.
+                {!dept.events.length && `The events of ${dept.festName} will be announced here.`}
+                {dept.events.length > 0 &&
+                  `${dept.festName} has ${dept.events.length} events. ${
+                    hasDays ? 'Choose a day, open an event to read its format and rules, or save it to your planner.' : 'Save them to your planner.'
+                  } Whatever is not fixed yet will be announced here.`}
               </p>
             </div>
 
-            <div className="schedule-tabs" role="tablist" aria-label="Filter branch events by day">
-              {dayFilters.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  role="tab"
-                  aria-selected={dayFilter === day}
-                  className={`pill-btn ${dayFilter === day ? 'is-active' : ''}`}
-                  onClick={() => setDayFilter(day)}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
+            {hasDays && (
+              <div className="schedule-tabs" role="tablist" aria-label="Filter branch events by day">
+                {dayFilters.map((day) => (
+                  <button
+                    key={day}
+                    type="button"
+                    role="tab"
+                    aria-selected={dayFilter === day}
+                    className={`pill-btn ${dayFilter === day ? 'is-active' : ''}`}
+                    onClick={() => setDayFilter(day)}
+                  >
+                    {day}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="branch-events-grid">
             {visibleEvents.map((ev) => {
               const eventKey = `${dept.id}::${ev.title}`;
               const isSaved = savedEvents.some((item) => item.key === eventKey);
-              const isExpanded = expandedEventTitle === ev.title;
+              const early = earlyRounds(ev);
+              // An event with one date before the fest reads like any other, without rounds
+              const single = onlyEarly(ev) && early.length === 1 ? early[0] : null;
+              const rounds = single ? [] : [...early];
+              if (rounds.length && !onlyEarly(ev)) rounds.push({ name: 'Final round', when: festSlot(ev) });
+              const venue = single?.venue || ev.venue;
+              const hasRules = Boolean(ev.format || ev.rules.length);
+              const isExpanded = hasRules && expandedEventTitle === ev.title;
 
               return (
                 <article
@@ -299,25 +373,58 @@ export default function DepartmentPage({
                   <div className="branch-event-card__header">
                     <div>
                       <div className="branch-event-tags">
-                        <span className="event-tag">{ev.type}</span>
-                        <span className="branch-day-tag">{ev.day}</span>
+                        {ev.type && <span className="event-tag">{ev.type}</span>}
+                        {ev.day && <span className="branch-day-tag">{ev.day}</span>}
                       </div>
                       <h3>{ev.title}</h3>
-                      <div className="modal-event-meta">
-                        <span>
-                          <Users size={13} /> {ev.teamSize}
-                        </span>
-                        <span>
-                          <Clock size={13} /> {ev.slot}
-                        </span>
+                      <div className="event-meta">
+                        {ev.teamSize && (
+                          <span>
+                            <Users size={13} /> {ev.teamSize}
+                          </span>
+                        )}
+                        {!rounds.length && (
+                          <span>
+                            <Clock size={13} /> {single ? single.when : festSlot(ev)}
+                          </span>
+                        )}
+                        {venue && (
+                          <span>
+                            <MapPin size={13} /> {venue}
+                          </span>
+                        )}
+                        {ev.fee && (
+                          <span>
+                            <Ticket size={13} /> Entry: {ev.fee}
+                          </span>
+                        )}
                       </div>
+                      {rounds.length > 0 && (
+                        <div className="event-rounds">
+                          {rounds.map((round) => (
+                            <div key={`${round.name} ${round.when}`} className="event-meta">
+                              <span className="event-tag event-tag--stage">{round.name}</span>
+                              <span>
+                                <Clock size={13} /> {round.when}
+                              </span>
+                              {round.venue && (
+                                <span>
+                                  <MapPin size={13} /> {round.venue}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="branch-event-card__right">
-                      <span className="modal-event-prize">
-                        <Trophy size={15} />
-                        {ev.prize}
-                      </span>
+                      {ev.prize && (
+                        <span className="event-prize">
+                          <Trophy size={15} />
+                          {ev.prize}
+                        </span>
+                      )}
                       <div className="branch-event-card__btns">
                         <button
                           type="button"
@@ -325,14 +432,7 @@ export default function DepartmentPage({
                             isSaved ? 'btn--neon' : 'btn--outline'
                           }`}
                           onClick={() =>
-                            onToggleSaveEvent({
-                              key: eventKey,
-                              deptCode: dept.deptCode,
-                              festName: dept.festName,
-                              venue: dept.venue,
-                              accent: dept.accent,
-                              ...ev,
-                            })
+                            onToggleSaveEvent({ key: eventKey, title: ev.title, deptCode: dept.deptCode })
                           }
                         >
                           {isSaved ? (
@@ -343,34 +443,53 @@ export default function DepartmentPage({
                           <span>{isSaved ? 'Saved' : 'Save'}</span>
                         </button>
 
-                        <button
-                          type="button"
-                          className="btn btn--outline btn--sm"
-                          aria-expanded={isExpanded}
-                          onClick={() =>
-                            setExpandedEventTitle(isExpanded ? null : ev.title)
-                          }
-                        >
-                          <span>{isExpanded ? 'Hide Rules' : 'Rules & Format'}</span>
-                          <ChevronDown
-                            size={14}
-                            className={`chevron-icon ${isExpanded ? 'is-open' : ''}`}
-                          />
-                        </button>
+                        {ev.registerUrl && (
+                          <a
+                            href={ev.registerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn--outline btn--sm"
+                            aria-label={`Register for ${ev.title}`}
+                          >
+                            <span>Register</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+
+                        {hasRules && (
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedEventTitle(isExpanded ? null : ev.title)
+                            }
+                          >
+                            <span>{isExpanded ? 'Hide' : ev.rules.length ? 'Rules & Format' : 'Format'}</span>
+                            <ChevronDown
+                              size={14}
+                              className={`chevron-icon ${isExpanded ? 'is-open' : ''}`}
+                            />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
 
                   {isExpanded && (
                     <div className="branch-event-details">
-                      <div className="branch-event-format">
-                        <strong>Competition Format:</strong> {ev.format}
-                      </div>
-                      <ul className="branch-rules-list">
-                        {ev.rules.map((rule) => (
-                          <li key={rule}>{rule}</li>
-                        ))}
-                      </ul>
+                      {ev.format && (
+                        <div className="branch-event-format">
+                          <strong>Format:</strong> {ev.format}
+                        </div>
+                      )}
+                      {ev.rules.length > 0 && (
+                        <ul className="branch-rules-list">
+                          {ev.rules.map((rule) => (
+                            <li key={rule}>{rule}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
                 </article>

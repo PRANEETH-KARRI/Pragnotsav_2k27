@@ -6,8 +6,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
-import { createCampusSound } from './campus/film/campusSound';
-import AboutFaqSection from './components/AboutFaqSection';
+import { createCampusSound, whenSoundIsAllowed } from './campus/film/campusSound';
+import AboutSection from './components/AboutSection';
 import CampusStage from './components/CampusStage';
 import Footer from './components/Footer';
 import GallerySection from './components/GallerySection';
@@ -16,18 +16,20 @@ import IntroCurtain from './components/IntroCurtain';
 import KillScreen from './components/KillScreen';
 import MouseEffects from './components/MouseEffects';
 import PageTransition from './components/PageTransition';
-import PlannerModal from './components/PlannerModal';
 import RulesSection from './components/RulesSection';
 import SponsorsSection from './components/SponsorsSection';
 import StatsBand from './components/StatsBand';
 import TimelineSection from './components/TimelineSection';
 import TourOverlay from './components/TourOverlay';
 import DepartmentDirectory from './components/home/DepartmentDirectory';
-import ExperiencesStrip from './components/home/ExperiencesStrip';
+import HologramCrest from './components/HologramCrest';
 import Hero from './components/home/Hero';
 
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
+const FaqPage = lazy(() => import('./components/FaqPage'));
+const CampusMapPage = lazy(() => import('./components/CampusMapPage'));
+const PlannerPage = lazy(() => import('./components/PlannerPage'));
 const SysAdminPage = lazy(() => import('./components/admin/SysAdminPage'));
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -48,14 +50,18 @@ function isSysAdminRoute() {
   );
 }
 
+// The pages beside the home page and the departments: 'map', 'faq', 'planner', or null
+const getSidePage = () => window.location.hash.match(/^#\/(map|faq|planner)\/?$/i)?.[1].toLowerCase() || null;
+
 const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
 const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
+const SOUND_KEY = 'pragnotsav_2k27_sound'; // 'off' once the visitor turned it off, for this visit
 
 function loadSavedEvents() {
   try {
     const raw = window.localStorage.getItem(SAVED_EVENTS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item?.key === 'string') : [];
   } catch {
     return [];
   }
@@ -64,8 +70,8 @@ function loadSavedEvents() {
 function shouldShowIntro() {
   if (typeof window === 'undefined') return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  // Do not cover a direct department fest link or the sys-admin area.
-  if (isSysAdminRoute() || /^#\/fest\//i.test(window.location.hash)) return false;
+  // Do not cover a direct link to a department fest, the map, the FAQ or the planner, or the sys-admin area.
+  if (isSysAdminRoute() || getSidePage() || /^#\/fest\//i.test(window.location.hash)) return false;
   try {
     return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== 'true';
   } catch {
@@ -94,6 +100,7 @@ export default function App() {
   const [activeBranchId, setActiveBranchId] = useState(() =>
     getDeptIdFromHash(departments)
   );
+  const [sidePage, setSidePage] = useState(getSidePage);
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const [introDone, setIntroDone] = useState(() => !shouldShowIntro());
   // The campus behind the page: loading until the film plays or the picture is there, then live
@@ -106,7 +113,6 @@ export default function App() {
   const tourTimers = useRef([]);
   // With reduced motion the stage is a still picture, so there is no film to play
   const [stillOnly] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [plannerOpen, setPlannerOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [savedEvents, setSavedEvents] = useState(loadSavedEvents);
 
@@ -166,21 +172,45 @@ export default function App() {
     }
   }, []);
 
-  // Music, wings, bell and chirps: off until somebody asks for them
+  // Music, wings, bell and chirps: on, unless the visitor turns them off
   const soundRef = useRef(null);
   const [sound, setSound] = useState(null); // the player, while it is on
-  const toggleSound = () => {
+  const turnSoundOn = useCallback(() => {
     soundRef.current ||= createCampusSound();
     const player = soundRef.current;
     if (import.meta.env.DEV) window.__sound = player;
-    if (sound) {
-      player.stop();
-      setSound(null);
-      return;
-    }
     setSound(player);
     player.start().catch(() => setSound(null));
+  }, []);
+  const turnSoundOff = useCallback(() => {
+    soundRef.current?.stop();
+    setSound(null);
+  }, []);
+  const toggleSound = () => {
+    if (sound) turnSoundOff();
+    else turnSoundOn();
+    try {
+      window.sessionStorage.setItem(SOUND_KEY, sound ? 'off' : 'on');
+    } catch {
+      // Ignore storage restrictions
+    }
   };
+  const soundFits = siteVisible && !isSysAdmin;
+  useEffect(() => {
+    if (!soundFits) return undefined;
+    let wanted = !navigator.connection?.saveData;
+    try {
+      wanted &&= window.sessionStorage.getItem(SOUND_KEY) !== 'off';
+    } catch {
+      // Ignore storage restrictions
+    }
+    if (!wanted) return turnSoundOff;
+    const stopWaiting = whenSoundIsAllowed(turnSoundOn);
+    return () => {
+      stopWaiting();
+      turnSoundOff();
+    };
+  }, [soundFits, turnSoundOn, turnSoundOff]);
   useEffect(
     () => () => {
       soundRef.current?.dispose();
@@ -202,16 +232,14 @@ export default function App() {
     changeTour(null);
     lenisRef.current?.start();
   }, [changeTour]);
-  // The wings are open (or the flight is skipped, or its film does not come): the title screen of
-  // the department falls over the sparrow, and the page changes behind it
+  // The wings are open, or it is back beside the lamp (or the flight is skipped, or its film does
+  // not come): the title screen falls over the sparrow, and the page changes behind it
   const landTour = useCallback(() => {
     const now = tourRef.current;
     if (!now || now.phase !== 'fly') return;
-    const swap = tourSwapRef.current;
     if (now.back) {
-      swap?.();
-      closeTour();
-      return;
+      tourSwapRef.current?.();
+      tourSwapRef.current = null;
     }
     changeTour({ ...now, phase: 'there' });
     now.plain(closeTour);
@@ -250,12 +278,12 @@ export default function App() {
       lenisRef.current?.stop();
       // Down the page or on another page the picture has to fade in first
       if (back) tourRef.current = { id, back, soft: true, phase: 'wait', plain };
-      else changeTour({ id, back, soft: window.scrollY > window.innerHeight * 0.4, phase: 'fly', plain });
+      else changeTour({ id, back, soft: sidePage || window.scrollY > window.innerHeight * 0.4, phase: 'fly', plain });
       tourSwapRef.current = swap;
       stageRef.current.tour(id, back);
       return true;
     },
-    [changeTour, departments]
+    [changeTour, departments, sidePage]
   );
   const handleStageFail = useCallback(() => setBirdSpot(null), []);
   // Pointing at a department already loads the flight there
@@ -315,7 +343,8 @@ export default function App() {
       setIsSysAdmin(sysAdmin);
       const branchId = sysAdmin ? null : getDeptIdFromHash(departments);
       setActiveBranchId(branchId);
-      if (branchId || sysAdmin) {
+      setSidePage(getSidePage());
+      if (branchId || sysAdmin || getSidePage()) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
@@ -354,7 +383,7 @@ export default function App() {
   const tourOn = Boolean(tour?.back);
   useGSAP(
     () => {
-      if (activeBranchId || !introDone || !siteVisible || tourOn) return;
+      if (activeBranchId || sidePage || !introDone || !siteVisible || tourOn) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // One short fade and rise for the main content on load.
@@ -379,7 +408,6 @@ export default function App() {
         // Gentle rise and fade as each block scrolls into view.
         const revealBlocks = [
           '.stats-band__grid',
-          '.experiences-grid',
           '.section-header',
           '.directory-controls',
           '.dept-grid',
@@ -393,8 +421,7 @@ export default function App() {
           '.gallery-grid',
           '.sponsors-grid',
           '.become-sponsor-banner',
-          '.about-legacy',
-          '.faq-column',
+          '.about-grid',
           '.council-grid',
         ];
         revealBlocks.forEach((selector) => {
@@ -411,7 +438,7 @@ export default function App() {
         });
       });
     },
-    { scope: rootRef, dependencies: [activeBranchId, introDone, siteVisible, tourOn], revertOnUpdate: true }
+    { scope: rootRef, dependencies: [activeBranchId, sidePage, introDone, siteVisible, tourOn], revertOnUpdate: true }
   );
 
   const runPageCut = useCallback((options) => {
@@ -430,6 +457,15 @@ export default function App() {
     });
   }, []);
 
+  // The sparrow has landed beside the lamp: the title screen of the fest falls, and lifts from the home page
+  const handleFilmEnd = useCallback(
+    (landed) => {
+      const falls = landed && runPageCut({ ...sectionCards.top, meta: meta.dates, accent: '#22d3ee', onCovered: handleIntroDone });
+      if (!falls) handleIntroDone();
+    },
+    [runPageCut, sectionCards, meta.dates, handleIntroDone]
+  );
+
   const openBranchPage = useCallback(
     (deptId) => {
       const dept = departments.find((item) => item.id === deptId);
@@ -441,6 +477,7 @@ export default function App() {
 
       const showBranch = () => {
         setActiveBranchId(deptId);
+        setSidePage(null);
         window.location.hash = `#/fest/${deptId}`;
         window.scrollTo({ top: 0, behavior: 'auto' });
         lenisRef.current?.scrollTo(0, { immediate: true, force: true });
@@ -453,7 +490,11 @@ export default function App() {
         const falls = runPageCut({
           kicker: `Department of ${dept.deptCode}`,
           title: dept.festName,
-          meta: `${dept.deptCode} · ${dept.events.length} competitions · ${dept.totalPrize} prize pool`,
+          meta: [
+            dept.deptCode,
+            dept.events.length > 0 && `${dept.events.length} events`,
+            dept.totalPrize && `${dept.totalPrize} prize pool`,
+          ].filter(Boolean).join(' · '),
           watermark: dept.deptCode,
           accent: dept.accent,
           onCovered: covered,
@@ -467,13 +508,36 @@ export default function App() {
     [activeBranchId, runPageCut, departments, startTour]
   );
 
+  const openSidePage = useCallback((page) => {
+    if (tourRef.current) return;
+    const toTop = () => {
+      window.scrollTo(0, 0);
+      lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+    };
+    if (sidePage === page) {
+      toTop();
+      return;
+    }
+    runPageCut({
+      ...sectionCards[page],
+      accent: '#fbbf24',
+      onCovered: () => {
+        setActiveBranchId(null);
+        setSidePage(page);
+        window.location.hash = `#/${page}`;
+        toTop();
+      },
+    });
+  }, [sidePage, runPageCut, sectionCards]);
+
   const navigateHomeSection = useCallback(
     (sectionId) => {
       const targetId = sectionId || 'top';
-      const wasInBranch = Boolean(activeBranchId);
+      const wasInBranch = Boolean(activeBranchId) || sidePage; // not on the home page
 
       const revealHome = () => {
         setActiveBranchId(null);
+        setSidePage(null);
         if (window.location.hash !== `#${targetId}`) {
           window.history.pushState(null, '', `#${targetId}`);
         }
@@ -512,21 +576,26 @@ export default function App() {
         revealHome();
         return;
       }
-      const cutHome = () => {
+      const cutHome = (after) => {
         const card = { ...(sectionCards[targetId] || sectionCards.top) };
         if (targetId === 'top' || targetId === 'schedule') {
           card.meta = meta.dates;
         }
-        runPageCut({
+        const covered = () => {
+          revealHome();
+          after?.();
+        };
+        const falls = runPageCut({
           ...card,
           accent: '#22d3ee',
-          onCovered: revealHome,
+          onCovered: covered,
         });
+        if (!falls && after) covered();
       };
       if (tourRef.current) return; // one flight at a time
-      if (targetId !== 'top' || !startTour(activeBranchId, true, showHome, cutHome)) cutHome();
+      if (targetId !== 'top' || !activeBranchId || !startTour(activeBranchId, true, showHome, cutHome)) cutHome();
     },
-    [activeBranchId, runPageCut, meta.dates, sectionCards, startTour]
+    [activeBranchId, sidePage, runPageCut, meta.dates, sectionCards, startTour]
   );
 
   const activeBranchDept = useMemo(
@@ -577,7 +646,7 @@ export default function App() {
     return <div className="site-gate" aria-busy="true" />;
   }
 
-  const onHome = !activeBranchDept;
+  const onHome = !activeBranchDept && !sidePage;
 
   return (
     <div ref={rootRef} className={onHome ? 'has-stage' : undefined} onPointerOver={handleWarm} onPointerCancel={() => clearTimeout(warmTimer.current)} onFocus={handleWarm}>
@@ -602,7 +671,7 @@ export default function App() {
           theme={resolvedTheme}
           active={onHome}
           onLive={handleStageLive}
-          onFilmEnd={handleIntroDone}
+          onFilmEnd={handleFilmEnd}
           onFail={handleStageFail}
           onTourGo={handleTourGo}
           onTourLogo={handleTourLogo}
@@ -612,14 +681,15 @@ export default function App() {
           sound={sound}
         />
       </div>
-      {tour && <TourOverlay tour={tour} dept={departments.find((d) => d.id === tour.id)} onSkip={landTour} />}
+      {tour && <TourOverlay tour={tour} dept={departments.find((d) => d.id === tour.id)} soundOn={Boolean(sound)} onToggleSound={toggleSound} onSkip={landTour} />}
       <MouseEffects resolvedTheme={resolvedTheme} />
       {siteVisible && (
       <div className={`page-shell${playIntro ? ' is-waiting' : ''}`} inert={playIntro || tour ? true : undefined}>
       <Header
         savedCount={savedEvents.length}
-        onOpenItinerary={() => setPlannerOpen(true)}
+        onOpenPlanner={() => openSidePage('planner')}
         onNavigateHomeSection={navigateHomeSection}
+        onOpenMap={() => openSidePage('map')}
         themeMode={themeMode}
         onChangeTheme={setThemeMode}
         soundOn={Boolean(sound)}
@@ -642,6 +712,29 @@ export default function App() {
             onToggleSaveEvent={handleToggleSaveEvent}
           />
         </Suspense>
+      ) : sidePage ? (
+        <Suspense
+          fallback={
+            <div className="branch-loading" role="status">
+              Loading…
+            </div>
+          }
+        >
+          {sidePage === 'map' ? (
+            <CampusMapPage onBackHome={() => navigateHomeSection('top')} onOpenBranchPage={openBranchPage} />
+          ) : sidePage === 'planner' ? (
+            <PlannerPage
+              savedEvents={savedEvents}
+              onRemoveEvent={(key) => setSavedEvents((prev) => prev.filter((item) => item.key !== key))}
+              onClearAll={() => setSavedEvents([])}
+              onBackHome={() => navigateHomeSection('top')}
+              onOpenBranchPage={openBranchPage}
+              onOpenSchedule={() => navigateHomeSection('schedule')}
+            />
+          ) : (
+            <FaqPage onBackHome={() => navigateHomeSection('top')} />
+          )}
+        </Suspense>
       ) : (
         <main id="main-content" tabIndex={-1}>
           <Hero
@@ -654,7 +747,12 @@ export default function App() {
 
           <StatsBand />
 
-          <ExperiencesStrip />
+          {/* The slide board of every emblem, under the numbers */}
+          <div className="emblem-band">
+            <div className="container">
+              <HologramCrest resolvedTheme={resolvedTheme} />
+            </div>
+          </div>
 
           <DepartmentDirectory onOpenBranchPage={openBranchPage} />
 
@@ -670,11 +768,11 @@ export default function App() {
 
           <SponsorsSection />
 
-          <AboutFaqSection resolvedTheme={resolvedTheme} />
+          <AboutSection />
         </main>
       )}
 
-      <Footer />
+      <Footer home={!activeBranchId && !sidePage} onOpenFaq={() => openSidePage('faq')} />
 
       <button
         type="button"
@@ -689,16 +787,6 @@ export default function App() {
       )}
 
       <PageTransition ref={transitionRef} />
-
-      <PlannerModal
-        isOpen={plannerOpen}
-        onClose={() => setPlannerOpen(false)}
-        savedEvents={savedEvents}
-        onRemoveEvent={(key) =>
-          setSavedEvents((prev) => prev.filter((item) => item.key !== key))
-        }
-        onClearAll={() => setSavedEvents([])}
-      />
     </div>
   );
 }

@@ -48,7 +48,7 @@ export const makeName = (lines, tall) =>
     g.textBaseline = 'middle';
     const write = (text, y, size, face, wide) => {
       g.font = `700 ${size}px ${face}`;
-      [['#a9a59a', 5], ['#3d53a2', 0]].forEach(([ink, off]) => {
+      [['#c9c5ba', 4], ['#22347f', 0]].forEach(([ink, off]) => {
         g.fillStyle = ink;
         g.fillText(text, w / 2 + off, y + off, wide);
       });

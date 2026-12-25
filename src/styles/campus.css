@@ -424,33 +424,20 @@
   position: absolute;
   right: 0;
   bottom: 5.35rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 48px;
-  padding: 0.25rem 1.1rem 0.25rem 0.25rem;
-  border: 1px solid rgba(255, 226, 190, 0.28);
-  border-radius: 999px;
-  background: rgba(14, 9, 18, 0.66);
-  color: #fff3dc;
-  font: 600 0.95rem var(--font-sans);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
-  cursor: pointer;
-}
-
-.replay-intro__icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   border: 1.5px solid #ffc865;
   border-radius: 50%;
-  background: rgba(14, 9, 18, 0.55);
+  background: rgba(14, 9, 18, 0.66);
   color: #ffc865;
+  cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.replay-intro:hover .replay-intro__icon {
+.replay-intro:hover {
   background: #ffc865;
   color: #2a1503;
 }
@@ -461,20 +448,13 @@
 }
 
 [data-theme="light"] .replay-intro {
-  border-color: rgba(18, 48, 104, 0.18);
+  border-color: #1f5fc4;
   background: rgba(255, 255, 255, 0.94);
-  color: #10264f;
-  text-shadow: none;
+  color: #1f5fc4;
   box-shadow: 0 10px 24px -14px rgba(10, 30, 70, 0.7);
 }
 
-[data-theme="light"] .replay-intro__icon {
-  border-color: #1f5fc4;
-  background: #ffffff;
-  color: #1f5fc4;
-}
-
-[data-theme="light"] .replay-intro:hover .replay-intro__icon {
+[data-theme="light"] .replay-intro:hover {
   background: #1f5fc4;
   color: #ffffff;
 }
@@ -507,12 +487,15 @@
   color: var(--neon-cyan);
 }
 
-.intro__skip.intro__sound {
-  right: auto;
-  left: clamp(1rem, 3vw, 2.5rem);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
+.intro__skip.film-sound {
+  top: clamp(1rem, 3vh, 1.75rem);
+  bottom: auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  pointer-events: auto;
 }
 
 /* ?check: how this device copes with the 3D */
@@ -561,12 +544,25 @@
   cursor: pointer;
 }
 
-/* No room beside the clock: just under it, on the right */
+/* No room beside the clock: at the right end of the name's line */
 @media (max-width: 900px) {
+  .hero__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .has-stage .hero__title {
+    font-size: clamp(1.7rem, 9.2vw, 3.4rem);
+    white-space: nowrap;
+  }
+
   .replay-intro {
     position: static;
-    justify-self: end;
-    margin-top: -1.4rem;
+    flex: none;
+    width: 46px;
+    height: 46px;
   }
 }
 
@@ -577,7 +573,6 @@
 
 /* Full-width showcase: one large logo at a time */
 .holo-stage--wide {
-  margin-top: 2.5rem;
   padding: 1.1rem;
 }
 
@@ -660,7 +655,7 @@
   --pt-accent: #22d3ee;
   position: fixed;
   inset: 0;
-  z-index: 86; /* over the flights */
+  z-index: 96; /* over the flights and the intro */
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;

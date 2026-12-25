@@ -37,10 +37,6 @@
   font-size: 0.84rem;
 }
 
-.btn--icon {
-  padding: 0.5rem;
-}
-
 .btn--neon {
   background: linear-gradient(135deg, var(--neon-cyan) 0%, #38bdf8 100%);
   color: var(--on-accent);

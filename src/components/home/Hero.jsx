@@ -14,7 +14,15 @@ export default function Hero({ introDone, living, birdSpot, onReplayIntro, onGre
     <section className="hero">
       <div className="container hero__grid">
         <div className="hero__content">
-          <h1 className={`hero__title hero-stagger${introDone ? ' is-lit' : ''}`}>{meta.name}</h1>
+          <div className="hero__title-row">
+            <h1 className={`hero__title hero-stagger${introDone ? ' is-lit' : ''}`}>{meta.name}</h1>
+            {/* At the right end of the name's line on small screens, across from the clock on large ones */}
+            {living && (
+              <button type="button" className="replay-intro" onClick={onReplayIntro} aria-label="Replay the intro" title="Replay the intro">
+                <RotateCcw size={18} strokeWidth={2.4} aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <p className="hero__serif-sub hero-stagger">
             {meta.tagline} ({meta.motto})
           </p>
@@ -64,16 +72,6 @@ export default function Hero({ introDone, living, birdSpot, onReplayIntro, onGre
             </div>
           </div>
         </div>
-
-        {/* Across from the clock, on the right */}
-        {living && (
-          <button type="button" className="replay-intro" onClick={onReplayIntro} aria-label="Replay the intro">
-            <span className="replay-intro__icon" aria-hidden="true">
-              <RotateCcw size={18} strokeWidth={2.4} />
-            </span>
-            <span>Intro</span>
-          </button>
-        )}
       </div>
       {/* The sparrow itself is part of the picture; this lies over it */}
       {living && birdSpot && (

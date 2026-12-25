@@ -4,7 +4,6 @@ import { getSysAdminSession, onSysAdminAuthChange, signOutSysAdmin } from '../..
 import { useContent } from '../../content/ContentContext';
 import BannersPanel from './BannersPanel';
 import DepartmentsPanel from './DepartmentsPanel';
-import ExperiencesPanel from './ExperiencesPanel';
 import FaqPanel from './FaqPanel';
 import FestPanel from './FestPanel';
 import KillSwitchPanel from './KillSwitchPanel';
@@ -27,7 +26,6 @@ const NAV_GROUPS = [
     items: [
       { id: 'fest', label: 'Fest details', desc: 'Name, dates, venue, contact, social links and home page stats.' },
       { id: 'schedule', label: 'Schedule', desc: 'The day-by-day timeline of the fest.' },
-      { id: 'experiences', label: 'Experiences', desc: 'The campus experiences strip on the home page.' },
     ],
   },
   {
@@ -247,9 +245,6 @@ export default function SysAdminPage({ onExit }) {
             )}
             {tab === 'schedule' && (
               <SchedulePanel content={content} updateContent={updateContent} />
-            )}
-            {tab === 'experiences' && (
-              <ExperiencesPanel content={content} updateContent={updateContent} />
             )}
             {tab === 'sponsors' && (
               <SponsorsPanel content={content} updateContent={updateContent} />

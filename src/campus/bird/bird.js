@@ -416,16 +416,16 @@ function lidTexture(track) {
   c.width = 512;
   c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#caa287';
+  g.fillStyle = '#ecd2b0';
   g.fillRect(0, 0, 512, 128);
   for (let y = 0; y < 132; y += 5) {
     for (let x = -4; x < 516; x += 7) {
       const v = rand(-14, 14);
-      g.fillStyle = `rgb(${212 + v}, ${174 + v}, ${148 + v})`;
+      g.fillStyle = `rgb(${238 + v}, ${214 + v}, ${182 + v})`;
       g.beginPath();
       g.ellipse(x + (y % 2) * 3.5 + rand(-1, 1), y, 4.2, 4.6, 0, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = 'rgba(90, 58, 30, 0.28)';
+      g.strokeStyle = 'rgba(150, 108, 70, 0.2)';
       g.lineWidth = 0.8;
       g.stroke();
     }
@@ -546,6 +546,9 @@ export function createBird({ track, mobile }) {
   const ringMat = track(new THREE.MeshLambertMaterial({ color: '#5b3b31' }));
   const lidUp = track(new THREE.SphereGeometry(EYE_R * 1.045, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2));
   const lidDown = track(new THREE.SphereGeometry(EYE_R * 1.045, 32, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2));
+  const lashGeo = track(new THREE.TorusGeometry(EYE_R * 1.06, EYE_R * 0.085, 10, 40, Math.PI * 0.86)); // the dark line of a shut eye
+  lashGeo.rotateZ(Math.PI * 0.07).rotateX(Math.PI / 2);
+  const lashMat = track(new THREE.MeshBasicMaterial({ color: '#2a1712' }));
   const ringGeo = track(new THREE.TorusGeometry(EYE_R * 0.97, EYE_R * 0.11, 12, 48));
   const discGeo = track(new THREE.CircleGeometry(EYE_R * 0.9, 40));
   const glintGeo = track(new THREE.PlaneGeometry(EYE_R * 0.78, EYE_R * 0.74));
@@ -580,8 +583,10 @@ export function createBird({ track, mobile }) {
     eye.add(spark);
     const up = new THREE.Mesh(lidUp, lidMat);
     const down = new THREE.Mesh(lidDown, lidMat);
+    const lash = new THREE.Mesh(lashGeo, lashMat);
+    up.add(lash);
     eye.add(up, down);
-    lids.push([up, down, cornea, glint, spark]);
+    lids.push({ up, down, lash, ring, shine: [cornea, glint, spark] });
     head.add(eye);
     eyes.push(eye);
   });
@@ -732,11 +737,13 @@ export function createBird({ track, mobile }) {
     neck.position.set(0, 0.59 - crouch * 0.03 + puff * 0.008 + sleek * 0.085 - beat.heave * 0.02, 0.03);
 
     jaw.rotation.x = sing * 0.5;
-    lids.forEach(([up, down, ...shine], side) => {
+    lids.forEach(({ up, down, lash, ring, shine }, side) => {
       const shut = Math.max(blink, side ? wink : wink * 0.16); // the other eye smiles along
       up.rotation.x = lerp(-1.2, 0.62, shut);
       down.rotation.x = lerp(1.25, 0.42, shut);
       shine.forEach((part) => (part.visible = shut < 0.45));
+      lash.visible = shut > 0.3;
+      ring.visible = shut < 0.8; // or it looks like an open eye from afar
     });
     flameMat.opacity = flame;
     corneaMat.opacity = cornea * (1 - blink);
@@ -761,6 +768,7 @@ export function createBird({ track, mobile }) {
 
   const setTone = (v) => {
     tone.value = v;
+    lidMat.color.setScalar(v); // the lids are plumage too
   };
 
   const setPixel = (v) => {

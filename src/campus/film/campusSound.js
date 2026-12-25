@@ -5,16 +5,53 @@
  *    turned on for the first time, and pauses and goes on with it
  *  - the wing strokes of the sparrow, in time with the picture
  *  - a temple bell when the lamp is lit
- *  - the chirp of the sparrow when somebody taps it
+ *  - the chirps of the sparrow: on its way in the films, and when somebody taps it
  *
- * All but the music is made here with Web Audio. Off until the visitor asks for it.
- * start() has to come from a tap or a click.
+ * All but the music is made here with Web Audio. start() only works when the browser
+ * allows sound, see whenSoundIsAllowed.
  */
-const MUSIC = '/assets/audio/lonesome-journey.m4a'; // "Lonesome Journey" by Keys of Moon, named in the footer
+const MUSIC = '/assets/audio/lonesome-journey.m4a'; // "Lonesome Journey" by Keys of Moon (CC BY-SA 4.0), named in README.md
 const MUSIC_LOUD = 0.6; // under the wings and the bell
 const BELL = 831.54; // hertz
 const LOUD = 1.1;
+// The calls of the sparrow in the films, [start, length] of every note
+const CALLS = [
+  [[0, 0.09], [0.14, 0.08], [0.27, 0.17]],
+  [[0, 0.12], [0.2, 0.2]],
+  [[0, 0.06], [0.1, 0.06], [0.2, 0.07], [0.32, 0.2]],
+  [[0, 0.16]],
+];
 const rand = (a, b) => a + Math.random() * (b - a);
+
+/*
+ * Browsers keep a page silent until the visitor touches it, some let a page they know play
+ * at once. Calls start then, or at the first tap, click or key. Returns how to stop waiting.
+ */
+export function whenSoundIsAllowed(start) {
+  const SIGNS = ['pointerdown', 'pointerup', 'click', 'keydown'];
+  let waiting = true;
+  const stop = () => {
+    waiting = false;
+    SIGNS.forEach((sign) => window.removeEventListener(sign, onSign, true));
+  };
+  const go = () => {
+    if (!waiting) return;
+    stop();
+    start();
+  };
+  function onSign(event) {
+    if (event.target.closest?.('.sound-btn')) return; // that one turns it on itself
+    if (navigator.userActivation ? navigator.userActivation.isActive : event.type === 'click') go();
+  }
+  SIGNS.forEach((sign) => window.addEventListener(sign, onSign, true));
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (Context) {
+    const trial = new Context();
+    trial.resume().then(() => trial.state === 'running' && go()).catch(() => {});
+    setTimeout(() => trial.close(), 1500);
+  }
+  return stop;
+}
 
 export function createCampusSound() {
   let ctx = null;
@@ -151,8 +188,12 @@ export function createCampusSound() {
         });
       });
     },
-    // song: [start, length] of each call, the same the beak follows
-    chirp(song) {
+    // One of its calls on the way, by number, softer from afar
+    call(which, far) {
+      this.chirp(CALLS[which % CALLS.length], 1.5 * Math.max(0.35, 1 / (1 + (far / 12) ** 1.5)));
+    },
+    // song: [start, length] of each note, the same the beak follows
+    chirp(song, loud = 1) {
       if (!ready()) return;
       const now = ctx.currentTime;
       song.forEach(([from, long], i) => {
@@ -164,7 +205,7 @@ export function createCampusSound() {
         tone.frequency.exponentialRampToValueAtTime(top * 0.68, at + long);
         const level = ctx.createGain();
         level.gain.setValueAtTime(0, at);
-        level.gain.linearRampToValueAtTime(0.11, at + long * 0.25);
+        level.gain.linearRampToValueAtTime(0.11 * loud, at + long * 0.25);
         level.gain.linearRampToValueAtTime(0, at + long);
         tone.connect(level);
         level.connect(master);
