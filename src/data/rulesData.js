@@ -24,6 +24,9 @@ export const PARTICIPATION_STEPS = [
   },
 ];
 
+/* The page of the college's Anti-Ragging Committee */
+export const RAGGING_REPORT = 'https://anits.org/antiragging';
+
 export const GENERAL_RULES = [
   {
     id: 'entry',

@@ -61,10 +61,6 @@ html {
   transform: scaleX(1);
 }
 
-.site-nav.is-open a::after {
-  display: none;
-}
-
 /* Slow drifting aurora blobs behind the hero */
 .hero {
   isolation: isolate;

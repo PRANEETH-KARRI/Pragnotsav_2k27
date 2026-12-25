@@ -16,7 +16,7 @@ export default function PhotosPanel({ content, updateContent }) {
 
   const activeLabel =
     targetKey === 'fest'
-      ? 'Main Pragnotsav gallery (Home page)'
+      ? 'Main Pragnotsav gallery (Gallery page)'
       : `${departments.find((d) => d.id === targetKey)?.festName || targetKey} gallery`;
 
   function setActivePhotos(updater) {
@@ -79,7 +79,7 @@ export default function PhotosPanel({ content, updateContent }) {
           className={`pill-btn ${targetKey === 'fest' ? 'is-active' : ''}`}
           onClick={() => setTargetKey('fest')}
         >
-          Home Gallery ({festGallery.length})
+          Fest gallery ({festGallery.length})
         </button>
         {departments.map((dept) => (
           <button

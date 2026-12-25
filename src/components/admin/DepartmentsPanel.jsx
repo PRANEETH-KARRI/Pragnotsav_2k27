@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BEFORE_FEST } from '../../data/eventTimes';
+import { BEFORE_FEST, eventsAndPrizes } from '../../data/eventTimes';
 import Field from './Field';
 
 /* A list of people with their roles: change, add, remove */
@@ -163,7 +163,6 @@ export default function DepartmentsPanel({ content, updateContent }) {
         <Field label="Venue" value={dept.venue} onChange={(v) => setField('venue', v)} />
         <Field label="Email" value={dept.email} onChange={(v) => setField('email', v)} />
         <Field label="Instagram handle" value={dept.instagram} onChange={(v) => setField('instagram', v)} hint="For example @cursors_anits" />
-        <Field label="Total prize pool" value={dept.totalPrize} onChange={(v) => setField('totalPrize', v)} />
         <Field label="HOD name" value={dept.hod?.name} onChange={(v) => setHod('name', v)} />
         <Field label="HOD role" value={dept.hod?.role} onChange={(v) => setHod('role', v)} />
         <Field label="HOD qualification" value={dept.hod?.qualification} onChange={(v) => setHod('qualification', v)} />
@@ -191,7 +190,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
       <PeopleEditor title="Student coordinators" list={dept.studentCoordinators} role="Student Co-ordinator" onChange={(list) => setField('studentCoordinators', list)} />
 
       <div className="admin-events-head">
-        <h2 className="admin-section-title">{dept.events.length} events</h2>
+        <h2 className="admin-section-title">{eventsAndPrizes(dept)}</h2>
         <button type="button" className="btn btn--outline btn--sm" onClick={addEvent}>
           <Plus size={14} />
           <span>Add event</span>
@@ -233,7 +232,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
               <Field label="Venue" value={ev.venue} onChange={(v) => setEvent(index, { venue: v })} hint="Empty: the venue of the department" />
               <Field label="Team size" value={ev.teamSize} onChange={(v) => setEvent(index, { teamSize: v })} />
               <Field label="Entry fee" value={ev.fee} onChange={(v) => setEvent(index, { fee: v })} hint="Example: INR 50" />
-              <Field label="Prize" value={ev.prize} onChange={(v) => setEvent(index, { prize: v })} />
+              <Field label="Prize" value={ev.prize} onChange={(v) => setEvent(index, { prize: v })} hint="For example INR 5,000. The amounts add up to the prize pool of the fest" />
               <Field label="Registration link" value={ev.registerUrl} onChange={(v) => setEvent(index, { registerUrl: v.trim() })} />
             </div>
             <RoundsEditor list={ev.rounds} lastDay={dayBefore(scheduleDays[0]?.date)} onChange={(rounds) => setEvent(index, { rounds })} />

@@ -33,20 +33,6 @@
   font-size: 0.92rem;
 }
 
-.branch-topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line-subtle);
-  padding: 0.9rem 0;
-}
-
-.branch-topbar__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .branch-hero {
   padding: 4rem 0;
   border-bottom: 1px solid var(--line-subtle);

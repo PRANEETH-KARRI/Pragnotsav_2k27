@@ -62,7 +62,7 @@ export default function HologramCrest({ resolvedTheme }) {
 
   function onPointerMove(e) {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el || e.pointerType === 'touch') return; // a finger is scrolling
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const rect = el.getBoundingClientRect();

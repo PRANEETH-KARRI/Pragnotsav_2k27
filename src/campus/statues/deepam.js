@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { canvasTexture, rand, speckle, bounce } from '../kit/campusKit.js';
 import { collector } from '../places/mainGate.js';
 import { drawFlame } from '../kit/flame.js';
+import { mirrors } from '../scene/around.js';
 import { sculptor } from './sculpt.js';
 
 /*
@@ -156,6 +157,15 @@ export function buildDeepam({ std, track }) {
   };
 
   const brass = track(new THREE.MeshMatcapMaterial({ matcap: track(makeBrass()), color: '#cfa56a', side: THREE.DoubleSide }));
+  // In the living picture it mirrors the hall, the bird and its own flame
+  brass.onBeforeCompile = (shader) =>
+    mirrors(
+      shader,
+      '#include <opaque_fragment>',
+      `float edge = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
+      vec3 tint = mix(diffuseColor.rgb * vec3(1.3, 0.92, 0.5), vec3(1.0, 0.9, 0.74), edge * 0.5);
+      outgoingLight = mix(outgoingLight, outgoingLight * 0.66 + around(normal, 2.4, 60.0) * tint * 0.8, uAroundOn * 0.8);`
+    );
   const gilt = collector();
 
   // --- The lamp -------------------------------------------------------------------------

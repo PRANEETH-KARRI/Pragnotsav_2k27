@@ -1,5 +1,6 @@
-import { ArrowRight, Award, ScrollText, ShieldCheck, Ticket, Trophy } from 'lucide-react';
+import { ArrowRight, Award, ScrollText, ShieldAlert, ShieldCheck, Ticket, Trophy } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import { RAGGING_REPORT } from '../data/rulesData';
 
 const RULE_ICONS = {
   ticket: Ticket,
@@ -66,6 +67,26 @@ export default function RulesSection({ onNavigateHomeSection }) {
             <ArrowRight size={14} />
           </button>
         </div>
+
+        <article className="ragging-card" aria-labelledby="ragging-title">
+          <div>
+            <h3 id="ragging-title" className="rules-card__title">
+              <ShieldAlert size={18} aria-hidden="true" />
+              No ragging
+            </h3>
+            <p>
+              Ragging of any kind, in words, in action or online, is banned on
+              the campus and at every event, and it is punishable by law. Anyone
+              who rags is removed from the fest and reported to the college. If
+              it happens to you or you see it, tell the nearest coordinator or
+              report it to the Anti-Ragging Committee of ANITS.
+            </p>
+          </div>
+          <a className="btn btn--crimson" href={RAGGING_REPORT} target="_blank" rel="noopener noreferrer">
+            <ShieldAlert size={16} aria-hidden="true" />
+            <span>Report ragging</span>
+          </a>
+        </article>
       </div>
     </section>
   );

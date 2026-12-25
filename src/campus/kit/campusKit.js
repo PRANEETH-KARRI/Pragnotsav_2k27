@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mirrors } from '../scene/around.js';
 
 /*
  * Surfaces for the 3D campus: canvas helpers, the painted land sheet, roofs,
@@ -538,26 +539,32 @@ export function bounce(mat, amount) {
  * Statues that stand outside: enamel paint that catches the sun, and gold that
  * is engraved all over, dark in its hollows. Gold is known by its colour.
  */
-const ENGRAVE = `
-  float speckS(vec3 p) {
-    p = fract(p * 0.1031);
-    p += dot(p, p.zyx + 31.32);
-    return fract((p.x + p.y) * p.z);
+const NOISE = 32;
+let noise = null;
+const withNoise = (shader) => {
+  if (!noise) {
+    noise = new THREE.Data3DTexture(Uint8Array.from({ length: NOISE ** 3 }, () => Math.random() * 256), NOISE, NOISE, NOISE);
+    Object.assign(noise, { format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.RepeatWrapping, unpackAlignment: 1, needsUpdate: true });
   }
-  float carve(vec3 p) {
-    vec3 i = floor(p);
-    vec3 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(mix(speckS(i), speckS(i + vec3(1, 0, 0)), f.x), mix(speckS(i + vec3(0, 1, 0)), speckS(i + vec3(1, 1, 0)), f.x), f.y),
-      mix(mix(speckS(i + vec3(0, 0, 1)), speckS(i + vec3(1, 0, 1)), f.x), mix(speckS(i + vec3(0, 1, 1)), speckS(i + vec3(1, 1, 1)), f.x), f.y),
-      f.z
-    );
-  }`;
+  if (shader.uniforms.uNoise) return;
+  shader.uniforms.uNoise = { value: noise };
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <common>',
+    `#include <common>
+    uniform sampler3D uNoise;
+    // A solid of soft random values, one to each unit
+    float carve(vec3 p) {
+      vec3 i = floor(p);
+      vec3 f = p - i;
+      return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE}.0, 0.0).r;
+    }`
+  );
+};
 const engraved = (shader, grain) => {
+  withNoise(shader);
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = position;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying vec3 vCut;\nfloat metal = 0.0;\nfloat hollow = 0.0;${ENGRAVE}`)
+    .replace('#include <common>', `#include <common>\nvarying vec3 vCut;\nfloat metal = 0.0;\nfloat hollow = 0.0;`)
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -627,35 +634,17 @@ export function enamel(mat, { shine = 0.5, fill = 0.5, grain = 60 } = {}) {
  */
 export function painted(mat, amount, { shine = 0.4, grain = 0.12, gold = 0 } = {}) {
   mat.onBeforeCompile = (shader) => {
+    withNoise(shader);
     if (gold) engraved(shader, gold);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSkin;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkin = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        varying vec3 vSkin;
-        float speck(vec3 p) {
-          p = fract(p * 0.1031);
-          p += dot(p, p.zyx + 31.32);
-          return fract((p.x + p.y) * p.z);
-        }
-        float brush(vec3 p) {
-          vec3 i = floor(p);
-          vec3 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(mix(speck(i), speck(i + vec3(1, 0, 0)), f.x), mix(speck(i + vec3(0, 1, 0)), speck(i + vec3(1, 1, 0)), f.x), f.y),
-            mix(mix(speck(i + vec3(0, 0, 1)), speck(i + vec3(1, 0, 1)), f.x), mix(speck(i + vec3(0, 1, 1)), speck(i + vec3(1, 1, 1)), f.x), f.y),
-            f.z
-          );
-        }`
-      )
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSkin;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        float wear = brush(vSkin * vec3(9.0, 5.0, 9.0)) * 0.6 + brush(vSkin * 34.0) * 0.4;
+        float wear = carve(vSkin * vec3(9.0, 5.0, 9.0)) * 0.6 + carve(vSkin * 34.0) * 0.4;
         diffuseColor.rgb *= 1.0 + (wear - 0.5) * 2.0 * ${grain.toFixed(3)};`
       )
       .replace(
@@ -677,6 +666,20 @@ export function painted(mat, amount, { shine = 0.4, grain = 0.12, gold = 0 } = {
         }
         #endif`
       );
+    // Gold mirrors the hall, blurred by its engraving; paint and stone only when looked at along them
+    mirrors(
+      shader,
+      '#include <opaque_fragment>',
+      `float along = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
+      ${
+        gold
+          ? `float f = mix(0.012 + 0.07 * along, 0.62, metal) * uAroundOn * (1.0 - 0.7 * hollow);
+      vec3 tint = mix(vec3(1.0), diffuseColor.rgb / max(diffuseColor.r, 0.05) * vec3(1.05, 0.96, 0.9), metal);
+      outgoingLight = outgoingLight * (1.0 - f * mix(1.0, 0.55, metal)) + around(normal, mix(2.6, 1.6, metal), mix(90.0, 48.0, metal)) * tint * f;`
+          : `float f = (${(shine * 0.05).toFixed(3)} + ${(shine * 0.26).toFixed(3)} * along) * (1.15 - 0.3 * wear) * uAroundOn;
+      outgoingLight = outgoingLight * (1.0 - f) + around(normal, 1.8, 150.0) * f;`
+      }`
+    );
   };
   mat.customProgramCacheKey = () => `painted${amount}-${shine}-${grain}-${gold}`;
   return mat;

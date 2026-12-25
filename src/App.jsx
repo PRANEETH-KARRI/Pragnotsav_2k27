@@ -6,11 +6,11 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
+import { eventsAndPrizes } from './data/eventTimes';
 import { createCampusSound, whenSoundIsAllowed } from './campus/film/campusSound';
 import AboutSection from './components/AboutSection';
 import CampusStage from './components/CampusStage';
 import Footer from './components/Footer';
-import GallerySection from './components/GallerySection';
 import Header from './components/Header';
 import IntroCurtain from './components/IntroCurtain';
 import KillScreen from './components/KillScreen';
@@ -28,6 +28,7 @@ import Hero from './components/home/Hero';
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
 const FaqPage = lazy(() => import('./components/FaqPage'));
+const GalleryPage = lazy(() => import('./components/GalleryPage'));
 const CampusMapPage = lazy(() => import('./components/CampusMapPage'));
 const PlannerPage = lazy(() => import('./components/PlannerPage'));
 const SysAdminPage = lazy(() => import('./components/admin/SysAdminPage'));
@@ -50,8 +51,8 @@ function isSysAdminRoute() {
   );
 }
 
-// The pages beside the home page and the departments: 'map', 'faq', 'planner', or null
-const getSidePage = () => window.location.hash.match(/^#\/(map|faq|planner)\/?$/i)?.[1].toLowerCase() || null;
+// The pages beside the home page and the departments: 'gallery', 'map', 'faq', 'planner', or null
+const getSidePage = () => window.location.hash.match(/^#\/(gallery|map|faq|planner)\/?$/i)?.[1].toLowerCase() || null;
 
 const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
 const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
@@ -308,11 +309,6 @@ export default function App() {
     setShowIntro(true);
     stageRef.current?.replay();
   }, []);
-  const handleSkipIntro = useCallback(() => {
-    stageRef.current?.skip();
-    handleIntroDone();
-  }, [handleIntroDone]);
-
   useEffect(() => {
     function onScroll() {
       setShowBackToTop(window.scrollY > 720);
@@ -416,9 +412,8 @@ export default function App() {
           '.timeline-rail',
           '.steps-row',
           '.rules-grid',
+          '.ragging-card',
           '.rules-note',
-          '.gallery-empty',
-          '.gallery-grid',
           '.sponsors-grid',
           '.become-sponsor-banner',
           '.about-grid',
@@ -457,14 +452,22 @@ export default function App() {
     });
   }, []);
 
-  // The sparrow has landed beside the lamp: the title screen of the fest falls, and lifts from the home page
-  const handleFilmEnd = useCallback(
-    (landed) => {
-      const falls = landed && runPageCut({ ...sectionCards.top, meta: meta.dates, accent: '#22d3ee', onCovered: handleIntroDone });
-      if (!falls) handleIntroDone();
-    },
-    [runPageCut, sectionCards, meta.dates, handleIntroDone]
+  // After the intro the title screen of the fest falls, and lifts from the home page: when the
+  // sparrow has landed beside the lamp, when the intro is skipped, and when its film does not come
+  const fallTitle = useCallback(
+    (onCovered) => runPageCut({ ...sectionCards.top, meta: meta.dates, accent: '#22d3ee', onCovered }),
+    [runPageCut, sectionCards, meta.dates]
   );
+  const handleFilmEnd = useCallback(() => {
+    if (!fallTitle(handleIntroDone)) handleIntroDone();
+  }, [fallTitle, handleIntroDone]);
+  // The film goes on until it is covered
+  const handleSkipIntro = useCallback(() => {
+    fallTitle(() => {
+      stageRef.current?.skip();
+      handleIntroDone();
+    });
+  }, [fallTitle, handleIntroDone]);
 
   const openBranchPage = useCallback(
     (deptId) => {
@@ -490,11 +493,7 @@ export default function App() {
         const falls = runPageCut({
           kicker: `Department of ${dept.deptCode}`,
           title: dept.festName,
-          meta: [
-            dept.deptCode,
-            dept.events.length > 0 && `${dept.events.length} events`,
-            dept.totalPrize && `${dept.totalPrize} prize pool`,
-          ].filter(Boolean).join(' · '),
+          meta: `${dept.deptCode} · ${eventsAndPrizes(dept)}`,
           watermark: dept.deptCode,
           accent: dept.accent,
           onCovered: covered,
@@ -687,9 +686,9 @@ export default function App() {
       <div className={`page-shell${playIntro ? ' is-waiting' : ''}`} inert={playIntro || tour ? true : undefined}>
       <Header
         savedCount={savedEvents.length}
-        onOpenPlanner={() => openSidePage('planner')}
         onNavigateHomeSection={navigateHomeSection}
-        onOpenMap={() => openSidePage('map')}
+        onOpenPage={openSidePage}
+        onBack={onHome ? null : () => navigateHomeSection('top')}
         themeMode={themeMode}
         onChangeTheme={setThemeMode}
         soundOn={Boolean(sound)}
@@ -707,7 +706,6 @@ export default function App() {
           <DepartmentPage
             key={activeBranchDept.id}
             dept={activeBranchDept}
-            onBackHome={() => navigateHomeSection('top')}
             savedEvents={savedEvents}
             onToggleSaveEvent={handleToggleSaveEvent}
           />
@@ -721,18 +719,19 @@ export default function App() {
           }
         >
           {sidePage === 'map' ? (
-            <CampusMapPage onBackHome={() => navigateHomeSection('top')} onOpenBranchPage={openBranchPage} />
+            <CampusMapPage onOpenBranchPage={openBranchPage} />
+          ) : sidePage === 'gallery' ? (
+            <GalleryPage />
           ) : sidePage === 'planner' ? (
             <PlannerPage
               savedEvents={savedEvents}
               onRemoveEvent={(key) => setSavedEvents((prev) => prev.filter((item) => item.key !== key))}
               onClearAll={() => setSavedEvents([])}
-              onBackHome={() => navigateHomeSection('top')}
               onOpenBranchPage={openBranchPage}
               onOpenSchedule={() => navigateHomeSection('schedule')}
             />
           ) : (
-            <FaqPage onBackHome={() => navigateHomeSection('top')} />
+            <FaqPage />
           )}
         </Suspense>
       ) : (
@@ -763,8 +762,6 @@ export default function App() {
           />
 
           <RulesSection onNavigateHomeSection={navigateHomeSection} />
-
-          <GallerySection />
 
           <SponsorsSection />
 

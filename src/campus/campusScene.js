@@ -21,6 +21,7 @@ import { createGoldDots } from './scene/goldDots.js';
 import { createColourBurst } from './scene/colourBurst.js';
 import { createGrass } from './scene/grass.js';
 import { createFinish, markStuff } from './scene/finish.js';
+import { createAround } from './scene/around.js';
 import { createFilmLens } from './scene/filmLens.js';
 import { buildLawnSide } from './places/lawnSide.js';
 import { buildGroundSide, STAGE } from './places/groundSide.js';
@@ -2162,6 +2163,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
       finish?.dressAll(part, maps);
     }
     finish?.forget();
+    around.forget();
     putBack();
     leaves.length = 0;
     if (shows) shows.shape = ''; // look again at what the home page shows
@@ -2280,6 +2282,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
       sp.visible = alight > 0.01;
       sp.scale.set(w * (i ? 1.04 - (f - 0.9) * 0.8 : f) * (0.35 + 0.65 * Math.min(1.15, alight)), Math.max(0.001, h * f * alight), 1);
     });
+    around.flame(tmp.copy(LAMP.at).setY(LAMP.at.y + 0.05), f * (theme === 'light' ? 0.55 : 1));
     lampLight.intensity = porch === null ? (theme === 'light' ? 1.6 + 2.6 * (1 - spread) : 6.5) * f * alight : (theme === 'light' ? 10 : 26) * porch;
   };
 
@@ -2287,9 +2290,19 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
   const indoors = ({ x, y, z }) => (Math.abs(x) < 6.5 && y < 6.2 ? ease(span(z, 19, 9)) * ease(span(z, -18, -12)) : 0);
 
   const lensPass = createFilmLens({ renderer, track });
+  const around = createAround({ renderer, scene, track });
   let settling = false;
-  const draw = (time, { cinema = false, seen = null, rain = 0 } = {}) => {
+  let odd = false; // on the home page the floor is mirrored for every second picture, which nobody can tell
+  // living: on the home page the metal and the stone mirror what is around them; seconds since the last picture
+  const draw = (time, { cinema = false, seen = null, rain = 0, living = null } = {}) => {
     const eye = camera.position;
+    let up = 0;
+    if (living === null || shadowsStale) around.off();
+    else {
+      if (!leaves.length) listLeaves();
+      mirrorU.uGloss.value = 0;
+      up = around.step({ dt: living, now: moodName, hidden: [shafts, motes, ...flames.map(({ sp }) => sp)], leaves, still: light });
+    }
     if (finish && world.visible) {
       if (shadowsStale && !settling) {
         settling = true;
@@ -2329,7 +2342,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     mirrorU.uWet.value = wet;
     mirrorU.uGloss.value = gloss;
     if (wet > 0.01) drawMirror(0.12, [lawnSide.group]);
-    else if (gloss > 0.01) drawMirror(FLOOR_Y, [...adminFront.hall.floor, deepam.rangoli, shafts, motes, ground, lawnSide.group, ...behindAdmin], seen?.glass);
+    else if (gloss > 0.01 && (!living || (odd = !odd))) drawMirror(FLOOR_Y, [...adminFront.hall.floor, deepam.rangoli, shafts, motes, ground, lawnSide.group, ...behindAdmin], seen?.glass);
     if (redraw || !world.visible) putBack();
     else leaveOut(seen?.view);
     if (finish && world.visible && !redraw) finish.shade(time, scene.children.filter((o) => o !== world && !o.isLight));
@@ -2337,6 +2350,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     if (trial) ask(trial.view);
     putBack();
     if (lensPass.u.uLook.value > 0.01) lensPass.apply(time);
+    else if (up > 0 && !light) lensPass.applyHome(time, up, theme === 'light' ? 0.12 : 0.26);
     behindAdmin.forEach((part) => (part.visible = true));
     pastRoad.forEach((part) => (part.visible = true));
     if (redraw) {
@@ -3029,7 +3043,10 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     if (time > life.blinkAt + 0.3) life.blinkAt = time + (Math.random() < 0.25 ? 0.12 : rand(1.8, 4.6));
     if (time > life.hopAt + 0.5) life.hopAt = time + rand(7, 13);
     // Back after a while away it stands still first
-    if (time - life.was > 1) life.actAt = time + rand(3, 6);
+    if (time - life.was > 1) {
+      life.actAt = time + rand(3, 6);
+      around.rest(); // a film may have been over it: without mirrors, like the film
+    }
     life.was = time;
     if (time > life.actAt && !(act.kind && time < act.at + TRICKS[act.kind])) {
       perform(BY_ITSELF[act.own % BY_ITSELF.length], time);
@@ -3081,7 +3098,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     });
     contact.material.opacity = 1 - Math.max(air01, jump, beat, shown * 0.5) * 0.5;
     driftMotes(time, tmp.set(0.7, 2.4, 0.4), 5, 0.02);
-    draw(time, { cinema: true, seen: shows.done ? shows : null });
+    draw(time, { cinema: true, seen: shows.done ? shows : null, living: shows.done ? dt : null });
   };
 
   // --- Tours: from the lamp to a department, and back ----------------------------------------
@@ -3426,7 +3443,14 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
       const [air1, hall1] = [16.6, 21.2].map((at) => (seek(at), time(() => seek(at + 0.02))));
       ms.flight = await fit('flight', () => seek(air1 > hall1 ? 16.6 : 21.2), 23);
     }
-    ms.home = await fit('home', () => home(0, 0.016), 27);
+    while (!around.ready() && shows?.done) {
+      home(0, 0.016);
+      await nextFrame();
+    }
+    around.full(); // measured at its heaviest
+    // Two at a time, since every second one is the heavier
+    ms.home = Math.round((await fit('home', () => [0, 1].forEach(() => home(0, 0.016)), 54)) / 2);
+    around.rest();
     if (film) seek(0);
     return { ms, ratios: { ...ratios }, light };
   };
@@ -3461,6 +3485,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
     seen: () => shows,
     bird: bird.group,
     keepAll: (on) => (keepAll = on),
+    around,
     draw: (mood) => {
       alight = 1;
       spread = 1;

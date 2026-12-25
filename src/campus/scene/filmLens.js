@@ -20,6 +20,8 @@ export function createFilmLens({ renderer, track }) {
     uRush: { value: 0 },
     uLook: { value: 0 },
     uDark: { value: 0.4 }, // how much the corners fall off
+    uKnee: { value: 0.62 }, // from how bright on light spills over
+    uGrain: { value: 0.034 },
     uTime: { value: 0 },
   };
   const mat = track(
@@ -39,7 +41,7 @@ export function createFilmLens({ renderer, track }) {
         uniform sampler2D uShot, uLast;
         uniform vec2 uSize, uAim;
         uniform vec3 uBird, uSun, uSunTint;
-        uniform float uRush, uLook, uDark, uTime, uMelt;
+        uniform float uRush, uLook, uDark, uKnee, uGrain, uTime, uMelt;
         varying vec2 vAt;
         float dice(vec2 p) {
           vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -69,7 +71,7 @@ export function createFilmLens({ renderer, track }) {
           vec3 wide = textureLod(uShot, vAt + px * vec2(1.0, 0.4), 4.0).rgb + textureLod(uShot, vAt + px * vec2(-0.4, 1.0), 4.0).rgb
             + textureLod(uShot, vAt + px * vec2(-1.0, -0.4), 4.0).rgb + textureLod(uShot, vAt + px * vec2(0.4, -1.0), 4.0).rgb;
           wide *= 0.25;
-          vec3 glow = max(wide - 0.62, 0.0);
+          vec3 glow = max(wide - uKnee, 0.0);
           col += glow * 0.55;
 
           vec2 toSun = (vAt - uSun.xy) * shape;
@@ -86,7 +88,7 @@ export function createFilmLens({ renderer, track }) {
 
           float corner = length((vAt - 0.5) * mix(vec2(1.0), shape, 0.35));
           col *= 1.0 - uDark * smoothstep(0.32, 0.86, corner);
-          col += (noise - 0.5) * 0.034;
+          col += (noise - 0.5) * uGrain;
           gl_FragColor = vec4(mix(plain, col, uLook), 1.0);
         }
       `,
@@ -137,5 +139,18 @@ export function createFilmLens({ renderer, track }) {
     renderer.autoClear = true;
     u.uMelt.value = 0;
   };
-  return { u, apply, dispose: () => pair.forEach((one) => one.dispose()) };
+  // Over the living home page: only the glow and the colours, and the pale walls stay as they are
+  const applyHome = (time, look, dark) => {
+    u.uLook.value = look;
+    u.uDark.value = dark;
+    u.uRush.value = 0;
+    u.uSun.value.z = 0;
+    u.uKnee.value = 0.8;
+    u.uGrain.value = 0.012;
+    apply(time);
+    u.uLook.value = 0;
+    u.uKnee.value = 0.62;
+    u.uGrain.value = 0.034;
+  };
+  return { u, apply, applyHome, dispose: () => pair.forEach((one) => one.dispose()) };
 }

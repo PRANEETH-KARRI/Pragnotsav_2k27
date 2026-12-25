@@ -46,9 +46,8 @@ export default function FestPanel({ content, updateContent }) {
         Home page stats
       </h2>
       <p className="admin-note">
-        Expected footfall and colleges are sample numbers for now. Change them
-        to real values before launch. Events and Engineering Departments
-        update automatically from your department data.
+        A value of 0 is shown as TBA on the home page. Events and Engineering
+        Departments update automatically from your department data.
       </p>
       <div className="admin-list admin-list--two">
         {content.homeStats.map((stat, index) => (

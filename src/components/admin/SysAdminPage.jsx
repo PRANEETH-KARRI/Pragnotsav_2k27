@@ -37,7 +37,7 @@ const NAV_GROUPS = [
   {
     label: 'Media',
     items: [
-      { id: 'photos', label: 'Photos and gallery', desc: 'The home gallery and every department gallery.' },
+      { id: 'photos', label: 'Photos and gallery', desc: 'The fest gallery and every department gallery.' },
     ],
   },
   {

@@ -35,22 +35,27 @@ export default function Footer({ home, onOpenFaq }) {
                   {meta.dates} ({meta.edition})
                 </span>
               </div>
-              <div className="council-fact">
-                <Mail size={17} />
-                <a href={`mailto:${meta.email}`}>{meta.email}</a>
-              </div>
-              <div className="council-fact">
-                <CircleHelp size={17} />
-                <a
-                  href="#/faq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onOpenFaq();
-                  }}
-                >
-                  Questions and answers (FAQ)
-                </a>
-              </div>
+            </div>
+
+            <div className="social-links council-links">
+              <a href={`mailto:${meta.email}`} className="social-btn">
+                <Mail size={18} aria-hidden="true" />
+                <span>
+                  Pragnotsav <small>({meta.email})</small>
+                </span>
+              </a>
+              <a
+                href="#/faq"
+                className="social-btn"
+                aria-label="FAQ, questions and answers"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenFaq();
+                }}
+              >
+                <CircleHelp size={18} aria-hidden="true" />
+                <span>FAQ</span>
+              </a>
             </div>
           </div>
 

@@ -576,14 +576,32 @@
   padding: 1.1rem;
 }
 
+/* The window of the slider is as wide as the card, so no logo and no glow is cut at its sides */
 .holo-stage--wide .holo-card {
-  padding: 2rem 1.5rem 1.25rem;
+  padding: 0 0 1.25rem;
+}
+
+.holo-stage--wide .holo-slide {
+  padding: 2rem 1.5rem 0.25rem;
+}
+
+.holo-stage--wide .holo-card__stage {
+  width: 100%;
 }
 
 .holo-stage--wide .holo-card__frame {
-  width: min(82vw, 560px);
-  max-width: 100%;
+  width: min(100%, 560px);
   height: clamp(230px, 32vw, 380px);
+}
+
+@media (max-width: 640px) {
+  .holo-stage--wide {
+    padding: 0.6rem;
+  }
+
+  .holo-stage--wide .holo-slide {
+    padding: 1.6rem 1.25rem 0.25rem;
+  }
 }
 
 .holo-stage--wide .holo-card__caption strong {

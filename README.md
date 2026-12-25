@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 | Folder | What is in it |
 | --- | --- |
-| `src/App.jsx` | Puts the pages together: home, department, map, FAQ, planner, Sys Admin |
+| `src/App.jsx` | Puts the pages together: home, department, gallery, map, FAQ, planner, Sys Admin |
 | `src/components` | Parts of the page; `home` for the home page, `admin` for Sys Admin |
 | `src/content` | The content of the site and saving it |
 | `src/data` | The starting content, and the moments of the films |
@@ -63,7 +63,6 @@ Photographs: Penta Balaram Murthy.
 
 ## Still open
 
-- The events, prizes and student coordinators of Civil, ECE and Chemical are samples. CSE has not announced its events and contacts yet, ARC not its email.
-- Sponsor names and the number of colleges are samples: replace them in Sys Admin.
+- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the events and contacts of CSE, the email of ARC, the sponsors, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

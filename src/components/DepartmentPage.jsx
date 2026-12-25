@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import {
-  ArrowLeft,
   ArrowUpRight,
   Award,
   Bookmark,
@@ -16,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
-import { BEFORE_FEST, earlyRounds, festSlot, NOT_FIXED, onlyEarly, tabsOf } from '../data/eventTimes';
+import { BEFORE_FEST, NOT_FIXED, earlyRounds, festSlot, onlyEarly, prizePool, tabsOf } from '../data/eventTimes';
 import DeptLogoSlider from './DeptLogoSlider';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
@@ -26,7 +25,6 @@ import TiltedCard from './TiltedCard';
 /* A headed group of names inside one of the two cards */
 function People({ title, list }) {
   const named = (list || []).filter((person) => person.name);
-  if (!named.length) return null;
   return (
     <>
       <span className="section-pill branch-people-pill">{title}</span>
@@ -37,6 +35,7 @@ function People({ title, list }) {
             <span>{person.role}</span>
           </div>
         ))}
+        {!named.length && <p className="branch-faculty-sub">To be announced</p>}
       </div>
     </>
   );
@@ -73,7 +72,6 @@ function ContactDesk({ festName, email }) {
 
 export default function DepartmentPage({
   dept,
-  onBackHome,
   savedEvents,
   onToggleSaveEvent,
 }) {
@@ -123,21 +121,6 @@ export default function DepartmentPage({
       {/* This department's doodle wanders around the page */}
       <RoamingDoodle key={dept.id} deptId={dept.id} accent={dept.accent} />
 
-      {/* Top Breadcrumb Bar */}
-      <div className="branch-topbar">
-        <div className="container branch-topbar__inner">
-          <button
-            type="button"
-            className="btn btn--outline btn--sm"
-            onClick={onBackHome}
-            data-flight="home"
-          >
-            <ArrowLeft size={15} />
-            <span>Home</span>
-          </button>
-        </div>
-      </div>
-
       {/* Dedicated Branch Hero */}
       <section className="branch-hero">
         <div className="branch-hero__logo-bg" aria-hidden="true">
@@ -156,13 +139,11 @@ export default function DepartmentPage({
                 <MapPin size={15} />
                 {dept.venue}
               </span>
-              {dept.email && (
-                <span className="branch-meta-pill">
-                  <Mail size={15} />
-                  {dept.email}
-                </span>
-              )}
-              {dept.instagram && (
+              <span className="branch-meta-pill">
+                <Mail size={15} />
+                {dept.email || 'Email to be announced'}
+              </span>
+              {dept.instagram ? (
                 <a
                   href={`https://www.instagram.com/${dept.instagram.replace(/^@/, '')}/`}
                   target="_blank"
@@ -174,10 +155,15 @@ export default function DepartmentPage({
                   <span>{dept.instagram}</span>
                   <ArrowUpRight size={13} />
                 </a>
+              ) : (
+                <span className="branch-meta-pill">
+                  <InstagramIcon size={15} />
+                  Instagram to be announced
+                </span>
               )}
               <span className="branch-meta-pill">
                 <Trophy size={15} />
-                Branch Prize Pool: {dept.totalPrize || 'to be announced'}
+                Branch Prize Pool: {prizePool(dept) || 'to be announced'}
               </span>
             </div>
 
@@ -194,7 +180,7 @@ export default function DepartmentPage({
                 <span>Events</span>
               </div>
               <div>
-                <strong>{dept.totalPrize || 'TBA'}</strong>
+                <strong>{prizePool(dept) || 'TBA'}</strong>
                 <span>Prize pool</span>
               </div>
               <div>
@@ -419,12 +405,10 @@ export default function DepartmentPage({
                     </div>
 
                     <div className="branch-event-card__right">
-                      {ev.prize && (
-                        <span className="event-prize">
-                          <Trophy size={15} />
-                          {ev.prize}
-                        </span>
-                      )}
+                      <span className="event-prize">
+                        <Trophy size={15} />
+                        {ev.prize || 'Prize to be announced'}
+                      </span>
                       <div className="branch-event-card__btns">
                         <button
                           type="button"

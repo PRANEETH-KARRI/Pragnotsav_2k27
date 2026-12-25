@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 
 /* Questions and answers, a page of its own opened from the footer. Edited in Sys Admin. */
-export default function FaqPage({ onBackHome }) {
+export default function FaqPage() {
   const { faqs } = useContent().content;
   const [open, setOpen] = useState(0);
 
@@ -15,10 +15,6 @@ export default function FaqPage({ onBackHome }) {
             <span className="section-pill">FAQ</span>
             <h1 className="section-header__title">Questions and answers</h1>
           </div>
-          <button type="button" className="btn btn--outline btn--sm" onClick={onBackHome}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Home</span>
-          </button>
         </div>
         <div className="faq-list">
           {faqs.map((item, idx) => {

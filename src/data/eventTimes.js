@@ -11,7 +11,7 @@ export const NOT_FIXED = 'To be announced';
 
 const PARTS_OF_DAY = { morning: 9 * 60, forenoon: 9 * 60, afternoon: 14 * 60, evening: 17 * 60 };
 
-export function timeToMinutes(text) {
+function timeToMinutes(text) {
   const words = String(text || '').toLowerCase();
   const match = words.match(/(\d{1,2}):(\d{2})\s*(am|pm)/);
   if (match) return ((parseInt(match[1], 10) % 12) + (match[3] === 'pm' ? 12 : 0)) * 60 + parseInt(match[2], 10);
@@ -68,6 +68,22 @@ export function festTime(ev) {
 export const venueOf = (ev, dept) => ev.venue || dept.venue;
 
 export const countEvents = (departments) => departments.reduce((sum, dept) => sum + dept.events.length, 0);
+
+/* The prize pool of a fest: all the money its events name as prizes, '' while none does */
+export function prizePool({ events }) {
+  const money = events.flatMap((ev) => [...(ev.prize || '').matchAll(/(?:INR|Rs\.?|₹)\s*([\d,]+)/gi)].map((found) => Number(found[1].replace(/,/g, ''))));
+  const sum = money.reduce((all, one) => all + one, 0);
+  if (!sum) return '';
+  return `${events.some((ev) => /up to/i.test(ev.prize || '')) ? 'Up to ' : ''}INR ${sum.toLocaleString('en-IN')}`;
+}
+
+/* '10 events · INR 60,000 prize pool' for the title slides */
+export function eventsAndPrizes(dept) {
+  const { length } = dept.events;
+  const pool = prizePool(dept);
+  if (!length && !pool) return 'Events and prizes to be announced';
+  return `${length} ${length === 1 ? 'event' : 'events'} · ${pool ? `${pool} prize pool` : 'Prizes to be announced'}`;
+}
 
 export const roundsNote = (dates) =>
   `Some events, or their first rounds, are held before the fest. The finals are on the fest days, ${dates}.`;

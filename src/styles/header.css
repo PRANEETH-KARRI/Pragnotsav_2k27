@@ -99,6 +99,26 @@
   transform: translateY(-10px);
 }
 
+/* Every page but home: no menu, an arrow back under the logo. It stays at its place on the page */
+.site-header--inner {
+  position: relative;
+}
+
+.site-header--inner .site-header__inner {
+  position: relative;
+  grid-template-columns: 1fr auto;
+}
+
+.site-header .page-back {
+  position: absolute;
+  top: 100%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  pointer-events: auto;
+}
+
 .site-nav a:hover {
   color: var(--ink-primary);
   background: var(--surface-alt);
@@ -303,12 +323,3 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-.mobile-toggle {
-  display: none;
-  background: var(--surface);
-  border: 1px solid var(--line-subtle);
-  border-radius: 8px;
-  padding: 0.5rem;
-  color: var(--ink-primary);
-  cursor: pointer;
-}

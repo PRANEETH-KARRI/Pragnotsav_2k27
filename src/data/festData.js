@@ -25,7 +25,6 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/cursors.webp?v=3',
     logoTone: 'clear',
-    totalPrize: '',
     shortDesc:
       'CURSORS 2K27 is the fest of the Department of Computer Science & Engineering. Its events will be announced here.',
     venue: 'CSE Block',
@@ -74,12 +73,11 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/elektra.webp',
     logoTone: 'clear',
-    totalPrize: 'INR 73,000',
     shortDesc:
-      'ELEKTRA 2K27 highlights silicon-level circuit design, autonomous robotics, RF communications, and embedded systems engineering.',
+      'ELEKTRA 2K27 is the fest of the Department of Electronics & Communication Engineering. Its events will be announced here.',
     venue: 'ECE Block',
-    email: 'elektra@anits.edu.in',
-    instagram: '@elektra_anits',
+    email: '',
+    instagram: '',
     hod: {
       name: 'Prof. Dr. B. Jagadeesh',
       role: 'Professor & Head of the Department',
@@ -91,68 +89,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. S. Srinivas', role: 'Associate Professor' },
       { name: 'Dr. T. Vidyavathi', role: 'Associate Professor' },
     ],
-    studentCoordinators: [
-      { name: 'Rohan Verma', role: 'Student Convener' },
-      { name: 'Ananya Iyer', role: 'Student Co-ordinator' },
-    ],
-    events: [
-      {
-        title: 'VLSI & RTL Design Challenge',
-        type: 'Flagship',
-        day: 'Day 01',
-        teamSize: '2 Members',
-        slot: 'Day 01, 10:30 AM',
-        prize: 'INR 25,000',
-        format: 'Verilog Synthesis & Timing Verification',
-        rules: [
-          'Teams implement and simulate digital logic modules using standard HDL toolchains.',
-          'Scores reflect gate optimization, clock timing closure, and testbench coverage.',
-          'Hardware schematics and synthesis timing reports are inspected on site.',
-        ],
-      },
-      {
-        title: 'Autonomous Line & Maze Rover',
-        type: 'Robotics',
-        day: 'Day 02',
-        teamSize: '2 - 4 Members',
-        slot: 'Day 02, 01:30 PM',
-        prize: 'INR 22,000',
-        format: 'Time-Trial Arena Track',
-        rules: [
-          'Bot dimensions must remain within 25 cm x 25 cm.',
-          'No wireless remote control permitted during autonomous run.',
-          'Penalties apply for track exits; fastest clean traversal wins.',
-        ],
-      },
-      {
-        title: 'Circuit Debugging Triathlon',
-        type: 'Technical',
-        day: 'Day 02',
-        teamSize: '2 Members',
-        slot: 'Day 02, 10:00 AM',
-        prize: 'INR 12,000',
-        format: 'Oscilloscope & Breadboard Diagnostics',
-        rules: [
-          'Teams identify and repair seeded hardware faults on analog and digital circuit boards.',
-          'Calibrated multimeters and oscilloscopes are provided at each workbench.',
-          'The pair achieving the fastest accurate output waveform earns the top score.',
-        ],
-      },
-      {
-        title: 'IoT & Edge Telemetry Ideathon',
-        type: 'Innovation',
-        day: 'Day 02',
-        teamSize: '2 - 3 Members',
-        slot: 'Day 02, 10:00 AM',
-        prize: 'INR 14,000',
-        format: 'Sensor Node Prototype & Pitch',
-        rules: [
-          'Teams demonstrate low-power telemetry over MQTT, BLE, or LoRa wireless links.',
-          'Judges evaluate overall power budgets alongside real-time dashboard reliability.',
-          'Teams may bring microcontrollers or request standard development kits upon arrival.',
-        ],
-      },
-    ],
+    // Nothing published yet: the page says so
+    fromPoster: 1,
+    studentCoordinators: [],
+    events: [],
   },
   {
     id: 'eee',
@@ -163,7 +103,6 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/arc.webp?v=2',
     logoTone: 'clear',
-    totalPrize: '',
     shortDesc:
       'ARC 2K27 brings a project expo, paper and poster presentations, circuit debugging, trouble shooting, a technical quiz and a treasure hunt.',
     venue: 'EEE Block',
@@ -218,12 +157,11 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#FFFFFF',
     logo: '/assets/logos/chemflare.webp?v=2',
     logoTone: 'clear',
-    totalPrize: 'INR 60,000',
     shortDesc:
-      'CHEM FLARE 2K27 brings together reaction kinetics, sustainable process design, green catalysis, and chem-powered vehicles.',
+      'CHEM FLARE 2K27 is the fest of the Department of Chemical Engineering. Its events will be announced here.',
     venue: 'Chemical Block',
-    email: 'chemflare@anits.edu.in',
-    instagram: '@chemflare_anits',
+    email: '',
+    instagram: '',
     hod: {
       name: 'Dr. R. Srikanth',
       role: 'Professor & Head of the Department',
@@ -235,68 +173,10 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. Ch. Anil', role: 'Professor' },
       { name: 'Dr. K. China Malakondaiah', role: 'Assistant Professor' },
     ],
-    studentCoordinators: [
-      { name: 'Suresh Kumar', role: 'Student Convener' },
-      { name: 'Lakshmi Priya', role: 'Student Co-ordinator' },
-    ],
-    events: [
-      {
-        title: 'Chem-E-Car Propulsion Challenge',
-        type: 'Flagship',
-        day: 'Day 01',
-        teamSize: '3 - 4 Members',
-        slot: 'Day 01, 10:30 AM',
-        prize: 'INR 24,000',
-        format: 'Controlled Chemical Stopping Trial',
-        rules: [
-          'Each vehicle must be propelled and stopped solely via a controlled chemical reaction.',
-          'Target track distance and payload weights are announced 60 minutes before the run.',
-          'A mandatory safety inspection and MSDS documentation check precede launch.',
-        ],
-      },
-      {
-        title: 'Aspen Process Plant Simulation',
-        type: 'Technical',
-        day: 'Day 01',
-        teamSize: '2 Members',
-        slot: 'Day 01, 02:00 PM',
-        prize: 'INR 14,000',
-        format: 'Flowsheet Optimization Lab',
-        rules: [
-          'Teams optimize distillation column yield alongside heat recovery integration.',
-          'Entries are scored on energy minimization and product purity targets.',
-          'Lab workstations come preloaded with process simulation environments.',
-        ],
-      },
-      {
-        title: 'Green Catalysis & Carbon Pitch',
-        type: 'Sustainability',
-        day: 'Day 02',
-        teamSize: '1 - 3 Members',
-        slot: 'Day 02, 10:00 AM',
-        prize: 'INR 12,000',
-        format: 'Technical Poster & Costing Pitch',
-        rules: [
-          'Teams present carbon-capture, bio-polymer, or industrial effluent recovery solutions.',
-          'Submissions must include mass-balance estimates and industrial feasibility.',
-          'Presentations are evaluated by process engineering faculty members.',
-        ],
-      },
-      {
-        title: 'Industrial HAZOP Case Study',
-        type: 'Symposium',
-        day: 'Day 02',
-        teamSize: '2 Members',
-        slot: 'Day 02, 10:00 AM',
-        prize: 'INR 10,000',
-        format: 'Plant Safety Analysis',
-        rules: [
-          'Teams analyze a P&ID schematic to identify deviation risks and relief safeguards.',
-          'A structured hazard analysis matrix must be submitted within 90 minutes.',
-          'Top-scoring teams present comprehensive risk mitigation plans to the jury.',
-        ],
-      },
-    ],
+    // Nothing published yet: the page says so
+    fromPoster: 1,
+    studentCoordinators: [],
+    events: [],
   },
   {
     id: 'mech',
@@ -308,7 +188,6 @@ export const DEPARTMENT_FESTS = [
     logo: '/assets/logos/ignition.webp?v=2',
     logoTone: 'clear',
     logoWide: true,
-    totalPrize: '',
     shortDesc:
       'IGNITION 2K27 brings robot contests, CAD, idea pitches, quizzes, debates, short films and gaming.',
     venue: 'MECH Block',
@@ -357,7 +236,6 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/radian.webp?v=2',
     logoTone: 'clear',
-    totalPrize: '',
     shortDesc:
       'RADIAN 2K27 brings together a hackathon, interface design, business ideas, creative contests and gaming.',
     venue: 'IT Block',
@@ -403,7 +281,6 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/inventum.webp?v=2',
     logoTone: 'clear',
-    totalPrize: '',
     shortDesc:
       'INVENTUM 2K27 brings an overnight AI hackathon, coding contests, paper and poster presentations and games.',
     venue: 'I Block',
@@ -454,7 +331,6 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#FFFFFF',
     logo: '/assets/logos/spirit.webp?v=2',
     logoTone: 'clear',
-    totalPrize: '',
     shortDesc:
       'SPIRIT 2K27 brings a datathon, vibe coding, tech pitches, paper presentations, a short film contest and a treasure hunt.',
     venue: 'I Block',
@@ -501,12 +377,11 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/vinirmithi.webp?v=2',
     logoTone: 'clear',
-    totalPrize: 'INR 62,000',
     shortDesc:
-      'VINIRMITHI 2K27 emphasizes structural resilience, seismic bridge testing, BIM urban planning, and sustainable construction.',
+      'VINIRMITHI 2K27 is the fest of the Department of Civil Engineering. Its events will be announced here.',
     venue: 'Civil Block',
-    email: 'vinirmithi@anits.edu.in',
-    instagram: '@vinirmithi_anits',
+    email: '',
+    instagram: '',
     hod: {
       name: 'Dr. J. Vikranth',
       role: 'Professor & Head of the Department',
@@ -518,190 +393,31 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. P.V.R.K. Reddy', role: 'Associate Professor' },
       { name: 'Dr. Balendra Mouli Marrapu', role: 'Associate Professor' },
     ],
-    studentCoordinators: [
-      { name: 'Ravi Teja', role: 'Student Convener' },
-      { name: 'Anusha Devi', role: 'Student Co-ordinator' },
-    ],
-    events: [
-      {
-        title: 'Seismic Bridge Load Test',
-        type: 'Flagship',
-        day: 'Day 02',
-        teamSize: '2 - 4 Members',
-        slot: 'Day 02, 10:30 AM',
-        prize: 'INR 24,000',
-        format: 'Popsicle Truss Destructive Load Test',
-        rules: [
-          'The bridge span must measure 60 cm, with maximum self-weight capped at 350 grams.',
-          'Models are tested incrementally on a hydraulic load cell until structural failure.',
-          'The truss achieving the highest load-to-weight efficiency ratio wins the event.',
-        ],
-      },
-      {
-        title: 'AutoCAD & BIM Urban Blueprint',
-        type: 'Design',
-        day: 'Day 01',
-        teamSize: '1 - 2 Members',
-        slot: 'Day 01, 02:00 PM',
-        prize: 'INR 14,000',
-        format: 'Campus Sustainability Floorplan',
-        rules: [
-          'Teams draft net-zero academic block layouts adhering strictly to NBC setbacks.',
-          'Blueprints must account for daylight orientation, rainwater harvesting, and fire egress.',
-          'AutoCAD and Revit workstations are available in the Civil CAD Laboratory.',
-        ],
-      },
-      {
-        title: 'Green Concrete Cube Strength Lab',
-        type: 'Materials',
-        day: 'Day 02',
-        teamSize: '2 - 3 Members',
-        slot: 'Day 02, 09:30 AM',
-        prize: 'INR 13,000',
-        format: 'Compression Testing & Mix Ratio',
-        rules: [
-          'Teams formulate supplementary cementitious mixes using approved industrial pozzolans.',
-          'Mix design calculations along with 7-day and 28-day strength projections are scored.',
-          'Cast specimen cubes are evaluated on the universal compression testing machine.',
-        ],
-      },
-      {
-        title: 'Total Station Surveying Hunt',
-        type: 'Fieldwork',
-        day: 'Day 02',
-        teamSize: '3 Members',
-        slot: 'Day 02, 09:30 AM',
-        prize: 'INR 11,000',
-        format: 'Campus Traverse & Leveling',
-        rules: [
-          'Teams establish control benchmarks and close a multi-station traverse survey loop.',
-          'Field entries are evaluated on angular closure precision and completion time.',
-          'Calibrated Total Stations, prisms, and official field books are issued on site.',
-        ],
-      },
-    ],
+    // Nothing published yet: the page says so
+    fromPoster: 1,
+    studentCoordinators: [],
+    events: [],
   },
 ];
 
+// The programme of the college itself. An empty time or venue reads as to be announced
 export const SCHEDULE_DAYS = [
   {
     id: 'day1',
     label: 'Day 01',
     date: 'January 7, 2027',
-    items: [
-      {
-        time: '08:00 AM',
-        title: 'Delegate Welcome & Campus Check-In',
-        venue: 'ANITS Main Plaza',
-        track: 'Student Council',
-      },
-      {
-        time: '09:00 AM',
-        title: 'Inauguration Ceremony & Silver Jubilee Lamp Lighting',
-        venue: 'Main Auditorium',
-        track: 'Ceremonial',
-      },
-      {
-        time: '06:00 PM',
-        title: 'Opening Cultural Showcase',
-        venue: 'Open Air Amphitheatre',
-        track: 'Cultural',
-      },
-    ],
+    items: [{ time: '09:00 AM', title: 'Inauguration Ceremony', venue: '', track: 'Ceremonial' }],
   },
   {
     id: 'day2',
     label: 'Day 02',
     date: 'January 8, 2027',
-    items: [
-      {
-        time: '01:30 PM',
-        title: 'Final Jury Evaluation & Prototype Inspections',
-        venue: 'Innovation Pavilion & Labs',
-        track: 'Evaluation',
-      },
-      {
-        time: '04:30 PM',
-        title: 'Silver Jubilee Awards & Student Council Valedictory',
-        venue: 'Main Auditorium',
-        track: 'Ceremonial',
-      },
-      {
-        time: '06:30 PM',
-        title: 'Neon Amphitheatre Pro-Show & Band Night',
-        venue: 'Open Air Amphitheatre',
-        track: 'Cultural',
-      },
-    ],
+    items: [{ time: '', title: 'Valedictory Ceremony', venue: '', track: 'Ceremonial' }],
   },
 ];
 
-export const SPONSORS = [
-  {
-    id: 'vanguard',
-    name: 'Vanguard Cloud Systems',
-    tier: 'Title Sponsor',
-    role: 'Cloud & AI Infrastructure Partner',
-    accent: '#1FBDCB',
-    code: 'VCS',
-  },
-  {
-    id: 'deccan',
-    name: 'Deccan Semiconductors',
-    tier: 'Platinum Partner',
-    role: 'VLSI & Hardware Track Patron',
-    accent: '#46B6CC',
-    code: 'DSC',
-  },
-  {
-    id: 'coromandel',
-    name: 'Coromandel Heavy Industries',
-    tier: 'Platinum Partner',
-    role: 'Robotics & Mechanical Arena Sponsor',
-    accent: '#FB7707',
-    code: 'CHI',
-  },
-  {
-    id: 'bytecraft',
-    name: 'ByteCraft Labs',
-    tier: 'Technology Partner',
-    role: '24H Hackathon Cloud Credits',
-    accent: '#E9B569',
-    code: 'BCL',
-  },
-  {
-    id: 'kalinga',
-    name: 'Kalinga Energy Grid',
-    tier: 'Technology Partner',
-    role: 'Smart Microgrid & EV Challenge',
-    accent: '#D99B43',
-    code: 'KEG',
-  },
-  {
-    id: 'vizagport',
-    name: 'Vizag Maritime Tech',
-    tier: 'Associate Partner',
-    role: 'Civil & Process Engineering Support',
-    accent: '#2E6BF5',
-    code: 'VMT',
-  },
-  {
-    id: 'alumni',
-    name: 'ANITS Alumni Guild',
-    tier: 'Community Partner',
-    role: 'Silver Jubilee Scholarship & Jury Grants',
-    accent: '#A3B3C6',
-    code: 'AAG',
-  },
-  {
-    id: 'coastal',
-    name: 'Coastal Innovation Hub',
-    tier: 'Community Partner',
-    role: 'Startup & Ideathon Incubation Partner',
-    accent: '#FB7E48',
-    code: 'CIH',
-  },
-];
+// Added in Sys Admin once they are confirmed
+export const SPONSORS = [];
 
 export const FEST_FAQS = [
   {
@@ -714,7 +430,7 @@ export const FEST_FAQS = [
   },
   {
     q: 'Where is the venue located and how do external delegates reach campus?',
-    a: 'Pragnotsav 2K27 is hosted at the ANITS Campus in Sangivalasa, Visakhapatnam (NH-16), approximately 25 km from Visakhapatnam Railway Station and RTC Complex with regular shuttle and city bus connectivity.',
+    a: 'Pragnotsav 2K27 is held at the ANITS campus in Sangivalasa, Visakhapatnam. The map page shows the gates and every block. Travel arrangements for visitors are to be announced.',
   },
   {
     q: 'Are certificates and merit prizes awarded per department fest?',

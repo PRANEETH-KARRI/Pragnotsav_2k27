@@ -38,25 +38,28 @@ export default function SponsorsSection() {
             <span className="section-pill">Symposium patrons</span>
             <h2 className="section-header__title">Sponsors and partners</h2>
             <p className="section-header__sub">
-              Industry partners and institutional guilds powering Pragnotsav 2K27
-              competitions, hardware arenas, and Silver Jubilee awards.
+              {sponsors.length
+                ? 'The partners who support Pragnotsav 2K27 and its competitions.'
+                : 'The sponsors and partners of Pragnotsav 2K27 are to be announced.'}
             </p>
           </div>
 
-          <div className="schedule-tabs" role="tablist" aria-label="Sponsor Tiers">
-            {SPONSOR_TIERS.map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                role="tab"
-                aria-selected={activeTier === tier}
-                className={`pill-btn ${activeTier === tier ? 'is-active' : ''}`}
-                onClick={() => setActiveTier(tier)}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
+          {sponsors.length > 0 && (
+            <div className="schedule-tabs" role="tablist" aria-label="Sponsor Tiers">
+              {SPONSOR_TIERS.map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTier === tier}
+                  className={`pill-btn ${activeTier === tier ? 'is-active' : ''}`}
+                  onClick={() => setActiveTier(tier)}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="sponsors-grid">

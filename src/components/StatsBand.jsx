@@ -34,8 +34,7 @@ function Stat({ stat, start }) {
   return (
     <div className="stat-tile">
       <strong className="stat-tile__value">
-        {format(value)}
-        {stat.suffix}
+        {stat.value ? `${format(value)}${stat.suffix}` : 'TBA'}
       </strong>
       <span className="stat-tile__label">{stat.label}</span>
     </div>

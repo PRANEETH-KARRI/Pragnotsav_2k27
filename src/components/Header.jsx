@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Bookmark, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Bookmark, Volume2, VolumeX } from 'lucide-react';
 import InstallButton from './InstallButton';
 import ThemeSwitcher from './ThemeSwitcher';
 
@@ -7,22 +7,22 @@ const NAV_LINKS = [
   { id: 'departments', label: 'Fests' },
   { id: 'schedule', label: 'Schedule' },
   { id: 'rules', label: 'Rules' },
-  { id: 'gallery', label: 'Gallery' },
   { id: 'sponsors', label: 'Sponsors' },
-  { id: '/map', label: 'Map' }, // a page of its own
+  // Pages of their own
+  { id: '/gallery', label: 'Gallery' },
+  { id: '/map', label: 'Map' },
 ];
 
 export default function Header({
   savedCount,
-  onOpenPlanner,
+  onOpenPage,
   onNavigateHomeSection,
-  onOpenMap,
+  onBack = null, // set on every page but home: an arrow back in place of the menu
   themeMode,
   onChangeTheme,
   soundOn,
   onToggleSound,
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const progressRef = useRef(null);
 
@@ -47,13 +47,12 @@ export default function Header({
 
   function handleNavClick(e, sectionId) {
     e.preventDefault();
-    setMobileOpen(false);
-    if (sectionId === '/map') onOpenMap();
+    if (sectionId.startsWith('/')) onOpenPage(sectionId.slice(1));
     else onNavigateHomeSection(sectionId);
   }
 
   return (
-    <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
+    <header className={`site-header${isScrolled ? ' is-scrolled' : ''}${onBack ? ' site-header--inner' : ''}`}>
       <div className="container site-header__inner">
         <a
           href="#top"
@@ -69,18 +68,24 @@ export default function Header({
           />
         </a>
 
-        <nav className={`site-nav ${mobileOpen ? 'is-open' : ''}`} aria-label="Primary">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              onClick={(e) => handleNavClick(e, link.id)}
-            >
-              {link.label}
-            </a>
-          ))}
-          <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
-        </nav>
+        {onBack ? (
+          <button type="button" className="btn btn--dark-pill page-back" data-flight="home" onClick={onBack} aria-label="Back to the home page" title="Back">
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
+        ) : (
+          <nav className="site-nav" aria-label="Primary">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => handleNavClick(e, link.id)}
+              >
+                {link.label}
+              </a>
+            ))}
+            <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
+          </nav>
+        )}
 
         <div className="nav-actions">
           <button
@@ -96,7 +101,7 @@ export default function Header({
           <button
             type="button"
             className="btn btn--dark-pill btn--sm planner-icon-btn"
-            onClick={onOpenPlanner}
+            onClick={() => onOpenPage('planner')}
             aria-label={`My Planner, ${savedCount} saved`}
             title={`My Planner (${savedCount})`}
           >
@@ -117,14 +122,6 @@ export default function Header({
             <span className="nav-keycap" aria-hidden="true">9</span>
             <ArrowUpRight size={15} />
           </a>
-          <button
-            type="button"
-            className="mobile-toggle"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileOpen((prev) => !prev)}
-          >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
         </div>
       </div>
     </header>

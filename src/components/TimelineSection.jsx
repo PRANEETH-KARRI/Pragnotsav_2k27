@@ -18,7 +18,6 @@ import {
   onlyEarly,
   roundsNote,
   tabsOf,
-  timeToMinutes,
   venueOf,
 } from '../data/eventTimes';
 
@@ -58,12 +57,13 @@ export default function TimelineSection({
 
     days.forEach((day) => {
       (day.items || []).forEach((item) => {
+        const { time, order } = festTime({ day: day.label, slot: item.time });
         day.entries.push({
           id: `general::${day.id}::${item.time}::${item.title}`,
-          time: item.time,
-          sortMinutes: timeToMinutes(item.time),
+          time,
+          sortMinutes: order,
           title: item.title,
-          venue: item.venue,
+          venue: item.venue || 'Venue to be announced',
           category: item.track,
           deptId: null,
           deptCode: 'ANITS',
@@ -196,7 +196,7 @@ export default function TimelineSection({
             <h2 className="section-header__title">Event schedule</h2>
             <p className="section-header__sub">
               The programme has {inWords(eventTotal, 'event')} from {departments.length} department fests
-              and {ceremonyTotal} ceremonies and shows. Pick a day to see them in time order and save
+              and {ceremonyTotal} {ceremonyTotal === 1 ? 'ceremony' : 'ceremonies'}. Pick a day to see them in time order and save
               events to your planner as you go. {roundsNote(meta.dates)}
             </p>
           </div>

@@ -32,7 +32,6 @@ const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v9';
 const PUBLISHED = [
   'studentCoordinators',
   'facultyCoordinators',
-  'totalPrize',
   'shortDesc',
   'venue',
   'email',
@@ -43,8 +42,9 @@ const PUBLISHED = [
   'fromPoster',
 ];
 
-// Sample texts that do not match the programme any more: a saved copy that has one gets the new text
+// Texts that do not match the programme any more: a saved copy that has one gets the new text
 const OLD_TEXTS = [
+  'regular shuttle and city bus',
   'INR 6,00,000+',
   '"Competitions"',
   '"value":12000',
@@ -78,7 +78,50 @@ const OLD_EVENTS = [
   'Computer Vision Detection Arena',
   'Neural Optimization Sprint',
   'AI Safety & Research Colloquium',
+  'VLSI & RTL Design Challenge',
+  'Autonomous Line & Maze Rover',
+  'Circuit Debugging Triathlon',
+  'IoT & Edge Telemetry Ideathon',
+  'Chem-E-Car Propulsion Challenge',
+  'Aspen Process Plant Simulation',
+  'Green Catalysis & Carbon Pitch',
+  'Industrial HAZOP Case Study',
+  'Seismic Bridge Load Test',
+  'AutoCAD & BIM Urban Blueprint',
+  'Green Concrete Cube Strength Lab',
+  'Total Station Surveying Hunt',
 ];
+
+// A copy saved before this number still has the made-up sponsors, ceremonies and number of colleges
+const REAL_ONLY = 1;
+const OLD_SPONSORS = ['vanguard', 'deccan', 'coromandel', 'bytecraft', 'kalinga', 'vizagport', 'alumni', 'coastal'];
+const OLD_ITEMS = [
+  'Delegate Welcome & Campus Check-In',
+  'Inauguration Ceremony & Silver Jubilee Lamp Lighting',
+  'Opening Cultural Showcase',
+  'Final Jury Evaluation & Prototype Inspections',
+  'Silver Jubilee Awards & Student Council Valedictory',
+  'Neon Amphitheatre Pro-Show & Band Night',
+];
+
+/* What was added in Sys Admin stays */
+function withoutSamples(base, saved) {
+  const next = { ...saved };
+  if (Array.isArray(saved.sponsors)) next.sponsors = saved.sponsors.filter(({ id }) => !OLD_SPONSORS.includes(id));
+  if (Array.isArray(saved.homeStats)) {
+    next.homeStats = saved.homeStats.map((stat) => (stat.id === 'colleges' && stat.value === 150 ? { ...stat, value: 0 } : stat));
+  }
+  if (Array.isArray(saved.scheduleDays)) {
+    next.scheduleDays = saved.scheduleDays.map((day) => ({
+      ...day,
+      items: [
+        ...(base.scheduleDays.find(({ id }) => id === day.id)?.items || []),
+        ...(day.items || []).filter(({ title }) => !OLD_ITEMS.includes(title)),
+      ],
+    }));
+  }
+  return next;
+}
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>
@@ -86,9 +129,10 @@ function sortDepartmentsAsc(list) {
   );
 }
 
-/* Deep copy of the mock data so editing never changes the defaults. */
-function buildMockContent() {
+/* A deep copy of the starting content, so editing never changes it. */
+function startingContent() {
   return {
+    realOnly: REAL_ONLY,
     meta: { ...FEST_META },
     departments: sortDepartmentsAsc(
       DEPARTMENT_FESTS.map((dept) => ({
@@ -133,8 +177,9 @@ function buildMockContent() {
 // How long visitors wait for Supabase before falling back to the cached copy.
 const REMOTE_WAIT_MS = 2500;
 
-function mergeContentSnapshot(base, saved) {
-  if (!saved || typeof saved !== 'object') return base;
+function mergeContentSnapshot(base, stored) {
+  if (!stored || typeof stored !== 'object') return base;
+  const saved = stored.realOnly === REAL_ONLY ? stored : withoutSamples(base, stored);
   const merged = { ...base };
   for (const key of Object.keys(base)) {
     if (key === 'meta' || key === 'socials' || key === 'siteControl') {
@@ -196,7 +241,7 @@ function mergeContentSnapshot(base, saved) {
 
 /* Merge saved local edits over defaults. Bad or missing keys fall back. */
 function loadLocalContent() {
-  const base = buildMockContent();
+  const base = startingContent();
   try {
     const raw = window.localStorage.getItem(CONTENT_STORAGE_KEY);
     if (!raw) return base;
@@ -248,7 +293,7 @@ export function ContentProvider({ children }) {
       if (res.status === 'connected') {
         remoteReadRef.current = true;
         if (res.payload) {
-          const base = buildMockContent();
+          const base = startingContent();
           setContent(mergeContentSnapshot(base, res.payload));
           setSyncStatus('synced');
           setRemoteNeedsSeed(Object.keys(base).some((key) => !(key in res.payload)));
@@ -330,7 +375,7 @@ export function ContentProvider({ children }) {
       // Ignore storage restrictions
     }
     pendingPushRef.current = true;
-    setContent(buildMockContent());
+    setContent(startingContent());
   }, []);
 
   const value = useMemo(

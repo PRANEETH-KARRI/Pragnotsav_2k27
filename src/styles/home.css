@@ -118,6 +118,7 @@
 .branch-hero__desc,
 .branch-poster__line,
 .branch-faculty-sub,
+.ragging-card p,
 .step-card p {
   text-align: justify;
   text-wrap: wrap; /* fills each line, so the words are not pulled apart */

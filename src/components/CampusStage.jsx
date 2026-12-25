@@ -166,8 +166,8 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       const done = film.ended || film.currentTime > film.duration - 0.1;
       intro.stop(done ? 1500 : 0); // the still below shows the same as its last picture
       intro = null;
-      if (done && !still) quietTill = performance.now() + SLIDE_MS;
-      live.current.onFilmEnd?.(done);
+      if (!still) quietTill = performance.now() + SLIDE_MS;
+      live.current.onFilmEnd?.();
       clearTimeout(waking);
       waking = setTimeout(show3d, Math.max(0, quietTill - performance.now()));
     };

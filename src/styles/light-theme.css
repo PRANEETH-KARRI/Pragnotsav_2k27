@@ -45,7 +45,7 @@
   color: #ffffff;
 }
 
-[data-theme="light"] .council-section .council-social-panel a {
+[data-theme="light"] .council-section .social-btn {
   background: #ffffff;
   border-color: transparent;
   color: #0f2f64;

@@ -34,8 +34,8 @@ export default function SponsorsPanel({ content, updateContent }) {
   return (
     <div className="admin-panel">
       <p className="admin-note">
-        The sponsor list below is mock data. Replace these names with confirmed
-        partners before the fest goes public.
+        Add confirmed partners only. While the list is empty, the home page says
+        that they will be announced.
       </p>
       <div className="admin-events-head">
         <h2 className="admin-section-title">Sponsors and partners</h2>

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Bookmark, Clock, MapPin, Trash2, Users } from 'lucide-react';
+import { ArrowRight, Bookmark, Clock, MapPin, Trash2, Users } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import {
   BEFORE_FEST,
@@ -15,7 +15,7 @@ import {
  * The visitor's saved events, a page of its own, kept in this browser. Only which events are saved
  * is remembered: days, times and venues are always the ones the site shows now.
  */
-export default function PlannerPage({ savedEvents, onRemoveEvent, onClearAll, onBackHome, onOpenBranchPage, onOpenSchedule }) {
+export default function PlannerPage({ savedEvents, onRemoveEvent, onClearAll, onOpenBranchPage, onOpenSchedule }) {
   const { meta, departments, scheduleDays } = useContent().content;
 
   const early = { id: 'early', title: BEFORE_FEST, rows: [] };
@@ -68,18 +68,14 @@ export default function PlannerPage({ savedEvents, onRemoveEvent, onClearAll, on
               take place. {roundsNote(meta.dates)}
             </p>
           </div>
-          <button type="button" className="btn btn--outline btn--sm" onClick={onBackHome}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Home</span>
-          </button>
         </div>
 
         {groups.length === 0 ? (
           <div className="planner-empty">
             <Bookmark size={28} aria-hidden="true" />
-            <p>No events saved yet. Press Save beside an event in the schedule or on a department page.</p>
+            <p>You have not scheduled any events yet. Choose an event and press Save to add it to your planner.</p>
             <button type="button" className="btn btn--neon btn--sm" onClick={onOpenSchedule}>
-              <span>Open the schedule</span>
+              <span>Schedule your events</span>
               <ArrowRight size={14} aria-hidden="true" />
             </button>
           </div>

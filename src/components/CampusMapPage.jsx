@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import { MAP_AREAS, MAP_BLOCKS, MAP_GATES, MAP_LABELS, MAP_ROADS, MAP_WAYS } from '../data/campusMapData';
 import { campusMapPicture } from '../lib/campusMapPicture';
@@ -79,7 +79,7 @@ function CampusPlan({ ref, chosen, accent, onChoose }) {
   );
 }
 
-export default function CampusMapPage({ onBackHome, onOpenBranchPage }) {
+export default function CampusMapPage({ onOpenBranchPage }) {
   const { content } = useContent();
   const departments = content.departments.filter((dept) => MAP_WAYS[dept.id]);
   const [chosen, setChosen] = useState('cse');
@@ -118,10 +118,6 @@ export default function CampusMapPage({ onBackHome, onOpenBranchPage }) {
               the main gate.
             </p>
           </div>
-          <button type="button" className="btn btn--outline btn--sm" onClick={onBackHome}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Home</span>
-          </button>
         </div>
         <div className="map-grid">
           <CampusPlan ref={planRef} chosen={dept.id} accent={dept.accent} onChoose={setChosen} />
