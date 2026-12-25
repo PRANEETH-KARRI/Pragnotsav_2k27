@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import HologramCrest from './HologramCrest';
 import TiltedCard from './TiltedCard';
 
-export default function AboutFaqSection({ crest = null }) {
+export default function AboutFaqSection({ resolvedTheme }) {
   const { content } = useContent();
   const { meta, faqs, legacyStats, departments } = content;
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
@@ -66,7 +67,7 @@ export default function AboutFaqSection({ crest = null }) {
             </div>
           </div>
         </div>
-        {crest}
+        <HologramCrest resolvedTheme={resolvedTheme} />
       </div>
     </section>
   );

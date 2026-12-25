@@ -1,0 +1,474 @@
+/* Department Doodles (hand-drawn; roam the department page and react) */
+.doodle-roamer__body:focus-visible {
+  outline: 2px dashed var(--dept-accent, var(--neon-cyan));
+  outline-offset: 4px;
+}
+
+.dept-doodle__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+}
+
+.doodle-pose,
+.doodle-react {
+  transform-origin: 50% 55%;
+  will-change: transform;
+}
+
+.doodle-pose {
+  position: relative;
+}
+
+/* Wheels on the robot, race car and crane truck */
+.car-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.car-wheel.is-spinning {
+  animation: doodle-spin 0.5s linear infinite;
+}
+
+.car-wheel.is-fast {
+  animation-duration: 0.16s;
+}
+
+.doodle-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-puff 0.5s ease-out infinite;
+}
+
+.robot-wave {
+  transform-origin: 97px 54px;
+  animation: robot-wave 0.9s ease-in-out;
+}
+
+.d-num {
+  font-size: 11px;
+}
+
+/* Civil: blocks dropped by the crane, stacked on the bottom of the screen */
+.doodle-block {
+  position: fixed;
+  z-index: 34;
+  width: 26px;
+  height: 18px;
+  border: 2px solid var(--ink-primary);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 70%, var(--surface));
+  pointer-events: none;
+  animation: block-fall 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.doodle-block.is-tumbling {
+  animation: block-tumble 0.7s ease-in forwards;
+}
+
+.doodle-block.is-tumbling:nth-child(even) {
+  --spin: -32deg;
+}
+
+/* Screen roamer (department pages) */
+.doodle-roamer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  width: 124px;
+  will-change: transform;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.2));
+}
+
+.doodle-roamer__body {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 14px;
+  outline: none;
+}
+
+.doodle-roamer__bubble {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  right: 0;
+  transform-origin: bottom right;
+  padding: 0.25rem 0.65rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: min(260px, calc(100vw - 36px));
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+  animation: doodle-pop 6s ease-out forwards;
+}
+
+.doodle-roamer.is-left .doodle-roamer__bubble {
+  right: auto;
+  left: 0;
+  transform-origin: bottom left;
+}
+
+.doodle-roamer__close {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--line-subtle);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.doodle-roamer__close svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.doodle-roamer:hover .doodle-roamer__close,
+.doodle-roamer:focus-within .doodle-roamer__close {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .doodle-roamer__close {
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 760px) {
+  .doodle-roamer {
+    width: clamp(74px, 20vw, 92px);
+  }
+
+  .doodle-roamer__bubble {
+    white-space: normal;
+    width: max-content;
+    max-width: min(210px, calc(100vw - 40px));
+    font-size: 0.88rem;
+    line-height: 1.22;
+  }
+
+  .doodle-roamer__close {
+    top: -4px;
+    right: -4px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Doodle pens */
+.d-ink,
+.d-acc {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.d-ink {
+  stroke: var(--ink-primary);
+}
+
+.d-acc {
+  stroke: var(--dept-accent, var(--neon-cyan));
+  stroke-width: 2.6;
+}
+
+[data-theme="light"] .d-acc {
+  stroke: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 78%, #111827);
+}
+
+.d-thin {
+  stroke-width: 1.6;
+}
+
+.d-faint {
+  opacity: 0.45;
+}
+
+.d-paper {
+  fill: var(--surface);
+}
+
+.d-soft {
+  fill: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 22%, transparent);
+}
+
+.d-soft-strong {
+  fill: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 45%, transparent);
+}
+
+.d-solid {
+  fill: var(--dept-accent, var(--neon-cyan));
+}
+
+.d-glass {
+  fill: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.d-beam {
+  fill: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 14%, transparent);
+  stroke: var(--dept-accent, var(--neon-cyan));
+  stroke-width: 1.8;
+  stroke-dasharray: 4 5;
+  stroke-linejoin: round;
+}
+
+.d-dot {
+  fill: var(--ink-primary);
+}
+
+.d-cell {
+  stroke: none;
+  transition: fill 0.2s ease;
+}
+
+.d-cell--empty {
+  fill: color-mix(in srgb, var(--ink-primary) 8%, transparent);
+}
+
+.d-scribble {
+  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-size: 17px;
+  font-weight: 500;
+  fill: var(--dept-accent, var(--neon-cyan));
+  stroke: none;
+}
+
+.d-scribble--ink {
+  fill: var(--ink-primary);
+  font-size: 15px;
+}
+
+[data-theme="light"] .d-scribble:not(.d-scribble--ink) {
+  fill: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 70%, #111827);
+}
+
+.d-move {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Doodle motions */
+.doodle-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-blink 4.2s infinite;
+}
+
+.doodle-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-pop 1.4s ease-out forwards;
+}
+
+.doodle-burst {
+  animation: doodle-burst 0.7s ease-out forwards;
+}
+
+.doodle-pulse {
+  animation: doodle-pulse 1.1s ease-in-out infinite;
+}
+
+.doodle-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-ring 1.1s ease-out both;
+}
+
+.doodle-bubble {
+  transform-box: fill-box;
+  animation: doodle-bubble 2.6s ease-in infinite;
+}
+
+.doodle-fizz {
+  transform-box: fill-box;
+  animation: doodle-fizz 0.9s ease-out both;
+}
+
+.doodle-zap {
+  animation: doodle-zap 0.16s steps(2) 4;
+}
+
+@keyframes doodle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes doodle-puff {
+  from {
+    opacity: 0.7;
+    transform: translateX(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-10px) scale(1.6);
+  }
+}
+
+@keyframes robot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25%,
+  75% {
+    transform: rotate(-120deg);
+  }
+  50% {
+    transform: rotate(-90deg);
+  }
+}
+
+@keyframes block-fall {
+  from {
+    transform: translateY(calc(var(--fall, 0px) * -1));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes block-tumble {
+  to {
+    opacity: 0;
+    transform: translateY(40px) rotate(var(--spin, 32deg));
+  }
+}
+
+@keyframes doodle-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes doodle-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes doodle-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes doodle-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes doodle-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+@keyframes doodle-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes doodle-fizz {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -30px) scale(1.2);
+  }
+}
+
+@keyframes doodle-zap {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-blink,
+  .doodle-pulse,
+  .doodle-bubble,
+  .doodle-zap,
+  .doodle-puff,
+  .robot-wave,
+  .car-wheel.is-spinning,
+  .doodle-block {
+    animation: none;
+  }
+
+  .d-move {
+    transition: none;
+  }
+}

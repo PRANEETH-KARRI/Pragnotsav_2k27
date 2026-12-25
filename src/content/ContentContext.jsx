@@ -81,8 +81,6 @@ function buildMockContent() {
 // How long visitors wait for Supabase before falling back to the cached copy.
 const REMOTE_WAIT_MS = 2500;
 
-const MOCK_CONTENT = buildMockContent();
-
 function mergeContentSnapshot(base, saved) {
   if (!saved || typeof saved !== 'object') return base;
   const merged = { ...base };
@@ -151,6 +149,8 @@ export function ContentProvider({ children }) {
   // remotely applies before any of the website is shown.
   const [remoteReady, setRemoteReady] = useState(!isSupabaseConfigured);
   const pendingPushRef = useRef(false);
+  // Until the live content was read once, nothing may be saved over it
+  const remoteReadRef = useRef(false);
 
   // Keep fast local browser copy in sync.
   useEffect(() => {
@@ -175,6 +175,7 @@ export function ContentProvider({ children }) {
       setRemoteReady(true);
 
       if (res.status === 'connected') {
+        remoteReadRef.current = true;
         if (res.payload) {
           const base = buildMockContent();
           setContent(mergeContentSnapshot(base, res.payload));
@@ -216,28 +217,35 @@ export function ContentProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
 
+  const syncNow = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    pendingPushRef.current = false;
+    if (!remoteReadRef.current) {
+      setSyncStatus('offline');
+      setSyncError('The live content did not load, so nothing was saved. Reload the page and try again.');
+      return;
+    }
+    setSyncStatus('syncing');
+    const res = await saveSiteContent(content);
+    if (res.status === 'synced') {
+      setSyncStatus('synced');
+      setSyncError(null);
+      setRemoteNeedsSeed(false);
+    } else {
+      setSyncStatus(res.status === 'setup-needed' ? 'setup-needed' : 'offline');
+      setSyncError(res.error);
+    }
+  }, [content]);
+
   // Debounced auto-save to Supabase whenever content is edited or reset.
   useEffect(() => {
     if (!isSupabaseConfigured || !pendingPushRef.current) return undefined;
-    const timer = window.setTimeout(async () => {
-      pendingPushRef.current = false;
-      setSyncStatus('syncing');
-      const res = await saveSiteContent(content);
-      if (res.status === 'synced') {
-        setSyncStatus('synced');
-        setSyncError(null);
-        setRemoteNeedsSeed(false);
-      } else if (res.status === 'setup-needed') {
-        setSyncStatus('setup-needed');
-        setSyncError(res.error);
-      } else {
-        setSyncStatus('offline');
-        setSyncError(res.error);
-      }
+    const timer = window.setTimeout(() => {
+      syncNow();
     }, 800);
 
     return () => window.clearTimeout(timer);
-  }, [content]);
+  }, [content, syncNow]);
 
   const updateContent = useCallback((key, value) => {
     pendingPushRef.current = true;
@@ -256,25 +264,6 @@ export function ContentProvider({ children }) {
     pendingPushRef.current = true;
     setContent(buildMockContent());
   }, []);
-
-  const syncNow = useCallback(async () => {
-    if (!isSupabaseConfigured) return { status: 'unconfigured', error: null };
-    pendingPushRef.current = false;
-    setSyncStatus('syncing');
-    const res = await saveSiteContent(content);
-    if (res.status === 'synced') {
-      setSyncStatus('synced');
-      setSyncError(null);
-      setRemoteNeedsSeed(false);
-    } else if (res.status === 'setup-needed') {
-      setSyncStatus('setup-needed');
-      setSyncError(res.error);
-    } else {
-      setSyncStatus('offline');
-      setSyncError(res.error);
-    }
-    return res;
-  }, [content]);
 
   const value = useMemo(
     () => ({

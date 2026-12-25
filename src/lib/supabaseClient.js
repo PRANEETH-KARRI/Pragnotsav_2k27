@@ -14,7 +14,7 @@ export const SYS_ADMIN_EMAIL = 'karripraneeth.23.cse@anits.edu.in';
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
-export const supabase = isSupabaseConfigured
+const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: {
         persistSession: true,
@@ -24,7 +24,7 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
-export function isAuthorizedSysAdmin(user) {
+function isAuthorizedSysAdmin(user) {
   return Boolean(
     user?.email && user.email.trim().toLowerCase() === SYS_ADMIN_EMAIL.toLowerCase()
   );
@@ -42,19 +42,12 @@ export async function getSysAdminSession() {
   return { user, error: null };
 }
 
-export async function signInSysAdmin(email, password) {
+export async function signInSysAdmin(password) {
   if (!supabase) {
     return { user: null, error: 'Supabase is not configured.' };
   }
-  const normalized = String(email || '').trim().toLowerCase();
-  if (normalized !== SYS_ADMIN_EMAIL.toLowerCase()) {
-    return {
-      user: null,
-      error: 'Access is restricted to the single authorized Sys Admin account.',
-    };
-  }
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: normalized,
+    email: SYS_ADMIN_EMAIL,
     password,
   });
   if (error) {

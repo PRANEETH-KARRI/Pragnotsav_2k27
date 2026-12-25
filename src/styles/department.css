@@ -1,0 +1,466 @@
+/* Dedicated Branch Fest Page */
+.branch-page {
+  min-height: 70vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 14%, transparent) 0%, transparent 60%),
+    var(--bg-obsidian);
+}
+
+.branch-page .section-pill {
+  color: var(--dept-accent, var(--neon-cyan));
+  border-color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 36%, var(--line-subtle));
+  background: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 10%, var(--surface));
+}
+
+.branch-page .btn--neon,
+.branch-page .pill-btn.is-active {
+  background: var(--dept-accent, var(--neon-cyan));
+  color: var(--dept-ink, #050814);
+  border-color: transparent;
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 75%, transparent);
+}
+
+[data-theme="light"] .branch-page .btn--neon,
+[data-theme="light"] .branch-page .pill-btn.is-active {
+  color: var(--dept-ink, #050814);
+}
+
+.branch-loading {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.branch-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 0.9rem 0;
+}
+
+.branch-topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.branch-hero {
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--line-subtle);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 20%, color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 16%, transparent) 0%, transparent 55%),
+    radial-gradient(ellipse at 8% 90%, rgba(167, 139, 250, 0.09) 0%, transparent 50%),
+    var(--bg-obsidian);
+}
+
+.branch-hero__logo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  filter: blur(18px) saturate(1.6);
+}
+
+.branch-hero__logo-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.35);
+}
+
+.branch-hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+.branch-hero__grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.branch-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.branch-dates-chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--line-subtle);
+  color: var(--neon-gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.branch-hero__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink-primary);
+  text-shadow: 0 0 42px color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 32%, transparent);
+}
+
+.branch-hero__org {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--dept-accent, var(--neon-cyan));
+}
+
+.branch-hero__desc {
+  margin: 0 0 1.5rem;
+  max-width: 60ch;
+  color: var(--ink-muted);
+  font-size: 1.02rem;
+}
+
+.branch-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.85rem;
+}
+
+.branch-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.branch-meta-pill--link {
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.branch-meta-pill:hover {
+  border-color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 55%, transparent);
+  box-shadow: 0 0 16px -8px var(--dept-accent, var(--neon-cyan));
+}
+
+.branch-meta-pill--link:hover {
+  color: var(--ink-primary);
+}
+
+.branch-meta-pill svg {
+  color: var(--dept-accent, var(--neon-cyan));
+}
+
+[data-theme="light"] .branch-meta-pill svg {
+  color: var(--dept-accent, var(--neon-cyan));
+}
+
+.branch-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.branch-holo-panel {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 34%,
+    color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 14%, transparent) 0%,
+    var(--surface) 68%
+  );
+  border: 1px solid color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 42%, transparent);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-card), 0 0 38px -18px var(--dept-accent, var(--neon-cyan));
+}
+
+.logo-slider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.logo-slider__view {
+  overflow: hidden;
+}
+
+.logo-slider__track {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo-slider__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 228px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.logo-slider__mark {
+  width: auto;
+  max-width: 78%;
+  height: 178px;
+  object-fit: contain;
+}
+
+/* The white marks turn ANITS navy on the light card */
+[data-theme="light"] .logo-slider__mark {
+  filter: brightness(0) invert(14%) sepia(52%) saturate(2700%) hue-rotate(204deg);
+}
+
+.logo-slider__label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.logo-slider__dots {
+  display: flex;
+  justify-content: center;
+}
+
+.logo-slider__dots button {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.logo-slider__dots button::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 4px;
+  margin: auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-muted) 45%, transparent);
+  transition: background-color 0.25s ease;
+}
+
+.logo-slider__dots button.is-active::before {
+  background: var(--dept-accent, var(--neon-cyan));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-slider__track {
+    transition: none;
+  }
+}
+
+.branch-holo-panel__emblem {
+  position: relative;
+  z-index: 2;
+  margin: 0.5rem 0;
+}
+
+.branch-holo-panel__emblem.has-logo .dept-emblem__ring {
+  border-color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 45%, transparent);
+  box-shadow: 0 0 32px -10px var(--dept-accent, var(--neon-cyan));
+  transform: none;
+}
+
+[data-theme="light"] .branch-holo-panel {
+  background: radial-gradient(
+    circle at 50% 34%,
+    color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 10%, transparent) 0%,
+    var(--surface) 68%
+  );
+}
+
+[data-theme="light"] .branch-holo-panel__emblem.has-logo .dept-emblem--dark .dept-emblem__ring {
+  background: #081120;
+  border-color: rgba(9, 24, 46, 0.22);
+  box-shadow: 0 10px 24px -14px rgba(9, 24, 46, 0.35);
+}
+
+.branch-holo-panel__emblem.has-logo {
+  margin: 0.25rem 0;
+}
+
+.branch-holo-panel__emblem.has-logo .dept-emblem__ring {
+  width: min(260px, 74vw);
+  height: 164px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.branch-holo-panel__emblem.has-logo .dept-emblem--clear .dept-emblem__ring {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.branch-holo-panel__emblem.has-logo .dept-emblem--wide .dept-emblem__ring {
+  width: min(300px, 80vw);
+  height: 112px;
+}
+
+.branch-holo-panel__stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+}
+
+.branch-holo-panel__stats > div {
+  padding: 0.75rem 0.5rem;
+}
+
+.branch-holo-panel__stats > div + div {
+  border-left: 1px solid var(--line-subtle);
+}
+
+.branch-holo-panel__stats strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dept-accent, var(--neon-cyan));
+  font-variant-numeric: tabular-nums;
+}
+
+.branch-holo-panel__stats span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.branch-holo-panel__note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.branch-events-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.branch-event-card {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-left: 3px solid var(--dept-accent, var(--neon-cyan));
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.branch-event-card:hover {
+  border-color: var(--dept-accent, var(--neon-cyan));
+  box-shadow: 0 16px 34px -18px var(--dept-accent, var(--neon-cyan));
+}
+
+.branch-event-card.is-expanded {
+  border-color: var(--dept-accent, var(--neon-cyan));
+  box-shadow: 0 18px 38px -18px var(--dept-accent, var(--neon-cyan));
+}
+
+.branch-event-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.branch-event-card__header h3 {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.branch-event-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.branch-day-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--neon-gold);
+  background: var(--surface-alt);
+  border: 1px solid var(--line-subtle);
+  padding: 0.125rem 0.55rem;
+  border-radius: 999px;
+}
+
+.branch-event-card__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.branch-event-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.chevron-icon {
+  transition: transform 0.2s ease;
+}
+
+.chevron-icon.is-open {
+  transform: rotate(180deg);
+}
+
+.branch-event-details {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.branch-event-format {
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  margin-bottom: 0.65rem;
+}
+
+.branch-rules-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+}

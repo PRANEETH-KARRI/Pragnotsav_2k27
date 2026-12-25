@@ -5,9 +5,9 @@ const SLIDE_DURATION_MS = 4000;
 
 /*
  * Every emblem of the fest, one at a time and in order: ANITS, the Student
- * Council, then the departments. `wide` is the large version that fills a row.
+ * Council, then the departments. It fills a row of the About section.
  */
-export default function HologramCrest({ resolvedTheme, wide = false }) {
+export default function HologramCrest({ resolvedTheme }) {
   const { content } = useContent();
   const { departments } = content;
   const cardRef = useRef(null);
@@ -87,7 +87,7 @@ export default function HologramCrest({ resolvedTheme, wide = false }) {
 
   return (
     <aside
-      className={`holo-stage${wide ? ' holo-stage--wide' : ''}`}
+      className="holo-stage holo-stage--wide"
       aria-label="ANITS, Student Council and department logos"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
       onPointerLeave={() => setPaused(false)}

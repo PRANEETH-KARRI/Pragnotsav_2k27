@@ -4,7 +4,7 @@ import wideMoments from '../data/film/wide.json';
 import tallMoments from '../data/film/tall.json';
 import wideFlights from '../data/film/flights-wide.json';
 import tallFlights from '../data/film/flights-tall.json';
-import { loadFilm } from './intro/filmPlayer';
+import { loadFilm } from '../campus/film/filmPlayer';
 
 /*
  * The campus behind everything. The intro film is a video, recorded from our own 3D
@@ -318,7 +318,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
           img.src = src;
         });
       const [{ createCampusScene, carveStatues }, logo, crest] = await Promise.all([
-        import('./intro/campusScene'),
+        import('../campus/campusScene'),
         load('/assets/anits-logo.webp'),
         load('/assets/anits-jubilee-white.webp').catch(() => null),
         document.fonts?.load('800 104px "Bricolage Grotesque"').catch(() => {}),

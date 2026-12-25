@@ -1,0 +1,255 @@
+/* Responsive */
+@media (max-width: 1024px) {
+  main[id],
+  section[id],
+  footer[id] {
+    scroll-margin-top: 124px;
+  }
+
+  .site-header__inner {
+    height: auto;
+    padding: 0.72rem 0 0.5rem;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand actions"
+      "nav nav";
+    gap: 0.65rem 0.75rem;
+  }
+
+  .brand-lockup {
+    grid-area: brand;
+  }
+
+  .nav-actions {
+    grid-area: actions;
+  }
+
+  .site-nav {
+    grid-area: nav;
+    justify-self: center;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-header.is-scrolled .site-nav {
+    transform: translateY(-42px);
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .hero__grid,
+  .branch-hero__grid,
+  .about-grid,
+  .council-grid{
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .dept-grid,
+  .experiences-grid,
+  .sponsors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .branch-faculty-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    width: min(1220px, calc(100% - 1.5rem));
+  }
+
+  .hero {
+    padding: calc(3rem + 80px) 0 3rem;
+  }
+
+  .section,
+  .branch-hero {
+    padding: 3rem 0;
+  }
+
+  .council-section {
+    padding: 3.25rem 0 2rem;
+  }
+
+  .site-header__inner {
+    gap: 0.45rem 0.5rem;
+    padding: 0.55rem 0 0.65rem;
+  }
+
+  .site-nav {
+    padding: 0.24rem;
+    gap: 0.08rem;
+  }
+
+  .site-nav a {
+    font-size: 0.8rem;
+    padding: 0.36rem 0.68rem;
+  }
+
+  .site-nav a::after {
+    left: 0.68rem;
+    right: 0.68rem;
+    bottom: 0.24rem;
+  }
+
+  .header-explore-btn {
+    display: none;
+  }
+
+  .brand-lockup__logo {
+    height: 28px;
+  }
+
+  .nav-actions {
+    gap: 0.45rem;
+  }
+
+  .nav-actions .btn--sm {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.78rem;
+    gap: 0.35rem;
+  }
+
+  .countdown-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .countdown-cell:nth-child(3) {
+    border-left: none;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .countdown-cell:nth-child(4) {
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .schedule-track-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 0.2rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .schedule-track-bar .pill-btn {
+    flex-shrink: 0;
+  }
+
+  .dept-grid,
+  .experiences-grid,
+  .sponsors-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-rail {
+    padding-left: 1.5rem;
+  }
+
+  .timeline-node {
+    left: -1.5rem;
+  }
+
+  .branch-faculty-list {
+    grid-template-columns: 1fr;
+  }
+
+    .modal-event-item,
+  .branch-event-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .branch-event-card__right {
+    align-items: flex-start;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-nav {
+    padding: 0.2rem;
+    gap: 0.04rem;
+  }
+
+  .site-nav a {
+    font-size: 0.72rem;
+    padding: 0.32rem 0.46rem;
+  }
+
+  .site-nav a::after {
+    left: 0.46rem;
+    right: 0.46rem;
+  }
+
+  .hero__cta-group .btn--lg,
+  .remember-actions .btn,
+  .branch-hero__actions .btn {
+    width: 100%;
+  }
+
+  .dept-cell__flagship {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .legacy-stats-grid,
+  .branch-holo-panel__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .branch-holo-panel__stats > div + div {
+    border-left: none;
+    border-top: 1px solid var(--line-subtle);
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header__inner {
+    gap: 0.38rem 0.35rem;
+  }
+
+  .site-nav a {
+    font-size: 0.69rem;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .site-nav a::after {
+    left: 0.4rem;
+    right: 0.4rem;
+  }
+
+  .brand-lockup__logo {
+    height: 22px;
+  }
+
+  .nav-actions {
+    gap: 0.32rem;
+  }
+
+  .nav-actions .btn--sm {
+    padding: 0.36rem 0.5rem;
+    font-size: 0.73rem;
+    gap: 0.28rem;
+  }
+
+  .mobile-toggle {
+    padding: 0.38rem;
+  }
+}

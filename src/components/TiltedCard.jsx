@@ -6,9 +6,6 @@ export default function TiltedCard({
   style = {},
   maxTilt = 7,
   onClick,
-  role,
-  tabIndex,
-  onKeyDown,
 }) {
   const cardRef = useRef(null);
   const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)');
@@ -45,9 +42,6 @@ export default function TiltedCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={onClick}
-      role={role}
-      tabIndex={tabIndex}
-      onKeyDown={onKeyDown}
     >
       <div
         className="tilted-card__glare"

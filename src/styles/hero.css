@@ -1,0 +1,357 @@
+/* Hero */
+.hero {
+  position: relative;
+  overflow-x: clip;
+  /* Slide under the transparent sticky header so there is no seam */
+  margin-top: -80px;
+  padding: calc(4rem + 80px) 0 4rem;
+  border-bottom: 1px solid var(--line-subtle);
+  background:
+    radial-gradient(ellipse at 78% 28%, rgba(34, 211, 238, 0.11) 0%, transparent 52%),
+    radial-gradient(ellipse at 12% 82%, rgba(167, 139, 250, 0.08) 0%, transparent 48%),
+    var(--bg-obsidian);
+}
+
+[data-theme="light"] .hero {
+  background:
+    radial-gradient(ellipse at 78% 28%, rgba(3, 105, 161, 0.14) 0%, transparent 56%),
+    radial-gradient(ellipse at 12% 82%, rgba(91, 33, 182, 0.1) 0%, transparent 52%),
+    var(--bg-obsidian);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 3.25rem;
+  align-items: center;
+}
+
+.hero__grid > *,
+.branch-hero__grid > *,
+.about-grid > *,
+.council-grid > * {
+  min-width: 0;
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5.6vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--ink-primary);
+  text-shadow: 0 0 36px rgba(0, 229, 255, 0.2);
+}
+
+.hero__serif-sub {
+  margin: 0.7rem 0 1.25rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--neon-cyan);
+}
+
+.hero__desc {
+  margin: 0 0 2rem;
+  max-width: 58ch;
+  font-size: 1.03rem;
+  color: var(--ink-muted);
+}
+
+.hero__cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.95rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Inauguration Countdown Panel & Remember Dates */
+.countdown-panel {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.countdown-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  margin-bottom: 0.75rem;
+}
+
+.countdown-dates-pill {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--neon-gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+}
+
+.remember-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.countdown-cell {
+  padding: 1rem;
+  text-align: center;
+}
+
+.countdown-cell + .countdown-cell {
+  border-left: 1px solid var(--line-subtle);
+}
+
+.countdown-cell__val {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-cell__label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+/* Interactive 3D Hologram Deck */
+.holo-stage {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card), var(--shadow-neon);
+}
+
+.holo-slider-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow: hidden;
+}
+
+.holo-slider-track {
+  display: flex;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.holo-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.holo-dots {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+/* 24px tall hit area with a thin visual bar inside (WCAG 2.2 target size) */
+.holo-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 28px;
+  height: 24px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.holo-dot::before {
+  content: '';
+  width: 24px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line-subtle);
+  transition: background-color 0.25s ease, width 0.25s ease;
+}
+
+.holo-dot.is-active {
+  width: 40px;
+}
+
+.holo-dot.is-active::before {
+  width: 36px;
+  background: var(--holo-accent, var(--neon-cyan));
+  box-shadow: 0 0 12px var(--holo-accent, var(--neon-cyan));
+}
+
+@keyframes holo-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.holo-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--holo-accent, var(--neon-cyan)), var(--neon-violet));
+  box-shadow: 0 0 12px var(--holo-accent, var(--neon-cyan));
+  transform-origin: left center;
+  animation: holo-progress-fill 4s linear forwards;
+  opacity: 0.85;
+}
+
+.holo-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(0, 229, 255, 0.16) 0%,
+    rgba(13, 19, 38, 0.96) 72%
+  );
+  padding: 1.5rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+  box-shadow: inset 0 0 28px rgba(0, 229, 255, 0.12);
+}
+
+.holo-card--large {
+  padding: 1.75rem 1.25rem 1.25rem;
+}
+
+.holo-card__foil {
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(
+    from 110deg,
+    rgba(0, 229, 255, 0.24),
+    rgba(167, 139, 250, 0.2),
+    rgba(255, 46, 99, 0.22),
+    rgba(250, 204, 21, 0.18),
+    rgba(0, 229, 255, 0.24)
+  );
+  background-size: 160% 160%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.holo-card__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.holo-card__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateZ(20px);
+}
+
+.holo-card__frame {
+  width: 156px;
+  height: 156px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.42));
+}
+
+.holo-card--large .holo-card__frame {
+  width: 176px;
+  height: 176px;
+}
+
+.holo-card__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.holo-card__pedestal {
+  margin-top: 10px;
+  width: 110px;
+  height: 8px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--holo-accent, var(--neon-cyan)) 0%,
+    transparent 72%
+  );
+  opacity: 0.85;
+}
+
+.holo-card__caption {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(14px);
+}
+
+.holo-card__caption strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.holo-card__caption span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 0.25rem;
+}

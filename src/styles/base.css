@@ -1,0 +1,239 @@
+:root {
+  --bg-obsidian: #060a15;
+  --surface: #0c1222;
+  --surface-alt: #131b31;
+  --ink-primary: #eef2f9;
+  --ink-muted: #a9b4cc;
+  --neon-cyan: #22d3ee;
+  --neon-crimson: #f43f5e;
+  --neon-gold: #fbbf24;
+  --neon-violet: #a78bfa;
+  --line-subtle: rgba(148, 168, 210, 0.16);
+  --line-strong: #66738f;
+  --on-accent: #04101f;
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --shadow-card: 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --shadow-neon: 0 0 32px -12px rgba(34, 211, 238, 0.45);
+}
+
+[data-theme="light"] {
+  --surface: #ffffff;
+  --ink-primary: #09182e;
+  --neon-cyan: #0369a1;
+  --neon-crimson: #be123c;
+  --neon-gold: #9a3412;
+  --neon-violet: #5b21b6;
+  --line-strong: #475569;
+  --on-accent: #ffffff;
+  --shadow-card: 0 14px 32px -18px rgba(9, 24, 46, 0.24), 0 2px 8px rgba(9, 24, 46, 0.08);
+  --shadow-neon: 0 16px 36px -18px rgba(3, 105, 161, 0.28);
+}
+
+/* Skip link: hidden until it gets keyboard focus */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: var(--neon-cyan);
+  color: #04101f;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform 0.18s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+#main-content {
+  scroll-margin-top: 84px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* Light theme: bright accents are too pale to read as text on light
+   surfaces, so mix them with ink (dark theme keeps the pure accent) */
+[data-theme="light"] .branch-hero__org,
+[data-theme="light"] .branch-hod-card__role,
+[data-theme="light"] .branch-holo-panel__stats strong,
+[data-theme="light"] .dept-cell__badge,
+[data-theme="light"] .branch-page .section-pill {
+  color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 52%, #0b1f38);
+}
+
+[data-theme="light"] .experience-card__meta {
+  color: color-mix(in srgb, var(--exp-accent, var(--neon-cyan)) 40%, #0b1f38);
+}
+
+[data-theme="light"] .sponsor-card__mark {
+  color: color-mix(in srgb, var(--sponsor-accent, var(--neon-cyan)) 40%, #0b1f38);
+}
+
+/* Light theme: recolor the white wordmark to dark ink while keeping the blue lamp blue */
+[data-theme="light"] .brand-lockup__logo {
+  filter: invert(1) hue-rotate(180deg) saturate(1.4);
+}
+
+[data-theme="light"] .holo-stage {
+  background: linear-gradient(155deg, #ffffff 0%, #dce6f5 100%);
+  border-color: rgba(3, 105, 161, 0.28);
+}
+
+[data-theme="light"] .holo-card {
+  background: radial-gradient(
+    circle at 50% 34%,
+    #1a4a86 0%,
+    #0d2140 82%
+  );
+  border-color: rgba(3, 105, 161, 0.45);
+  box-shadow: 0 20px 40px -18px rgba(9, 24, 46, 0.34), inset 0 0 26px rgba(34, 211, 238, 0.14);
+}
+
+[data-theme="light"] .holo-card__caption strong {
+  color: #f8fafc;
+}
+
+[data-theme="light"] .holo-card__caption span {
+  color: #cbd5e1;
+}
+
+[data-theme="light"] .btn--outline {
+  background: #ffffff;
+  border-color: rgba(9, 24, 46, 0.24);
+  color: var(--ink-primary);
+}
+
+[data-theme="light"] .timeline-card,
+[data-theme="light"] .faq-item,
+[data-theme="light"] .legacy-stat,
+[data-theme="light"] .step-card,
+[data-theme="light"] .council-social-panel,
+[data-theme="light"] .countdown-panel {
+  background: #ffffff;
+  border-color: rgba(9, 24, 46, 0.16);
+}
+
+[data-theme="light"] .dept-cell {
+  border-top-width: 4px;
+  border-top-color: var(--dept-accent, var(--neon-cyan));
+}
+
+[data-theme="light"] .holo-card__scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(10, 33, 61, 0.03) 0px,
+    rgba(10, 33, 61, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+[data-theme="light"] .btn--neon,
+[data-theme="light"] .pill-btn.is-active {
+  color: #ffffff;
+}
+
+[data-theme="light"] .hero__title,
+[data-theme="light"] .branch-hero__title {
+  text-shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+
+main[id],
+section[id],
+footer[id] {
+  scroll-margin-top: 94px;
+}
+
+/* Readable prose: left-aligned, balanced line breaks */
+p,
+li {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+h1,
+h2,
+h3,
+.hero__title,
+.section-header__title,
+.dept-cell__fest,
+.branch-hero__title,
+.council-title,
+.modal-title,
+.page-transition__title,
+.countdown-cell__val,
+.stat-tile__value,
+.legacy-stat strong {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.container {
+  width: min(1220px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}

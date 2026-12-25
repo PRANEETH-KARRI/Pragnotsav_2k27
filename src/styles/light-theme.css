@@ -1,0 +1,142 @@
+/*
+ * Light theme colour. White is kept for the cards people read; the page around
+ * them carries real sky blue, and navy and gold blocks give it weight, so the
+ * site never fades into white on white.
+ */
+[data-theme="light"] {
+  --bg-obsidian: #cfdef2;
+  --surface-alt: #bfd2ec;
+  --ink-muted: #263a57;
+  --line-subtle: rgba(16, 48, 100, 0.22);
+}
+
+[data-theme="light"] .section--surface {
+  background:
+    radial-gradient(ellipse 60% 50% at 88% 0%, rgba(255, 190, 92, 0.34), transparent 62%),
+    linear-gradient(180deg, #e2ecfa 0%, #d3e2f6 100%);
+}
+
+/* Navy blocks */
+[data-theme="light"] .stats-band,
+[data-theme="light"] .council-section {
+  --ink-primary: #ffffff;
+  --ink-muted: #cddbf3;
+  --neon-cyan: #ffd071;
+  --neon-violet: #ffb347;
+  --line-subtle: rgba(206, 224, 255, 0.2);
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-alt: rgba(255, 255, 255, 0.14);
+  color: var(--ink-primary);
+  background: linear-gradient(120deg, #0b2550 0%, #123a78 55%, #0c2a5c 100%);
+  border-color: rgba(206, 224, 255, 0.16);
+}
+
+[data-theme="light"] .council-section::before,
+[data-theme="light"] .council-section::after {
+  opacity: 0.35;
+}
+
+[data-theme="light"] .council-section .council-social-panel {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(206, 224, 255, 0.26);
+}
+
+[data-theme="light"] .council-section a {
+  color: #ffffff;
+}
+
+[data-theme="light"] .council-section .council-social-panel a {
+  background: #ffffff;
+  border-color: transparent;
+  color: #0f2f64;
+}
+
+[data-theme="light"] .experiences-strip {
+  background: linear-gradient(180deg, #b9d0ee 0%, #cfdef2 100%);
+}
+
+[data-theme="light"] .experience-card {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--exp-accent, #0369a1) 18%, #ffffff) 0%, #ffffff 60%);
+  border-color: color-mix(in srgb, var(--exp-accent, #0369a1) 34%, rgba(16, 48, 100, 0.2));
+}
+
+/* Cards: crisp edges and a tint, never bare white on pale */
+[data-theme="light"] .timeline-card,
+[data-theme="light"] .step-card,
+[data-theme="light"] .rules-card,
+[data-theme="light"] .faq-item,
+[data-theme="light"] .sponsor-card {
+  border-color: rgba(16, 48, 100, 0.24);
+  box-shadow: 0 10px 22px -16px rgba(10, 34, 78, 0.5);
+}
+
+[data-theme="light"] .timeline-card {
+  border-left: 4px solid #1f5fb4;
+}
+
+[data-theme="light"] .step-card {
+  border-top: 4px solid #f0a02c;
+  background: linear-gradient(180deg, #fff6e4 0%, #ffffff 46%);
+}
+
+[data-theme="light"] .rules-card {
+  background: linear-gradient(180deg, #e8f0fc 0%, #ffffff 38%);
+  border-top: 4px solid #1f5fb4;
+}
+
+[data-theme="light"] .faq-item.is-open {
+  background: linear-gradient(180deg, #e3eefd 0%, #ffffff 70%);
+  border-color: #1f5fb4;
+}
+
+[data-theme="light"] .legacy-stat {
+  --ink-primary: #ffd071;
+  --ink-muted: #dbe6f8;
+  background: linear-gradient(140deg, #0f2f64 0%, #1a4a94 100%);
+  border-color: transparent;
+}
+
+[data-theme="light"] .legacy-stat strong {
+  color: #ffd071;
+}
+
+[data-theme="light"] .legacy-stat span {
+  color: #dbe6f8;
+}
+
+[data-theme="light"] .day-tab.is-active {
+  --ink-muted: #d6e3f8;
+  background: linear-gradient(120deg, #0f2f64 0%, #1d56a8 100%);
+  border-color: #0f2f64;
+  color: #ffffff;
+}
+
+[data-theme="light"] .day-tab.is-active .day-tab__label,
+[data-theme="light"] .day-tab.is-active .day-tab__date {
+  color: #ffffff;
+}
+
+[data-theme="light"] .day-tab.is-active .day-tab__count {
+  color: #ffd071;
+}
+
+[data-theme="light"] .dept-cell {
+  background: linear-gradient(
+    200deg,
+    color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 26%, #ffffff) 0%,
+    #ffffff 58%
+  );
+  border-color: color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 40%, rgba(16, 48, 100, 0.2));
+}
+
+/* On phones a little smaller, so more words share a justified line */
+@media (max-width: 480px) {
+  .has-stage .hero__desc,
+  .section-header__sub,
+  .about-desc,
+  .council-desc,
+  .branch-hero__desc {
+    font-size: 0.94rem;
+  }
+}

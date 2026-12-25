@@ -1,0 +1,382 @@
+/* Visual polish: colour washes, motion and small UI feedback */
+
+::selection {
+  background: rgba(34, 211, 238, 0.3);
+  color: inherit;
+}
+
+[data-theme="light"] ::selection {
+  background: rgba(3, 105, 161, 0.22);
+}
+
+/* Thin scrollbar where the browser supports it */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--neon-cyan) 45%, transparent) transparent;
+}
+
+/* Pill scroll progress line attached to bottom of pill nav */
+.scroll-progress {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #22d3ee 0%, #a78bfa 55%, #f43f5e 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.site-header.is-scrolled .scroll-progress {
+  opacity: 1;
+}
+
+[data-theme="light"] .scroll-progress {
+  background: linear-gradient(90deg, #0369a1 0%, #6d28d9 55%, #be123c 100%);
+  box-shadow: none;
+}
+
+/* Nav link underline grows from the centre */
+.site-nav a::after {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: 0.34rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-nav a:hover::after,
+.site-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.site-nav.is-open a::after {
+  display: none;
+}
+
+/* Slow drifting aurora blobs behind the hero */
+.hero {
+  isolation: isolate;
+}
+
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(64px);
+  pointer-events: none;
+}
+
+.hero::before {
+  width: 420px;
+  height: 420px;
+  top: -150px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.3), transparent 65%);
+  animation: aurora-float 16s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  width: 360px;
+  height: 360px;
+  bottom: -170px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.26), transparent 65%);
+  animation: aurora-float 20s ease-in-out infinite alternate-reverse;
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="light"] .hero::before {
+  background: radial-gradient(circle, rgba(3, 105, 161, 0.16), transparent 65%);
+}
+
+[data-theme="light"] .hero::after {
+  background: radial-gradient(circle, rgba(109, 40, 217, 0.1), transparent 65%);
+}
+
+@keyframes aurora-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-36px, 26px, 0) scale(1.08);
+  }
+}
+
+/* Section pill live dot */
+.section-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  animation: pill-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pill-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+}
+
+/* Arrow nudge on buttons that end with an arrow */
+.btn > svg:last-child:not(:first-child) {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover > svg:last-child:not(:first-child) {
+  transform: translateX(2px);
+}
+
+/* Soft glow breathing on main calls to action */
+.btn--neon,
+.btn--fest-cta {
+  animation: cta-breathe 4s ease-in-out infinite;
+}
+
+@keyframes cta-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.07);
+  }
+}
+
+/* Soft colour washes per section */
+#departments {
+  background:
+    radial-gradient(ellipse 70% 50% at 88% 0%, rgba(34, 211, 238, 0.07), transparent 60%),
+    var(--bg-obsidian);
+}
+
+#rules {
+  background:
+    radial-gradient(ellipse 55% 45% at 92% 85%, rgba(244, 63, 94, 0.055), transparent 60%),
+    var(--bg-obsidian);
+}
+
+#sponsors {
+  background:
+    radial-gradient(ellipse 60% 45% at 8% 100%, rgba(167, 139, 250, 0.08), transparent 60%),
+    var(--bg-obsidian);
+}
+
+[data-theme="light"] #departments {
+  background:
+    radial-gradient(ellipse 70% 50% at 88% 0%, rgba(3, 105, 161, 0.12), transparent 62%),
+    var(--bg-obsidian);
+}
+
+[data-theme="light"] #rules {
+  background:
+    radial-gradient(ellipse 55% 45% at 92% 85%, rgba(190, 18, 60, 0.1), transparent 62%),
+    var(--bg-obsidian);
+}
+
+[data-theme="light"] #sponsors {
+  background:
+    radial-gradient(ellipse 60% 45% at 8% 100%, rgba(91, 33, 182, 0.11), transparent 62%),
+    var(--bg-obsidian);
+}
+
+/* Stats band tint and gradient numbers */
+.stats-band {
+  background:
+    radial-gradient(ellipse 55% 130% at 50% 0%, rgba(34, 211, 238, 0.075), transparent 70%),
+    var(--bg-obsidian);
+}
+
+[data-theme="light"] .stats-band {
+  background:
+    radial-gradient(ellipse 55% 130% at 50% 0%, rgba(3, 105, 161, 0.12), transparent 72%),
+    var(--bg-obsidian);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .stat-tile__value {
+    background: linear-gradient(120deg, var(--ink-primary) 30%, var(--neon-cyan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  [data-theme="light"] .stat-tile__value {
+    background: linear-gradient(120deg, var(--ink-primary) 35%, var(--neon-cyan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Flowing colour down the schedule rail */
+.timeline-rail::before {
+  background-size: 100% 200%;
+  animation: rail-flow 7s linear infinite;
+}
+
+@keyframes rail-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 200%;
+  }
+}
+
+/* Step cards lift on hover */
+.step-card {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.22s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+  box-shadow: 0 12px 26px -18px rgba(34, 211, 238, 0.55);
+}
+
+/* Gallery note gets a quiet glow */
+.gallery-empty {
+  background:
+    radial-gradient(ellipse 60% 130% at 18% 50%, rgba(34, 211, 238, 0.08), transparent 70%),
+    var(--surface);
+  border-color: color-mix(in srgb, var(--neon-cyan) 30%, transparent);
+}
+
+.gallery-empty svg {
+  color: var(--neon-cyan);
+}
+
+[data-theme="light"] .gallery-empty {
+  background:
+    radial-gradient(ellipse 60% 130% at 18% 50%, rgba(3, 105, 161, 0.11), transparent 72%),
+    #ffffff;
+}
+
+/* Footer ambient wash and gradient edge on the social panel */
+.council-section {
+  background:
+    radial-gradient(ellipse 60% 60% at 85% 0%, rgba(34, 211, 238, 0.075), transparent 60%),
+    radial-gradient(ellipse 50% 55% at 5% 100%, rgba(167, 139, 250, 0.06), transparent 60%),
+    var(--surface);
+}
+
+[data-theme="light"] .council-section {
+  background:
+    radial-gradient(ellipse 60% 60% at 85% 0%, rgba(3, 105, 161, 0.11), transparent 62%),
+    #eff4fb;
+}
+
+.council-social-panel {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  border-color: color-mix(in srgb, var(--neon-cyan) 24%, transparent);
+}
+
+.council-social-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet), var(--neon-crimson));
+  opacity: 0.85;
+}
+
+/* Hologram stage picks up a little more glow on hover */
+.holo-stage {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.holo-stage:hover {
+  border-color: color-mix(in srgb, var(--neon-cyan) 38%, transparent);
+  box-shadow: var(--shadow-card), 0 0 46px -12px rgba(34, 211, 238, 0.55);
+}
+
+/* Back to top button */
+.back-to-top {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 70;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6), 0 0 18px -8px rgba(34, 211, 238, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0.22s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  border-color: var(--neon-cyan);
+  background: var(--neon-cyan);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero::after,
+  .section-pill::before,
+  .btn--neon,
+  .btn--fest-cta,
+  .timeline-rail::before {
+    animation: none;
+  }
+
+  .back-to-top {
+    transition: opacity 0.01ms linear;
+  }
+}

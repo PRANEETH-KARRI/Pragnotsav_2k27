@@ -45,7 +45,7 @@ export default function ThemeSwitcher({ themeMode, onChangeTheme }) {
     const items = [...menuRef.current.querySelectorAll('[role="menuitemradio"]')];
     const currentIndex = items.indexOf(document.activeElement);
     if (currentIndex === -1) return;
-    let nextIndex = currentIndex;
+    let nextIndex;
     if (e.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
     else if (e.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
     else if (e.key === 'Home') nextIndex = 0;

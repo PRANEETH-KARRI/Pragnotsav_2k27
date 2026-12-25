@@ -4,78 +4,33 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import {
-  ArrowRight,
-  ArrowUp,
-  Calendar,
-  CalendarPlus,
-  RotateCcw,
-  Search,
-} from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
+import { createCampusSound } from './campus/film/campusSound';
+import AboutFaqSection from './components/AboutFaqSection';
+import CampusStage from './components/CampusStage';
+import Footer from './components/Footer';
+import GallerySection from './components/GallerySection';
 import Header from './components/Header';
-import HologramCrest from './components/HologramCrest';
-import TiltedCard from './components/TiltedCard';
-import DeptEmblem from './components/DeptEmblem';
+import IntroCurtain from './components/IntroCurtain';
+import KillScreen from './components/KillScreen';
+import MouseEffects from './components/MouseEffects';
+import PageTransition from './components/PageTransition';
+import PlannerModal from './components/PlannerModal';
+import RulesSection from './components/RulesSection';
+import SponsorsSection from './components/SponsorsSection';
+import StatsBand from './components/StatsBand';
+import TimelineSection from './components/TimelineSection';
+import TourOverlay from './components/TourOverlay';
+import DepartmentDirectory from './components/home/DepartmentDirectory';
+import ExperiencesStrip from './components/home/ExperiencesStrip';
+import Hero from './components/home/Hero';
 
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
-const SysAdminPage = lazy(() => import('./components/SysAdminPage'));
-import TimelineSection from './components/TimelineSection';
-import PlannerModal from './components/PlannerModal';
-import SponsorsSection from './components/SponsorsSection';
-import RulesSection from './components/RulesSection';
-import GallerySection from './components/GallerySection';
-import StatsBand from './components/StatsBand';
-import AboutFaqSection from './components/AboutFaqSection';
-import MouseEffects from './components/MouseEffects';
-import IntroCurtain from './components/IntroCurtain';
-import { createCampusSound } from './components/intro/campusSound';
-import CampusStage from './components/CampusStage';
-import PageTransition from './components/PageTransition';
-import TourOverlay from './components/TourOverlay';
-import Footer from './components/Footer';
-import KillScreen from './components/KillScreen';
+const SysAdminPage = lazy(() => import('./components/admin/SysAdminPage'));
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-function getCountdownParts(targetIso) {
-  const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-  return { days, hours, minutes, seconds };
-}
-
-const pad2 = (n) => String(n).padStart(2, '0');
-
-/* Build a Google Calendar link from the current fest details (2-day fest). */
-function buildCalendarUrl(meta) {
-  let dates = '20270107T090000/20270108T180000';
-  const match = String(meta.targetIso || '').match(
-    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/
-  );
-  if (match) {
-    const start = new Date(
-      Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-    );
-    const end = new Date(start);
-    end.setUTCDate(end.getUTCDate() + 1);
-    const dayStamp = (d) =>
-      `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}`;
-    dates = `${dayStamp(start)}T${match[4]}${match[5]}00/${dayStamp(end)}T180000`;
-  }
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: `${meta.name} | Inauguration Ceremony & Fest (ANITS)`,
-    dates,
-    ctz: 'Asia/Kolkata',
-    location: `${meta.institution}, ${meta.location}`,
-    details: `${meta.name} ${meta.edition} organized by ${meta.organizer}. ${meta.inaugurationLabel}.`,
-  });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
 
 function getDeptIdFromHash(departments) {
   if (typeof window === 'undefined') return null;
@@ -123,42 +78,14 @@ function getSystemTheme() {
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
-/* Ticks on its own, so the rest of the page does not redraw every second. */
-function CountdownBar({ targetIso }) {
-  const [parts, setParts] = useState(() => getCountdownParts(targetIso));
-  useEffect(() => {
-    const tick = () => setParts(getCountdownParts(targetIso));
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [targetIso]);
-
-  return (
-    <div className="countdown-bar">
-      {[
-        ['Days', parts.days],
-        ['Hours', pad2(parts.hours)],
-        ['Minutes', pad2(parts.minutes)],
-        ['Seconds', pad2(parts.seconds)],
-      ].map(([label, value]) => (
-        <div key={label} className="countdown-cell">
-          <span className="countdown-cell__val">{value}</span>
-          <span className="countdown-cell__label">{label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function App() {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
   const transitionRef = useRef(null);
   const { content, remoteReady } = useContent();
-  const { meta, departments, scheduleDays, experiences, sectionCards, siteControl } = content;
+  const { meta, departments, sectionCards, siteControl } = content;
   // The website itself is only on screen once live settings are known and the kill switch is off.
   const siteVisible = remoteReady && !siteControl?.killSwitch;
-  const calendarUrl = useMemo(() => buildCalendarUrl(meta), [meta]);
   // Always the light or dark of the device; a choice in the menu lasts for this visit
   const [themeMode, setThemeMode] = useState('system');
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
@@ -179,7 +106,6 @@ export default function App() {
   const tourTimers = useRef([]);
   // With reduced motion the stage is a still picture, so there is no film to play
   const [stillOnly] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [searchQuery, setSearchQuery] = useState('');
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [savedEvents, setSavedEvents] = useState(loadSavedEvents);
@@ -603,18 +529,6 @@ export default function App() {
     [activeBranchId, departments]
   );
 
-  const filteredDepartments = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return departments;
-    return departments.filter(
-      (dept) =>
-        dept.festName.toLowerCase().includes(query) ||
-        dept.deptCode.toLowerCase().includes(query) ||
-        dept.deptName.toLowerCase().includes(query) ||
-        dept.events.some((ev) => ev.title.toLowerCase().includes(query))
-    );
-  }, [searchQuery, departments]);
-
   function handleToggleSaveEvent(eventItem) {
     setSavedEvents((prev) => {
       const exists = prev.some((item) => item.key === eventItem.key);
@@ -724,196 +638,19 @@ export default function App() {
         </Suspense>
       ) : (
         <main id="main-content" tabIndex={-1}>
-          {/* Hero */}
-          <section className="hero">
-            <div className="container hero__grid">
-              <div className="hero__content">
-                <h1 className={`hero__title hero-stagger${introDone ? ' is-lit' : ''}`}>{meta.name}</h1>
-                <p className="hero__serif-sub hero-stagger">
-                  {meta.tagline} ({meta.motto})
-                </p>
-                <p className="hero__desc hero-stagger">
-                  Organized by the <strong>{meta.organizer}</strong> of{' '}
-                  <strong>{meta.institution}</strong>. All{' '}
-                  {departments.length} engineering departments organize their
-                  respective departmental fests under one Silver Jubilee
-                  national symposium.
-                </p>
-
-                <div className="hero__cta-group hero-stagger">
-                  <a href="#departments" className="btn btn--neon btn--lg">
-                    <span>Explore {departments.length} departments</span>
-                    <ArrowRight size={17} />
-                  </a>
-                  <a href="#schedule" className="btn btn--outline btn--lg">
-                    <Calendar size={17} />
-                    <span>View {scheduleDays.length}-day schedule</span>
-                  </a>
-                </div>
-
-                {/* Inauguration Countdown & Remember Dates */}
-                <div
-                  className="countdown-panel hero-stagger"
-                  aria-label="Countdown to Inauguration Ceremony"
-                >
-                  <div className="countdown-header">
-                    <span>
-                      Inauguration Ceremony — {meta.inaugurationLabel}
-                    </span>
-                    <span className="countdown-dates-pill">{meta.dates}</span>
-                  </div>
-
-                  <CountdownBar targetIso={meta.targetIso} />
-
-                  <div className="remember-actions">
-                    <a
-                      href={calendarUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--outline btn--sm"
-                    >
-                      <CalendarPlus size={15} />
-                      <span>Save in Google Calendar</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Across from the clock, on the right */}
-              {stageState === 'live' && !stillOnly && (
-                <button type="button" className="replay-intro" onClick={handleReplayIntro} aria-label="Replay the intro">
-                  <span className="replay-intro__icon" aria-hidden="true">
-                    <RotateCcw size={18} strokeWidth={2.4} />
-                  </span>
-                  <span>Intro</span>
-                </button>
-              )}
-
-              {/* This side belongs to the bird; the crest moves to the About section */}
-              {!onHome && <HologramCrest resolvedTheme={resolvedTheme} />}
-            </div>
-            {/* The sparrow itself is part of the picture; this lies over it */}
-            {stageState === 'live' && !stillOnly && birdSpot && (
-              <button
-                type="button"
-                className="tap-bird"
-                style={{ left: birdSpot.x, top: birdSpot.y, width: Math.max(60, birdSpot.size * 1.5) }}
-                onClick={() => stageRef.current?.greet()}
-                aria-label="Say hello to the sparrow"
-              />
-            )}
-          </section>
+          <Hero
+            introDone={introDone}
+            living={stageState === 'live' && !stillOnly}
+            birdSpot={birdSpot}
+            onReplayIntro={handleReplayIntro}
+            onGreetBird={() => stageRef.current?.greet()}
+          />
 
           <StatsBand />
 
-          {/* Campus Experiences Strip */}
-          <section className="experiences-strip">
-            <div className="container experiences-grid">
-              {experiences.map((exp) => (
-                <TiltedCard
-                  key={exp.id}
-                  className="experience-card"
-                  style={{ '--exp-accent': exp.accent }}
-                >
-                  <div className="experience-card__meta">
-                    <span>{exp.meta}</span>
-                  </div>
-                  <h3>{exp.title}</h3>
-                  <p>{exp.desc}</p>
-                </TiltedCard>
-              ))}
-            </div>
-          </section>
+          <ExperiencesStrip />
 
-          {/* Department Fests Section */}
-          <section id="departments" className="section">
-            <div className="container">
-              <div className="section-header">
-                <div>
-                  <span className="section-pill">
-                    {departments.length} department fests
-                  </span>
-                  <h2 className="section-header__title">
-                    Departmental fests
-                  </h2>
-                  <p className="section-header__sub">
-                    {departments.length} engineering departments bring their
-                    flagship technical competitions and exhibitions to{' '}
-                    {meta.name}. Open any fest to see its full lineup.
-                  </p>
-                </div>
-              </div>
-
-              {/* Search Bar */}
-              <div className="directory-controls">
-                <div className="search-box">
-                  <Search size={16} />
-                  <input
-                    type="search"
-                    placeholder="Search fests"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search department fests"
-                  />
-                </div>
-                <span className="search-count">
-                  Showing {filteredDepartments.length} of{' '}
-                  {departments.length} department fests
-                </span>
-              </div>
-              {filteredDepartments.length === 0 && (
-                <p className="search-empty" role="status">
-                  No fest matches "{searchQuery.trim()}". Try a department such as CSE or a fest name.
-                </p>
-              )}
-
-              {/* 3D Department Wing Grid — Tapping any branch opens its dedicated page */}
-              <div className="dept-grid">
-                {filteredDepartments.map((dept) => (
-                  <TiltedCard
-                    key={dept.id}
-                    className="dept-cell"
-                    style={{
-                      '--dept-accent': dept.accent,
-                      '--dept-ink': dept.accentInk || '#050814',
-                    }}
-                    onClick={() => openBranchPage(dept.id)}
-                  >
-                    <div className="dept-cell__inner" data-flight={dept.id}>
-                      <div className="dept-cell__top">
-                        <div>
-                          <span className="dept-cell__badge">{dept.deptCode}</span>
-                          <h3 className="dept-cell__fest">{dept.festName}</h3>
-                          <p className="dept-cell__fullname">{dept.deptName}</p>
-                        </div>
-                        <DeptEmblem dept={dept} />
-                      </div>
-
-                      <p className="dept-cell__desc">{dept.shortDesc}</p>
-                      <p className="dept-cell__hod">HOD: {dept.hod.name}</p>
-                    </div>
-
-                    <div className="dept-cell__flagship" data-flight={dept.id}>
-                      <span className="dept-cell__flagship-name">
-                        Flagship: {dept.events[0].title}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn--outline btn--sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openBranchPage(dept.id);
-                        }}
-                      >
-                        <span>View Fest</span>
-                        <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </TiltedCard>
-                ))}
-              </div>
-            </div>
-          </section>
+          <DepartmentDirectory onOpenBranchPage={openBranchPage} />
 
           <TimelineSection
             savedEvents={savedEvents}
@@ -927,7 +664,7 @@ export default function App() {
 
           <SponsorsSection />
 
-          <AboutFaqSection crest={onHome ? <HologramCrest resolvedTheme={resolvedTheme} wide /> : null} />
+          <AboutFaqSection resolvedTheme={resolvedTheme} />
         </main>
       )}
 

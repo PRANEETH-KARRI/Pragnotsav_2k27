@@ -2,7 +2,6 @@ export const FEST_META = {
   name: 'Pragnotsav 2K27',
   tagline: 'Celebrating Knowledge',
   edition: 'Silver Jubilee Edition',
-  yearsBadge: '25 Years of Academic Excellence',
   institution: 'Anil Neerukonda Institute of Technology & Sciences (ANITS)',
   location: 'Sangivalasa, Visakhapatnam, Andhra Pradesh',
   dates: 'January 7 - 8, 2027',
@@ -10,8 +9,6 @@ export const FEST_META = {
   targetIso: '2027-01-07T09:00:00+05:30',
   motto: 'Pragnanam Brahma',
   organizer: 'ANITS Student Council',
-  councilTagline: 'Of the Students, For the Students',
-  prizePool: 'INR 6,00,000+',
   email: 'pragnotsav2k27@anits.edu.in',
 };
 
