@@ -256,12 +256,12 @@
   box-shadow: 0 0 18px -6px var(--dept-accent, var(--neon-cyan));
 }
 
-.dept-cell:hover .dept-emblem--clear .dept-emblem__ring {
+.dept-cell:hover .dept-emblem--logo .dept-emblem__ring {
   border-color: transparent;
   box-shadow: none;
 }
 
-.dept-cell:hover .dept-emblem--clear img {
+.dept-cell:hover .dept-emblem--logo img {
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--dept-accent, var(--neon-cyan)) 48%, transparent));
 }
 
@@ -339,27 +339,9 @@
   width: clamp(104px, 10vw, 136px);
   aspect-ratio: 3 / 2;
   height: auto;
-  padding: 4px;
   border-radius: 12px;
-  overflow: hidden;
-  background: #000000;
-}
-
-.dept-emblem--logo.dept-emblem--clear .dept-emblem__ring {
-  background: transparent;
   border-color: transparent;
-  box-shadow: none;
-  padding: 0;
-  overflow: visible;
-}
-
-.dept-emblem--logo.dept-emblem--clear img {
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22));
-  transition: filter 0.22s ease;
-}
-
-[data-theme="light"] .dept-emblem--logo.dept-emblem--clear img {
-  filter: drop-shadow(0 2px 7px rgba(9, 24, 46, 0.3));
+  background: transparent;
 }
 
 .dept-emblem--logo.dept-emblem--wide .dept-emblem__ring {
@@ -371,6 +353,12 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22));
+  transition: filter 0.22s ease;
+}
+
+[data-theme="light"] .dept-emblem.dept-emblem--logo img {
+  filter: drop-shadow(0 2px 7px rgba(9, 24, 46, 0.3));
 }
 
 .dept-cell__desc {

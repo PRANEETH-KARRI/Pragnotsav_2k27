@@ -26,7 +26,7 @@ import {
   saveSiteContent,
 } from '../lib/supabaseClient';
 
-const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v9';
+const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
 
 // What a department publishes itself, on its poster or website
 const PUBLISHED = [
@@ -44,82 +44,10 @@ const PUBLISHED = [
 
 // Texts that do not match the programme any more: a saved copy that has one gets the new text
 const OLD_TEXTS = [
-  'regular shuttle and city bus',
   'INR 6,00,000+',
   '"Competitions"',
-  '"value":12000',
-  "Each fest page lists its desk's email.",
 ];
 const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title' };
-
-// Sample competitions from before the departments published theirs
-const OLD_EVENTS = [
-  'CodeSprint 24H Hackathon',
-  'AlgoArena Competitive Programming',
-  'UI/UX Craft Studio',
-  'Systems & Research Paper Expo',
-  'Silver Jubilee Predictive Datathon',
-  'VoltQuest Technical Quiz',
-  'Executive BI Dashboard Duel',
-  'SQL & Data Pipeline Race',
-  'Empirical Data Storytelling',
-  'Smart Grid & EV Architecture',
-  'PLC & Industrial Automation Sprint',
-  'Power Electronics Hardware Build',
-  'All-Terrain RC Rally & Torque Track',
-  'CAD/CAM Precision Modeling',
-  'Aero-Glider & Propulsion Test',
-  'Lathe & Assembly Fabrication',
-  'Zero-Day Capture The Flag',
-  'Full-Stack Rapid Buildathon',
-  'Cloud & DevOps Architecture Sprint',
-  'Product Strategy & Tech Debate',
-  'Agentic AI & LLM Hackathon',
-  'Computer Vision Detection Arena',
-  'Neural Optimization Sprint',
-  'AI Safety & Research Colloquium',
-  'VLSI & RTL Design Challenge',
-  'Autonomous Line & Maze Rover',
-  'Circuit Debugging Triathlon',
-  'IoT & Edge Telemetry Ideathon',
-  'Chem-E-Car Propulsion Challenge',
-  'Aspen Process Plant Simulation',
-  'Green Catalysis & Carbon Pitch',
-  'Industrial HAZOP Case Study',
-  'Seismic Bridge Load Test',
-  'AutoCAD & BIM Urban Blueprint',
-  'Green Concrete Cube Strength Lab',
-  'Total Station Surveying Hunt',
-];
-
-// A copy saved before this number still has the made-up ceremonies and number of colleges
-const REAL_ONLY = 1;
-const OLD_ITEMS = [
-  'Delegate Welcome & Campus Check-In',
-  'Inauguration Ceremony & Silver Jubilee Lamp Lighting',
-  'Opening Cultural Showcase',
-  'Final Jury Evaluation & Prototype Inspections',
-  'Silver Jubilee Awards & Student Council Valedictory',
-  'Neon Amphitheatre Pro-Show & Band Night',
-];
-
-/* What was added in Sys Admin stays */
-function withoutSamples(base, saved) {
-  const next = { ...saved };
-  if (Array.isArray(saved.homeStats)) {
-    next.homeStats = saved.homeStats.map((stat) => (stat.id === 'colleges' && stat.value === 150 ? { ...stat, value: 0 } : stat));
-  }
-  if (Array.isArray(saved.scheduleDays)) {
-    next.scheduleDays = saved.scheduleDays.map((day) => ({
-      ...day,
-      items: [
-        ...(base.scheduleDays.find(({ id }) => id === day.id)?.items || []),
-        ...(day.items || []).filter(({ title }) => !OLD_ITEMS.includes(title)),
-      ],
-    }));
-  }
-  return next;
-}
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>
@@ -130,7 +58,6 @@ function sortDepartmentsAsc(list) {
 /* A deep copy of the starting content, so editing never changes it. */
 function startingContent() {
   return {
-    realOnly: REAL_ONLY,
     meta: { ...FEST_META },
     departments: sortDepartmentsAsc(
       DEPARTMENT_FESTS.map((dept) => ({
@@ -177,9 +104,8 @@ function startingContent() {
 // How long visitors wait for Supabase before falling back to the cached copy.
 const REMOTE_WAIT_MS = 2500;
 
-function mergeContentSnapshot(base, stored) {
-  if (!stored || typeof stored !== 'object') return base;
-  const saved = stored.realOnly === REAL_ONLY ? stored : withoutSamples(base, stored);
+function mergeContentSnapshot(base, saved) {
+  if (!saved || typeof saved !== 'object') return base;
   const merged = { ...base };
   for (const key of Object.keys(base)) {
     if (key === 'meta' || key === 'socials' || key === 'siteControl') {
@@ -194,7 +120,6 @@ function mergeContentSnapshot(base, stored) {
           if (!def) return item;
           const next = { ...def, ...item };
           // How a logo is framed depends on the artwork file, never on saved data
-          next.logoTone = def.logoTone;
           next.logoWide = def.logoWide;
           // The posters are files of the site too
           next.poster = def.poster;
@@ -202,13 +127,11 @@ function mergeContentSnapshot(base, stored) {
           // next save on, what Sys Admin keeps or removes counts
           if (def.fromPoster && item.fromPoster !== def.fromPoster) {
             for (const field of PUBLISHED) next[field] = def[field];
-            const known = new Set([...OLD_EVENTS, ...def.events.map((ev) => ev.title)]);
+            const known = new Set(def.events.map((ev) => ev.title));
             // Events added in Sys Admin stay. One with nothing but a name came from a poster
             const added = (item.events || []).filter((ev) => !known.has(ev.title) && (ev.day || ev.slot || ev.format));
             next.events = [...def.events, ...added];
           }
-          // An introduction saved before the year stood in it
-          if (item.shortDesc === def.shortDesc.replace(' 2K27', '')) next.shortDesc = def.shortDesc;
           return next;
         })
       );

@@ -28,7 +28,7 @@ export default function DeptEmblem({ dept }) {
   if (dept.logo) {
     return (
       <div
-        className={`dept-emblem dept-emblem--logo dept-emblem--${dept.logoTone || 'dark'}${dept.logoWide ? ' dept-emblem--wide' : ''}`}
+        className={`dept-emblem dept-emblem--logo${dept.logoWide ? ' dept-emblem--wide' : ''}`}
         style={{ '--dept-accent': dept.accent }}
         aria-hidden="true"
       >

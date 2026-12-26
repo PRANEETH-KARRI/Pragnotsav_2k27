@@ -24,7 +24,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#1FBDCB',
     accentInk: '#050814',
     logo: '/assets/logos/cursors.webp?v=3',
-    logoTone: 'clear',
     shortDesc:
       'CURSORS 2K27 is the fest of the Department of Computer Science & Engineering. Its events will be announced here.',
     venue: 'CSE Block',
@@ -72,7 +71,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#46B6CC',
     accentInk: '#050814',
     logo: '/assets/logos/elektra.webp',
-    logoTone: 'clear',
     shortDesc:
       'ELEKTRA 2K27 is the fest of the Department of Electronics & Communication Engineering. Its events will be announced here.',
     venue: 'ECE Block',
@@ -102,7 +100,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#D99B43',
     accentInk: '#050814',
     logo: '/assets/logos/arc.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'ARC 2K27 brings a project expo, paper and poster presentations, circuit debugging, trouble shooting, a technical quiz and a treasure hunt.',
     venue: 'EEE Block',
@@ -156,7 +153,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#2E6BF5',
     accentInk: '#FFFFFF',
     logo: '/assets/logos/chemflare.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'CHEM FLARE 2K27 is the fest of the Department of Chemical Engineering. Its events will be announced here.',
     venue: 'Chemical Block',
@@ -186,7 +182,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#FB7707',
     accentInk: '#050814',
     logo: '/assets/logos/ignition.webp?v=2',
-    logoTone: 'clear',
     logoWide: true,
     shortDesc:
       'IGNITION 2K27 brings robot contests, CAD, idea pitches, quizzes, debates, short films and gaming.',
@@ -235,7 +230,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#E9B569',
     accentInk: '#050814',
     logo: '/assets/logos/radian.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'RADIAN 2K27 brings together a hackathon, interface design, business ideas, creative contests and gaming.',
     venue: 'IT Block',
@@ -280,7 +274,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#FB7E48',
     accentInk: '#050814',
     logo: '/assets/logos/inventum.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'INVENTUM 2K27 brings an overnight AI hackathon, coding contests, paper and poster presentations and games.',
     venue: 'I Block',
@@ -330,7 +323,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#E03418',
     accentInk: '#FFFFFF',
     logo: '/assets/logos/spirit.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'SPIRIT 2K27 brings a datathon, vibe coding, tech pitches, paper presentations, a short film contest and a treasure hunt.',
     venue: 'I Block',
@@ -376,7 +368,6 @@ export const DEPARTMENT_FESTS = [
     accent: '#A3B3C6',
     accentInk: '#050814',
     logo: '/assets/logos/vinirmithi.webp?v=2',
-    logoTone: 'clear',
     shortDesc:
       'VINIRMITHI 2K27 is the fest of the Department of Civil Engineering. Its events will be announced here.',
     venue: 'Civil Block',

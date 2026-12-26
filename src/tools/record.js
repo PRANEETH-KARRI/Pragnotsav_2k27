@@ -170,7 +170,7 @@ async function film(plan) {
 
 const THEMES = ['dark', 'light'];
 
-export async function recordIntro(name, { themes = THEMES, from = 0, to = null, tell = () => {}, keep = save } = {}) {
+async function recordIntro(name, { themes = THEMES, from = 0, to = null, tell = () => {}, keep = save } = {}) {
   tell('building the college');
   const { stage, shutter } = await openStage(name);
   stage.openMeadow();
@@ -205,7 +205,7 @@ async function listen({ stage, draw, to }) {
   return { flaps };
 }
 
-export async function recordFlights(name, { themes = THEMES, ids = FLIGHTS, dry = false, tell = () => {}, keep = save } = {}) {
+async function recordFlights(name, { themes = THEMES, ids = FLIGHTS, dry = false, tell = () => {}, keep = save } = {}) {
   tell('building the college');
   const { stage, shutter } = await openStage(name);
   await stage.openRear();
