@@ -798,9 +798,3 @@
   text-transform: uppercase;
   color: rgba(238, 242, 249, 0.72);
 }
-
-@media (max-width: 640px) {
-  .page-transition__tag {
-    display: none;
-  }
-}

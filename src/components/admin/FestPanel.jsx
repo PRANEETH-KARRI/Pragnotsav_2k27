@@ -14,7 +14,6 @@ export default function FestPanel({ content, updateContent }) {
       <div className="admin-grid admin-grid--2">
         <Field label="Fest name" value={meta.name} onChange={(v) => setMeta('name', v)} />
         <Field label="Tagline" value={meta.tagline} onChange={(v) => setMeta('tagline', v)} />
-        <Field label="Edition" value={meta.edition} onChange={(v) => setMeta('edition', v)} />
         <Field
           label="Dates text"
           value={meta.dates}

@@ -22,7 +22,7 @@ export function buildCalendarUrl(meta) {
     dates,
     ctz: 'Asia/Kolkata',
     location: `${meta.institution}, ${meta.location}`,
-    details: `${meta.name} ${meta.edition} organized by ${meta.organizer}. ${meta.inaugurationLabel}.`,
+    details: `${meta.name}, organized by ${meta.organizer}. ${meta.inaugurationLabel}.`,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

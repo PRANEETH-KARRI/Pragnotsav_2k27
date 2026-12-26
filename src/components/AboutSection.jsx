@@ -13,12 +13,11 @@ export default function AboutSection() {
       <div className="container">
         <div className="about-grid">
           <div className="about-legacy">
-            <span className="section-pill">Silver Jubilee legacy</span>
+            <span className="section-pill">About ANITS</span>
             <h2 className="section-header__title">
               25 years of engineering at ANITS
             </h2>
             <p className="about-desc">
-              Celebrating its Silver Jubilee milestone,{' '}
               <strong>{meta.institution}</strong> hosts{' '}
               <strong>{meta.name}</strong> from{' '}
               <strong>{meta.dates}</strong>. Orchestrated by {meta.organizer}{' '}

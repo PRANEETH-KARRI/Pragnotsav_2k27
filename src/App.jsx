@@ -127,8 +127,8 @@ export default function App() {
   }, [savedEvents]);
 
   useEffect(() => {
-    document.title = `${meta.name} | ${meta.edition} Techno-Cultural Fest`;
-  }, [meta.name, meta.edition]);
+    document.title = `${meta.name} | ANITS Techno-Cultural Fest`;
+  }, [meta.name]);
 
   // Disable right click on the site, but keep it inside admin text fields.
   useEffect(() => {

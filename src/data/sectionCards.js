@@ -5,13 +5,13 @@
 
 export const SECTION_CARDS = {
   top: {
-    kicker: 'Silver Jubilee edition',
+    kicker: 'Celebrating knowledge',
     title: 'Pragnotsav 2K27',
     meta: 'ANITS · January 7 to 8, 2027',
     watermark: '2K27',
   },
   departments: {
-    kicker: 'Silver Jubilee Showcase',
+    kicker: 'Choose your fest',
     title: 'Pragnotsav 2K27',
     meta: 'ANITS · Nine Wings, One Fest',
     watermark: '2K27',
@@ -35,7 +35,7 @@ export const SECTION_CARDS = {
     watermark: 'GALLERY',
   },
   about: {
-    kicker: 'Silver Jubilee legacy',
+    kicker: 'Our college',
     title: 'About ANITS',
     meta: '25 years of ANITS',
     watermark: '25',

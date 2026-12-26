@@ -18,8 +18,7 @@ export default function Footer({ home, onOpenFaq }) {
               Pragnotsav 2K27 is organized by the Student Council of{' '}
               <strong>{meta.institution}</strong>, uniting all{' '}
               {departments.length} engineering departments to deliver their
-              respective departmental fests under one Silver Jubilee
-              celebration.
+              respective departmental fests under one celebration.
             </p>
 
             <div className="council-facts">
@@ -31,9 +30,7 @@ export default function Footer({ home, onOpenFaq }) {
               </div>
               <div className="council-fact">
                 <Calendar size={17} />
-                <span>
-                  {meta.dates} ({meta.edition})
-                </span>
+                <span>{meta.dates}</span>
               </div>
             </div>
 

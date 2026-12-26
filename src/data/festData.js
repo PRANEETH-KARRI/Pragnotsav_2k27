@@ -3,7 +3,6 @@ import { announced, CURSORS_EVENTS, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVE
 export const FEST_META = {
   name: 'Pragnotsav 2K27',
   tagline: 'Celebrating Knowledge',
-  edition: 'Silver Jubilee Edition',
   institution: 'Anil Neerukonda Institute of Technology & Sciences (ANITS)',
   location: 'Sangivalasa, Visakhapatnam, Andhra Pradesh',
   dates: 'January 7 - 8, 2027',

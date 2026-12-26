@@ -1,6 +1,6 @@
 # Pragnotsav 2K27
 
-Website of the Silver Jubilee techno-cultural fest of ANITS, January 7 and 8, 2027. React 19, Vite 6, GSAP, Lenis, three.js and Supabase, on Vercel: https://pragnotsav-2k27.vercel.app/
+Website of the techno-cultural fest of ANITS, January 7 and 8, 2027. React 19, Vite 6, GSAP, Lenis, three.js and Supabase, on Vercel: https://pragnotsav-2k27.vercel.app/
 
 ## Commands
 

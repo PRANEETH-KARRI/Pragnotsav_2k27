@@ -146,6 +146,8 @@ function mergeContentSnapshot(base, saved) {
         // A card of a section that is gone from the site is left out
         if (base.sectionCards[id] && card && typeof card === 'object') {
           mergedCards[id] = { ...base.sectionCards[id], ...card };
+          // The fest no longer calls itself the Silver Jubilee edition
+          if (/silver jubilee/i.test(card.kicker)) mergedCards[id].kicker = base.sectionCards[id].kicker;
         }
       }
       merged.sectionCards = mergedCards;

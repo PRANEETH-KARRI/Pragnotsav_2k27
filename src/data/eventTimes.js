@@ -19,6 +19,9 @@ function timeToMinutes(text) {
   return part ? PARTS_OF_DAY[part] : 0;
 }
 
+// A day without a time goes below the times of that day
+const END_OF_DAY = 24 * 60 - 1;
+
 const midnight = (date) => new Date(`${date}T00:00`);
 
 export const onlyEarly = (ev) => ev.day === BEFORE_FEST;
@@ -37,7 +40,7 @@ export function earlyRounds(ev) {
         name: round.name || (single ? '' : `Round ${index + 1}`),
         venue: round.venue || '',
         when: [day, round.time].filter(Boolean).join(', '),
-        order: round.date ? midnight(round.date).getTime() / 60000 + timeToMinutes(round.time) : Number.MAX_SAFE_INTEGER,
+        order: round.date ? midnight(round.date).getTime() / 60000 + (round.time ? timeToMinutes(round.time) : END_OF_DAY) : Number.MAX_SAFE_INTEGER,
       };
     })
     .sort((a, b) => a.order - b.order);
@@ -76,8 +79,25 @@ export const festSlot = (ev) =>
 export function festTime(ev) {
   const time = ev.slot?.includes(',') ? ev.slot.split(',')[1].trim() : ev.slot;
   if (time) return { time, order: timeToMinutes(time) };
-  return { time: ev.day ? 'Time to be announced' : 'Day and time to be announced', order: 24 * 60 };
+  return { time: ev.day ? 'Time to be announced' : 'Day and time to be announced', order: END_OF_DAY };
 }
+
+/* The events by the first date of each one, those without a date below; the same moment goes A to Z */
+export function inDateOrder(events, labels) {
+  const first = (ev) => {
+    const [round] = earlyRounds(ev);
+    if (round && round.order < Number.MAX_SAFE_INTEGER) return [0, round.order];
+    const day = onlyEarly(ev) ? -1 : labels.findIndex((label) => ev.day?.includes(label));
+    return day < 0 ? [labels.length + 1, 0] : [day + 1, festTime(ev).order];
+  };
+  return events
+    .map((ev) => ({ ev, at: first(ev) }))
+    .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.ev.title.localeCompare(b.ev.title))
+    .map(({ ev }) => ev);
+}
+
+/* The events of one day of the fest, by their time on it */
+export const byFestTime = (a, b) => festTime(a).order - festTime(b).order || a.title.localeCompare(b.title);
 
 export const venueOf = (ev, dept) => ev.venue || dept.venue;
 

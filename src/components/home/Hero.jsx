@@ -30,8 +30,8 @@ export default function Hero({ introDone, living, birdSpot, onReplayIntro, onGre
             Organized by the <strong>{meta.organizer}</strong> of{' '}
             <strong>{meta.institution}</strong>. All{' '}
             {departments.length} engineering departments organize their
-            respective departmental fests under one Silver Jubilee
-            national symposium.
+            respective departmental fests under one national
+            symposium.
           </p>
 
           <div className="hero__cta-group hero-stagger">

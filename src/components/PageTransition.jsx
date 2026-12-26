@@ -138,7 +138,6 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
 
         <div className="page-transition__bar page-transition__bar--top">
           <span className="page-transition__brand">{meta.name}</span>
-          <span className="page-transition__tag">{meta.edition}</span>
         </div>
 
         <div className="page-transition__center">

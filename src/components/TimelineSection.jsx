@@ -132,7 +132,7 @@ export default function TimelineSection({
     days.forEach((day) => {
       day.entries.sort(
         (a, b) =>
-          a.sortMinutes - b.sortMinutes || a.time.localeCompare(b.time) || a.deptCode.localeCompare(b.deptCode)
+          a.sortMinutes - b.sortMinutes || a.time.localeCompare(b.time) || a.title.localeCompare(b.title)
       );
     });
 

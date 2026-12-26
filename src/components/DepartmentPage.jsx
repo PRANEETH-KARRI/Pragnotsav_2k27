@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
-import { BEFORE_FEST, NOT_FIXED, earlyRounds, festSlot, onlyEarly, prizePool, tabsOf } from '../data/eventTimes';
+import { BEFORE_FEST, NOT_FIXED, byFestTime, earlyRounds, festSlot, onlyEarly, prizePool, tabsOf } from '../data/eventTimes';
 import ContactDesk from './ContactDesk';
 import { hodPhoto } from '../data/collegePeople';
 import DeptLogoSlider from './DeptLogoSlider';
@@ -64,7 +64,10 @@ export default function DepartmentPage({
   const { scheduleDays } = content;
   // Only days that have an event of this department
   const dayLabels = scheduleDays.map((day) => day.label);
-  const onTab = (tab) => dept.events.filter((ev) => tabsOf(ev, dayLabels).includes(tab));
+  const onTab = (tab) => {
+    const list = dept.events.filter((ev) => tabsOf(ev, dayLabels).includes(tab));
+    return dayLabels.includes(tab) ? list.sort(byFestTime) : list;
+  };
   const dayFilters = ['All Days', ...[BEFORE_FEST, ...dayLabels, NOT_FIXED].filter((tab) => onTab(tab).length)];
   const hasDays = dayFilters.length > 2;
   const pageRef = useRef(null);
