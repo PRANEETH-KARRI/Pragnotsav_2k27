@@ -186,7 +186,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. J.V. BhanuTej', role: 'Faculty Co-ordinator' },
       { name: 'Prof. B. NagaRaju', role: 'Convener' },
     ],
-    fromPoster: 4,
+    fromPoster: 5,
     poster: {
       src: '/assets/posters/ignition.webp',
       width: 1476,

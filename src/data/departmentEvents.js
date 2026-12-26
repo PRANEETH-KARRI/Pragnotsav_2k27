@@ -392,6 +392,9 @@ export const INVENTUM_EVENTS = [
 const mech = (file, students, faculty, height = 360) => poster(`mech/${file}`, 640, height, students, faculty);
 const solo = (type, fee, more) => ({ type, fee, teamSize: 'Individual', ...more });
 const IIC_STUDENTS = 'P. Hari Krishna, J. Nithin Reddy, P. Uma Maheshwararao';
+// Where the codes on the banners lead: the page of the event, or the one form of the Robotics Club
+const ignitionPage = (id) => `https://www.ignition2k27.in/events/${id}`;
+const ROBOTICS_FORM = form('1FAIpQLSeT5k9PiTvTmRC8TOiznYaQOCoHGZtzNo-p-akrHieOp46xAw');
 export const IGNITION_EVENTS = [
   event('Telugu Ammayi, Telugu Abbayi', {
     type: NON_TECH,
@@ -523,6 +526,7 @@ export const IGNITION_EVENTS = [
     prize: 'Certificate of participation',
     format: 'Five entrepreneurs in a live panel discussion, with questions and networking. 300 seats, register by December 28, 2026',
     ...mech('unscripted', IIC_STUDENTS, 'R. Varaprasad', 453),
+    registerUrl: ignitionPage('unscripted'),
   })),
   event('The Barter Race', {
     type: 'Business',
@@ -538,6 +542,7 @@ export const IGNITION_EVENTS = [
       'The final item with the highest market value wins.',
     ],
     ...mech('the-barter-race', IIC_STUDENTS, 'R. Varaprasad', 453),
+    registerUrl: ignitionPage('the-barter-race'),
   }),
   early('BizQuest', '2027-01-05', '10:00 AM', solo('Business', 'INR 39', {
     venue: 'Mechanical Department',
@@ -549,6 +554,7 @@ export const IGNITION_EVENTS = [
       'The highest total over the three rounds wins.',
     ],
     ...mech('bizquest', IIC_STUDENTS, 'R. Varaprasad', 453),
+    registerUrl: ignitionPage('bizquest'),
   })),
   event('Robo FIFA', {
     type: TECH,
@@ -558,6 +564,7 @@ export const IGNITION_EVENTS = [
     format: 'Football between robots',
     rules: ['Each team plays with one robot and one operator.', 'Report 15 minutes before the match.', 'The most goals win.'],
     ...mech('robo-fifa', 'P. Vinay, R. Varun', 'Dr. M. Raja Roy'),
+    registerUrl: ROBOTICS_FORM,
   }),
   event('Line Follower', {
     type: TECH,
@@ -566,11 +573,13 @@ export const IGNITION_EVENTS = [
     fee: 'INR 300 per team',
     rules: ['The robot runs on its own, without manual control.', 'The fastest accurate run wins.'],
     ...mech('line-follower', 'P. Vinay, Ahad Khan', 'Dr. S. Phani Kumar'),
+    registerUrl: ROBOTICS_FORM,
   }),
   event('Robo Race', solo(TECH, 'INR 300', {
     day: BOTH,
     rules: ['One robot and one operator.', 'Touching the robot by hand costs time.', 'The fastest run on the track wins.'],
     ...mech('robo-race', 'P. Harish, R. Varun', 'Dr. K. Satyanarayana'),
+    registerUrl: ROBOTICS_FORM,
   })),
   event('Pick and Place', {
     type: TECH,
@@ -579,10 +588,12 @@ export const IGNITION_EVENTS = [
     format: 'Move blocks with a robotic arm in the time given',
     rules: ['One operator controls the arm.', 'A block dropped outside its zone costs points.'],
     ...mech('pick-and-place', 'K. Sai Harshith, O. Anu Sri', 'Dr. Srinivasa Rao Mallipudi'),
+    registerUrl: ROBOTICS_FORM,
   }),
   early('CAD Workshop', '2027-01-05', '', solo(TECH, 'INR 200', {
     format: '2D sketching and 3D modelling. No CAD experience is needed',
     ...mech('cad-workshop', 'N. Lakshminath, Mohit', 'Dr. J. V. Bhanu Tej'),
+    registerUrl: ROBOTICS_FORM,
   })),
   early('Design Challenge', '2027-01-05', '', {
     type: TECH,
@@ -595,6 +606,7 @@ export const IGNITION_EVENTS = [
       'The decision of the judges and coordinators is final.',
     ],
     ...mech('design-challenge', 'P. Vinay, Ahad Khan', 'Dr. V. Bindu Neeharika'),
+    registerUrl: ROBOTICS_FORM,
   }),
   early('Technical Quiz', '2027-01-05', '', solo(TECH, 'INR 50', {
     prize: 'Certificate',
