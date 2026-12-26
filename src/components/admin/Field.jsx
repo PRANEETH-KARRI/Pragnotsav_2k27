@@ -1,4 +1,4 @@
-export default function Field({ label, value, onChange, multiline = false, rows = 3, hint, type = 'text', max }) {
+export default function Field({ label, value, onChange, onBlur, multiline = false, rows = 3, hint, type = 'text', max }) {
   return (
     <label className="admin-field">
       <span className="admin-field__label">{label}</span>
@@ -14,6 +14,7 @@ export default function Field({ label, value, onChange, multiline = false, rows 
           max={max}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
         />
       )}
       {hint && <span className="admin-field__hint">{hint}</span>}

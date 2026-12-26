@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image as ImageIcon, Plus, Trash2, Upload } from 'lucide-react';
+import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
+import AddButton from './AddButton';
 import Field from './Field';
 import { readCompressedImage } from './readCompressedImage';
 
@@ -67,7 +68,7 @@ export default function PhotosPanel({ content, updateContent }) {
   }
 
   function removePhoto(index) {
-    if (!window.confirm('Remove this photo from gallery?')) return;
+    if (!window.confirm('Remove this photo from the gallery?')) return;
     setActivePhotos((prev) => prev.filter((_, i) => i !== index));
   }
 
@@ -109,14 +110,7 @@ export default function PhotosPanel({ content, updateContent }) {
               onChange={handleFilesSelected}
             />
           </label>
-          <button
-            type="button"
-            className="btn btn--outline btn--sm"
-            onClick={addBlankPhoto}
-          >
-            <Plus size={14} />
-            <span>Add photo URL</span>
-          </button>
+          <AddButton label="Add photo URL" onAdd={addBlankPhoto} />
         </div>
       </div>
 
@@ -164,12 +158,14 @@ export default function PhotosPanel({ content, updateContent }) {
                 value={photo.caption}
                 onChange={(v) => updatePhoto(index, { caption: v })}
               />
-              <Field
-                label="Image URL or path"
-                value={photo.src}
-                onChange={(v) => updatePhoto(index, { src: v })}
-                hint="Supports https://..., /gallery/..., or uploaded image data"
-              />
+              {!String(photo.src || '').startsWith('data:') && (
+                <Field
+                  label="Image URL or path"
+                  value={photo.src}
+                  onChange={(v) => updatePhoto(index, { src: v })}
+                  hint="An address with https://, or a path like /gallery/fest/photo.webp"
+                />
+              )}
             </div>
           ))}
         </div>

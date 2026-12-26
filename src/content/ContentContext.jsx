@@ -25,6 +25,7 @@ import {
   isSupabaseConfigured,
   saveSiteContent,
 } from '../lib/supabaseClient';
+import { finishedOnly } from './finished';
 
 const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
 
@@ -286,6 +287,7 @@ export function ContentProvider({ children }) {
 
   const updateContent = useCallback((key, value) => {
     pendingPushRef.current = true;
+    if (isSupabaseConfigured) setSyncStatus('syncing');
     setContent((prev) => ({
       ...prev,
       [key]: typeof value === 'function' ? value(prev[key]) : value,
@@ -299,12 +301,15 @@ export function ContentProvider({ children }) {
       // Ignore storage restrictions
     }
     pendingPushRef.current = true;
+    if (isSupabaseConfigured) setSyncStatus('syncing');
     setContent(startingContent());
   }, []);
 
+  const finished = useMemo(() => finishedOnly(content), [content]);
   const value = useMemo(
     () => ({
-      content,
+      content: finished, // what the website shows
+      draft: content, // what Sys Admin edits
       updateContent,
       resetContent,
       syncStatus,
@@ -313,7 +318,7 @@ export function ContentProvider({ children }) {
       remoteNeedsSeed,
       remoteReady,
     }),
-    [content, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady]
+    [content, finished, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

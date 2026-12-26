@@ -19,7 +19,6 @@ export default function BannersPanel({ content, updateContent }) {
 
   return (
     <div className="admin-panel">
-      <h2 className="admin-section-title">Section banners</h2>
       <p className="admin-note">
         Full-screen cards shown when a visitor jumps from a department page back to a home
         section. Home and Schedule always show the fest dates as their small line.

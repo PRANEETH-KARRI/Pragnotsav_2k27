@@ -140,6 +140,22 @@ export async function fetchSiteControl() {
   return data?.siteControl ?? null;
 }
 
+/* One more view of the website today. The database only keeps the number of each day */
+export async function countView() {
+  if (supabase) await supabase.rpc('count_view');
+}
+
+/* The views of each day, newest first; the database gives them to the Sys Admin only */
+export async function fetchViews() {
+  if (!supabase) return { status: 'error', days: [], error: 'Supabase is not configured.' };
+  const { data, error } = await supabase
+    .from('site_views')
+    .select('day, views')
+    .order('day', { ascending: false });
+  if (error) return { status: isMissingTableError(error) ? 'setup-needed' : 'error', days: [], error: error.message };
+  return { status: 'ok', days: data, error: null };
+}
+
 /**
  * Save fest content snapshot to Supabase `fest_content` table.
  */

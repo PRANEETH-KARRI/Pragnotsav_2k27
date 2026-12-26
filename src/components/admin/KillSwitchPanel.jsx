@@ -2,12 +2,12 @@ import { useState } from 'react';
 import {
   ExternalLink,
   Image as ImageIcon,
-  Plus,
   Power,
   PowerOff,
   Trash2,
   Upload,
 } from 'lucide-react';
+import AddButton from './AddButton';
 import Field from './Field';
 import { readCompressedImage } from './readCompressedImage';
 
@@ -123,10 +123,7 @@ export default function KillSwitchPanel({ content, updateContent }) {
             <span>{uploading ? 'Processing…' : 'Upload image(s)'}</span>
             <input type="file" accept="image/*" multiple hidden onChange={handleFilesSelected} />
           </label>
-          <button type="button" className="btn btn--outline btn--sm" onClick={addImageUrl}>
-            <Plus size={14} />
-            <span>Add image URL</span>
-          </button>
+          <AddButton label="Add image URL" onAdd={addImageUrl} />
         </div>
       </div>
 

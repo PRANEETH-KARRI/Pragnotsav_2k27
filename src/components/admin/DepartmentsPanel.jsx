@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
 import { BEFORE_FEST, dayBefore, eventsAndPrizes } from '../../data/eventTimes';
+import AddButton from './AddButton';
+import CardHead from './CardHead';
 import DeptSwitch from './DeptSwitch';
 import Field from './Field';
 
@@ -11,27 +12,12 @@ function PeopleEditor({ title, list = [], role, onChange }) {
     <>
       <div className="admin-events-head">
         <h2 className="admin-section-title">{title}</h2>
-        <button type="button" className="btn btn--outline btn--sm" onClick={() => onChange([...list, { name: '', role }])}>
-          <Plus size={14} />
-          <span>Add person</span>
-        </button>
+        <AddButton label="Add person" onAdd={() => onChange([...list, { name: '', role }])} />
       </div>
       <div className="admin-list">
         {list.map((person, index) => (
           <div key={index} className="admin-subcard">
-            <div className="admin-card__head">
-              <strong>Person {index + 1}</strong>
-              <button
-                type="button"
-                className="admin-icon-btn"
-                aria-label={`Remove ${person.name || 'this person'}`}
-                onClick={() => {
-                  if (window.confirm('Remove this person?')) onChange(list.filter((_, i) => i !== index));
-                }}
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
+            <CardHead title={`Person ${index + 1}`} name={person.name || ''} onRemove={() => onChange(list.filter((_, i) => i !== index))} />
             <div className="admin-grid admin-grid--2">
               <Field label="Name" value={person.name} onChange={(v) => setPerson(index, { name: v })} />
               <Field label="Role" value={person.role} onChange={(v) => setPerson(index, { role: v })} />
@@ -50,32 +36,16 @@ function RoundsEditor({ list = [], lastDay, onChange }) {
     <>
       <div className="admin-events-head">
         <span className="admin-field__label">Rounds before the fest</span>
-        <button
-          type="button"
-          className="btn btn--outline btn--sm"
-          onClick={() => onChange([...list, { name: `Round ${list.length + 1}`, date: '', time: '', venue: '' }])}
-        >
-          <Plus size={14} />
-          <span>Add round</span>
-        </button>
+        <AddButton
+          label="Add round"
+          onAdd={() => onChange([...list, { name: `Round ${list.length + 1}`, date: '', time: '', venue: '' }])}
+        />
       </div>
       {list.length > 0 && (
         <div className="admin-list">
           {list.map((round, index) => (
             <div key={index} className="admin-subcard">
-              <div className="admin-card__head">
-                <strong>{round.name || `Round ${index + 1}`}</strong>
-                <button
-                  type="button"
-                  className="admin-icon-btn"
-                  aria-label={`Remove ${round.name || `round ${index + 1}`}`}
-                  onClick={() => {
-                    if (window.confirm('Remove this round?')) onChange(list.filter((_, i) => i !== index));
-                  }}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+              <CardHead title={round.name || `Round ${index + 1}`} onRemove={() => onChange(list.filter((_, i) => i !== index))} />
               <div className="admin-grid admin-grid--2">
                 <Field label="Round name" value={round.name} onChange={(v) => setRound(index, { name: v })} />
                 <Field label="Date" type="date" max={lastDay} value={round.date} onChange={(v) => setRound(index, { date: v })} />
@@ -112,23 +82,20 @@ export default function DepartmentsPanel({ content, updateContent }) {
       events: item.events.map((ev, i) => (i === index ? { ...ev, ...patch } : ev)),
     }));
 
-  // Saved edits are live at once, so a new event starts empty and not with made-up details
   const addEvent = () =>
     updateDept((item) => ({
       ...item,
       events: [
         ...item.events,
-        { title: 'New event', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], registerUrl: '' },
+        { title: '', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], registerUrl: '' },
       ],
     }));
 
-  const removeEvent = (index) => {
-    if (!window.confirm('Remove this event?')) return;
+  const removeEvent = (index) =>
     updateDept((item) => ({
       ...item,
       events: item.events.filter((_, i) => i !== index),
     }));
-  };
 
   if (!dept) return <p className="admin-empty">No departments found.</p>;
 
@@ -173,26 +140,13 @@ export default function DepartmentsPanel({ content, updateContent }) {
 
       <div className="admin-events-head">
         <h2 className="admin-section-title">{eventsAndPrizes(dept)}</h2>
-        <button type="button" className="btn btn--outline btn--sm" onClick={addEvent}>
-          <Plus size={14} />
-          <span>Add event</span>
-        </button>
+        <AddButton label="Add event" onAdd={addEvent} />
       </div>
 
       <div className="admin-list">
         {dept.events.map((ev, index) => (
           <div key={`${dept.id}-${index}`} className="admin-card">
-            <div className="admin-card__head">
-              <strong>Event {index + 1}</strong>
-              <button
-                type="button"
-                className="admin-icon-btn"
-                aria-label={`Remove ${ev.title}`}
-                onClick={() => removeEvent(index)}
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
+            <CardHead title={`Event ${index + 1}`} name={ev.title} onRemove={() => removeEvent(index)} />
             <div className="admin-grid admin-grid--3">
               <Field label="Title" value={ev.title} onChange={(v) => setEvent(index, { title: v })} />
               <Field label="Type" value={ev.type} onChange={(v) => setEvent(index, { type: v })} />
@@ -228,11 +182,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
             <Field
               label="Rules (one per line)"
               value={(ev.rules || []).join('\n')}
-              onChange={(v) =>
-                setEvent(index, {
-                  rules: v.split('\n').map((line) => line.trim()).filter(Boolean),
-                })
-              }
+              onChange={(v) => setEvent(index, { rules: v.split('\n') })}
               multiline
               rows={3}
             />

@@ -27,7 +27,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 | `src/campus` | The 3D college: `places`, `statues`, `bird`, `scene` (light, grass, surfaces), `kit` (shared pieces), `film` (player and sound) |
 | `src/tools` | The film recorder and the campus viewer, not part of the site |
 | `public/assets/film` | The recorded films |
-| `supabase/schema.sql` | The table and its access rules |
+| `supabase/schema.sql` | The tables and their access rules; run it again in Supabase after a change |
 | `docs/campus.md` | How the college and the films were made |
 
 `/record.html` and `/model.html` open the recorder and the viewer on the dev server.
@@ -35,6 +35,10 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 ## Sys Admin
 
 At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch blanks the public site. The kill switch hides the page in the browser; it does not keep the content secret.
+
+What is typed there is saved and live at once. An entry without a name is not shown on the website yet (`src/content/finished.js`).
+
+Website views counts one view for each tab the live website is opened in. The database keeps one number for each day, and nothing about the visitors. Only Sys Admin can read it.
 
 ## Events and rounds
 

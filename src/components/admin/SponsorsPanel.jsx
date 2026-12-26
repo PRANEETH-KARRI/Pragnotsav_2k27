@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import AddButton from './AddButton';
+import CardHead from './CardHead';
 import DeptSwitch from './DeptSwitch';
 import Field from './Field';
 
@@ -25,17 +26,14 @@ export default function SponsorsPanel({ content, updateContent }) {
       ...prev,
       {
         id: `sponsor-${Date.now()}`,
-        name: 'New partner',
-        code: 'NP',
+        name: '',
+        code: '',
         tier: 'Associate Partner',
-        role: 'Describe the partnership.',
-        accent: '#22D3EE',
+        role: '',
+        accent: dept.accent,
       },
     ]);
-  const removeItem = (index) => {
-    if (!window.confirm('Remove this sponsor?')) return;
-    setSponsors((prev) => prev.filter((_, i) => i !== index));
-  };
+  const removeItem = (index) => setSponsors((prev) => prev.filter((_, i) => i !== index));
 
   if (!dept) return <p className="admin-empty">No departments found.</p>;
 
@@ -44,32 +42,19 @@ export default function SponsorsPanel({ content, updateContent }) {
       <DeptSwitch departments={departments} selectedId={dept.id} onSelect={setSelectedId} />
       <p className="admin-note">
         Add confirmed partners only. They are shown on the page of this department. While
-        the list is empty, its page says that they will be announced.
+        the list is empty, its page says that they are to be announced.
       </p>
       <div className="admin-events-head">
         <h2 className="admin-section-title">Sponsors of {dept.festName}</h2>
-        <button type="button" className="btn btn--outline btn--sm" onClick={addItem}>
-          <Plus size={14} />
-          <span>Add sponsor</span>
-        </button>
+        <AddButton label="Add sponsor" onAdd={addItem} />
       </div>
       <div className="admin-list">
         {dept.sponsors.map((sponsor, index) => (
           <div key={sponsor.id || index} className="admin-card">
-            <div className="admin-card__head">
-              <strong>{sponsor.name}</strong>
-              <button
-                type="button"
-                className="admin-icon-btn"
-                aria-label={`Remove ${sponsor.name}`}
-                onClick={() => removeItem(index)}
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
+            <CardHead title={`Sponsor ${index + 1}`} name={sponsor.name} onRemove={() => removeItem(index)} />
             <div className="admin-grid admin-grid--3">
               <Field label="Name" value={sponsor.name} onChange={(v) => setItem(index, { name: v })} />
-              <Field label="Code" value={sponsor.code} onChange={(v) => setItem(index, { code: v })} />
+              <Field label="Code" value={sponsor.code} onChange={(v) => setItem(index, { code: v })} hint="Two or three letters for its badge" />
               <label className="admin-field">
                 <span className="admin-field__label">Tier</span>
                 <select value={sponsor.tier} onChange={(e) => setItem(index, { tier: e.target.value })}>
@@ -80,9 +65,9 @@ export default function SponsorsPanel({ content, updateContent }) {
                   ))}
                 </select>
               </label>
-              <Field label="Accent color" value={sponsor.accent} onChange={(v) => setItem(index, { accent: v })} />
+              <Field label="Accent color" value={sponsor.accent} onChange={(v) => setItem(index, { accent: v })} hint="Hex color, for example #22D3EE" />
             </div>
-            <Field label="Role" value={sponsor.role} onChange={(v) => setItem(index, { role: v })} multiline rows={2} />
+            <Field label="About the sponsor" value={sponsor.role} onChange={(v) => setItem(index, { role: v })} multiline rows={2} />
           </div>
         ))}
       </div>

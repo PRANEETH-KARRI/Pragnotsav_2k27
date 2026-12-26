@@ -12,12 +12,14 @@ import RulesPanel from './RulesPanel';
 import SchedulePanel from './SchedulePanel';
 import SponsorsPanel from './SponsorsPanel';
 import SysAdminLogin from './SysAdminLogin';
+import ViewsPanel from './ViewsPanel';
 import '../../styles/admin.css';
 
 const NAV_GROUPS = [
   {
     label: 'Site',
     items: [
+      { id: 'views', label: 'Website views', desc: 'How often the website is opened.' },
       { id: 'kill', label: 'Kill switch', desc: 'Take the public website offline, or bring it back.' },
     ],
   },
@@ -25,7 +27,7 @@ const NAV_GROUPS = [
     label: 'Fest',
     items: [
       { id: 'fest', label: 'Fest details', desc: 'Name, dates, venue, contact, social links and home page stats.' },
-      { id: 'schedule', label: 'Schedule', desc: 'The day-by-day timeline of the fest.' },
+      { id: 'schedule', label: 'Schedule', desc: 'The ceremonies and sessions on each day, and before the fest.' },
     ],
   },
   {
@@ -44,7 +46,7 @@ const NAV_GROUPS = [
   {
     label: 'Information',
     items: [
-      { id: 'faq', label: 'FAQ and legacy', desc: 'Questions and answers, and the Silver Jubilee stats.' },
+      { id: 'faq', label: 'FAQ', desc: 'The questions and answers of the FAQ page.' },
       { id: 'rules', label: 'Rules and guide', desc: 'Participation steps and the general rules.' },
     ],
   },
@@ -62,7 +64,7 @@ const NAV_ITEMS = NAV_GROUPS.flatMap((group) =>
 
 export default function SysAdminPage({ onExit }) {
   const {
-    content,
+    draft: content,
     updateContent,
     resetContent,
     syncStatus,
@@ -72,8 +74,8 @@ export default function SysAdminPage({ onExit }) {
   } = useContent();
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [tab, setTab] = useState('kill');
-  const [savedFlash, setSavedFlash] = useState(false);
+  const [tab, setTab] = useState('views');
+  const navRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -101,6 +103,14 @@ export default function SysAdminPage({ onExit }) {
     syncNow();
   }, [user, remoteNeedsSeed, syncStatus, syncNow]);
 
+  // Another section starts at its top, and on a phone its name comes into view in the row of sections
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const nav = navRef.current;
+    const item = nav?.querySelector('.is-active');
+    if (item) nav.scrollLeft = item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2;
+  }, [tab]);
+
   if (checkingSession) {
     return (
       <main className="admin-login">
@@ -122,15 +132,8 @@ export default function SysAdminPage({ onExit }) {
   }
 
   function handleReset() {
-    if (!window.confirm('Reset all content to the default fest configuration?')) return;
+    if (!window.confirm('Reset everything on the live website? All changes made here are lost, with the photos and sponsors you added. This cannot be undone.')) return;
     resetContent();
-    setSavedFlash(true);
-    window.setTimeout(() => setSavedFlash(false), 2000);
-  }
-
-  function flashSaved() {
-    setSavedFlash(true);
-    window.setTimeout(() => setSavedFlash(false), 1400);
   }
 
   const statusLabel = {
@@ -153,7 +156,7 @@ export default function SysAdminPage({ onExit }) {
   const activeItem = NAV_ITEMS.find((item) => item.id === tab) || NAV_ITEMS[0];
 
   return (
-    <div className="admin-page">
+    <div className="admin-page" data-lenis-prevent>
       <header className="admin-header">
         <div className="admin-header__inner">
           <div className="admin-header__brand">
@@ -163,9 +166,9 @@ export default function SysAdminPage({ onExit }) {
           <div className="admin-header__actions">
             <span className={`admin-status admin-status--${statusTone}`} title={syncError || statusLabel}>
               <span className="admin-status__dot" aria-hidden="true" />
-              {savedFlash && statusTone !== 'busy' ? 'Saved' : statusLabel}
+              {statusLabel}
             </span>
-            <button type="button" className="btn btn--outline btn--sm" onClick={syncNow} title="Push everything to Supabase now">
+            <button type="button" className="btn btn--outline btn--sm" onClick={syncNow} title="Save everything to the website now">
               <Cloud size={15} />
               <span className="admin-hide-sm">Sync now</span>
             </button>
@@ -194,7 +197,7 @@ export default function SysAdminPage({ onExit }) {
       )}
 
       <div className="admin-layout">
-        <nav className="admin-nav" aria-label="Sys Admin sections">
+        <nav ref={navRef} className="admin-nav" aria-label="Sys Admin sections">
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="admin-nav__group">
               <span className="admin-nav__label">{group.label}</span>
@@ -237,7 +240,8 @@ export default function SysAdminPage({ onExit }) {
             <p className="admin-error">Supabase: {syncError}</p>
           )}
 
-          <div onInput={flashSaved} onChange={flashSaved}>
+          <div>
+            {tab === 'views' && <ViewsPanel />}
             {tab === 'kill' && <KillSwitchPanel content={content} updateContent={updateContent} />}
             {tab === 'fest' && <FestPanel content={content} updateContent={updateContent} />}
             {tab === 'departments' && (

@@ -8,6 +8,7 @@ import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
 import { eventsAndPrizes } from './data/eventTimes';
 import { createCampusSound, whenSoundIsAllowed } from './campus/film/campusSound';
+import { countView } from './lib/supabaseClient';
 import AboutSection from './components/AboutSection';
 import CampusStage from './components/CampusStage';
 import Footer from './components/Footer';
@@ -56,6 +57,7 @@ const getSidePage = () => window.location.hash.match(/^#\/(gallery|map|faq|plann
 
 const INTRO_SEEN_KEY = 'pragnotsav_2k27_intro_seen_v2';
 const SAVED_EVENTS_KEY = 'pragnotsav_2k27_saved_events';
+const VIEW_KEY = 'pragnotsav_2k27_view_counted';
 const SOUND_KEY = 'pragnotsav_2k27_sound'; // 'off' once the visitor turned it off, for this visit
 
 function loadSavedEvents() {
@@ -196,9 +198,20 @@ export default function App() {
       // Ignore storage restrictions
     }
   };
-  const soundFits = siteVisible && !isSysAdmin;
+  const siteOpen = siteVisible && !isSysAdmin;
+  // One view for each tab the website is opened in, on the real website only
   useEffect(() => {
-    if (!soundFits) return undefined;
+    if (!siteOpen || !import.meta.env.PROD) return;
+    try {
+      if (window.sessionStorage.getItem(VIEW_KEY)) return;
+      window.sessionStorage.setItem(VIEW_KEY, 'yes');
+    } catch {
+      return; // without it every reload would count
+    }
+    countView();
+  }, [siteOpen]);
+  useEffect(() => {
+    if (!siteOpen) return undefined;
     let wanted = !navigator.connection?.saveData;
     try {
       wanted &&= window.sessionStorage.getItem(SOUND_KEY) !== 'off';
@@ -211,7 +224,7 @@ export default function App() {
       stopWaiting();
       turnSoundOff();
     };
-  }, [soundFits, turnSoundOn, turnSoundOff]);
+  }, [siteOpen, turnSoundOn, turnSoundOff]);
   useEffect(
     () => () => {
       soundRef.current?.dispose();
