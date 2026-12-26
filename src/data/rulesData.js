@@ -8,19 +8,19 @@
 export const PARTICIPATION_STEPS = [
   {
     title: 'Pick your events',
-    text: 'Browse the 9 department fests and save events to My Planner so time slots do not clash.',
+    text: 'Browse the department fests and save your events to My Fest Planner, so that their times do not clash.',
   },
   {
     title: 'Register',
-    text: "Press Register on the page of the fest or beside its event, or write to its desk.",
+    text: 'Press Register on the page of the fest or beside the event. Where there is no button yet, registration is to be announced.',
   },
   {
-    title: 'Collect your badge',
-    text: 'Show your college ID at the registration desk on Day 01 to collect your participant badge.',
+    title: 'Check the day',
+    text: 'Many events are held before the two days of the fest. The schedule shows the day of yours.',
   },
   {
     title: 'Report early',
-    text: 'Reach the venue at least 30 minutes before your slot with your badge and ID.',
+    text: 'Reach the venue at least 30 minutes before your event with your college ID and your registration details.',
   },
 ];
 
@@ -34,8 +34,9 @@ export const GENERAL_RULES = [
     icon: 'ticket',
     rules: [
       'Carry a valid college ID card at all times on campus.',
-      'Your participant badge is required to enter competition venues.',
-      'On-spot registration depends on seat availability for each event.',
+      'The entry fee is shown beside the event. Some fests have a pass for several events.',
+      'Keep the confirmation of your registration and your pass, if the fest has one.',
+      'On-spot registration, where a fest allows it, depends on the seats left.',
     ],
   },
   {
@@ -45,7 +46,9 @@ export const GENERAL_RULES = [
     rules: [
       'Teams must match the team size listed for the event.',
       'A participant cannot be in two teams for the same event.',
+      'Some events have rounds before the fest. Those who qualify go on to the next round.',
       'Late teams may be disqualified at the coordinators’ discretion.',
+      'Phones, the internet and AI tools may be used only as the rules of the event allow.',
       'Copied or pre-built work, unless the event allows it, leads to disqualification.',
       'Judges’ and coordinators’ decisions are final.',
     ],
@@ -66,8 +69,9 @@ export const GENERAL_RULES = [
     title: 'Certificates & Prizes',
     icon: 'award',
     rules: [
-      'Every participant who attends gets a participation certificate.',
-      'Winners are announced at the Day 02 valedictory ceremony.',
+      'Certificates are issued by the department that holds the event.',
+      'The prize of an event is shown beside it where it is fixed.',
+      'Winners are announced by the department that holds the event.',
       'Prize money is paid as per the organising committee’s process.',
     ],
   },

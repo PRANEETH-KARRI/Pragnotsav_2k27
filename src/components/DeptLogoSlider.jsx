@@ -6,7 +6,6 @@ const SLIDE_MS = 3600;
 
 /* Department logo, then ANITS, then the Student Council, sliding in turn or by a swipe. */
 export default function DeptLogoSlider({ dept }) {
-  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   const slides = [
@@ -15,17 +14,17 @@ export default function DeptLogoSlider({ dept }) {
     { id: 'council', label: 'ANITS Student Council', src: '/assets/student-council-holo.webp' },
   ];
 
-  const { trackRef, swiping, area } = useSwipe(index, slides.length, setIndex);
+  const { index, turn, setTurn, goTo, trackRef, trackStyle, slideStyle, swiping, area } = useSwipe(slides.length);
   const waits = paused || swiping;
 
   // Every department opens on its own logo
-  useEffect(() => setIndex(0), [dept.id]);
+  useEffect(() => setTurn(0), [dept.id, setTurn]);
 
   useEffect(() => {
     if (waits || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % slides.length), SLIDE_MS);
+    const timer = setTimeout(() => setTurn(turn + 1), SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [index, waits, slides.length, dept.id]);
+  }, [turn, setTurn, waits]);
 
   return (
     <div
@@ -35,9 +34,9 @@ export default function DeptLogoSlider({ dept }) {
       {...area}
     >
       <div className="logo-slider__view">
-        <div ref={trackRef} className="logo-slider__track" style={{ transform: `translateX(-${index * 100}%)` }}>
+        <div ref={trackRef} className="logo-slider__track" style={trackStyle}>
           {slides.map((slide, i) => (
-            <div key={slide.id} className="logo-slider__slide" aria-hidden={i !== index}>
+            <div key={slide.id} className="logo-slider__slide" style={slideStyle(i)} aria-hidden={i !== index}>
               {slide.src ? (
                 <img className="logo-slider__mark" src={slide.src} alt={slide.label} decoding="async" />
               ) : (
@@ -58,7 +57,7 @@ export default function DeptLogoSlider({ dept }) {
             className={i === index ? 'is-active' : ''}
             aria-label={`Show ${slide.label}`}
             aria-pressed={i === index}
-            onClick={() => setIndex(i)}
+            onClick={() => goTo(i)}
           />
         ))}
       </div>

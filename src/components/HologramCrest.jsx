@@ -13,7 +13,6 @@ export default function HologramCrest({ resolvedTheme }) {
   const { content } = useContent();
   const { departments } = content;
   const cardRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
   const [paused, setPaused] = useState(false);
@@ -53,19 +52,17 @@ export default function HologramCrest({ resolvedTheme }) {
       })),
   ], [departments, resolvedTheme]);
 
-  const currentIndex = Math.min(activeIndex, slides.length - 1);
+  const { index: currentIndex, turn, setTurn, goTo, trackRef, trackStyle, slideStyle, swiping, area } = useSwipe(slides.length);
   const currentSlide = slides[currentIndex];
-  const { trackRef, swiping, area } = useSwipe(currentIndex, slides.length, setActiveIndex);
+  const isNear = (idx) => [0, 1, slides.length - 1].includes(Math.abs(idx - currentIndex));
   const waits = paused || swiping;
 
   useEffect(() => {
     if (waits || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, SLIDE_DURATION_MS);
-    return () => clearInterval(timer);
+    const timer = setTimeout(() => setTurn(turn + 1), SLIDE_DURATION_MS);
+    return () => clearTimeout(timer);
     // Restart the count whenever a logo is picked by hand
-  }, [slides.length, waits, activeIndex]);
+  }, [turn, setTurn, waits]);
 
   function onPointerMove(e) {
     const el = cardRef.current;
@@ -123,13 +120,13 @@ export default function HologramCrest({ resolvedTheme }) {
           <div
             ref={trackRef}
             className="holo-slider-track"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+            style={trackStyle}
           >
             {slides.map((slide, idx) => (
               <div
                 key={slide.id}
                 className="holo-slide"
-                style={{ '--holo-accent': slide.accentColor }}
+                style={{ '--holo-accent': slide.accentColor, ...slideStyle(idx) }}
                 aria-hidden={idx !== currentIndex}
               >
                 <div className="holo-card__stage">
@@ -139,7 +136,7 @@ export default function HologramCrest({ resolvedTheme }) {
                       alt={slide.alt}
                       width={slide.width}
                       height={slide.height}
-                      loading={idx <= currentIndex + 1 ? 'eager' : 'lazy'}
+                      loading={isNear(idx) ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   </div>
@@ -164,12 +161,12 @@ export default function HologramCrest({ resolvedTheme }) {
               style={{ '--holo-accent': slide.accentColor }}
               aria-label={`Show ${slide.title}`}
               aria-pressed={idx === currentIndex}
-              onClick={() => setActiveIndex(idx)}
+              onClick={() => goTo(idx)}
             />
           ))}
         </div>
 
-        {!waits && <div key={currentIndex} className="holo-progress" aria-hidden="true" />}
+        {!waits && <div key={turn} className="holo-progress" aria-hidden="true" />}
       </div>
     </aside>
   );

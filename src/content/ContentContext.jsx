@@ -39,15 +39,19 @@ const PUBLISHED = [
   'registerUrl',
   'registerNote',
   'websiteUrl',
+  'websiteName',
   'fromPoster',
 ];
 
 // Texts that do not match the programme any more: a saved copy that has one gets the new text
-const OLD_TEXTS = [
-  'INR 6,00,000+',
-  '"Competitions"',
-];
-const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title' };
+const OLD_TEXTS = {
+  homeStats: ['INR 6,00,000+', '"Competitions"'],
+  faqs: ['INR 6,00,000+', 'Use the My Planner tool'],
+  participationSteps: ['Browse the 9 department fests', 'or write to its desk.', 'your participant badge', 'with your badge and ID'],
+  generalRules: ['Your participant badge is required', 'Late teams may be disqualified at the coordinators’ discretion.","Copied', 'Every participant who attends gets'],
+};
+const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title', generalRules: 'id' };
+const NEW_TITLES = { 'Collect your badge': 'Check the day' };
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>
@@ -65,7 +69,6 @@ function startingContent() {
         // Added in Sys Admin once they are confirmed
         sponsors: [],
         hod: { ...dept.hod },
-        facultyMembers: dept.facultyMembers.map((member) => ({ ...member })),
         facultyCoordinators: (dept.facultyCoordinators || []).map((person) => ({ ...person })),
         studentCoordinators: (dept.studentCoordinators || []).map((person) => ({ ...person })),
         events: dept.events.map((ev) => ({
@@ -155,7 +158,8 @@ function mergeContentSnapshot(base, saved) {
       merged[key] = by
         ? saved[key].map((item) => {
             const text = JSON.stringify(item);
-            return (OLD_TEXTS.some((old) => text.includes(old)) && base[key].find((now) => now[by] === item[by])) || item;
+            const name = NEW_TITLES[item[by]] || item[by];
+            return (OLD_TEXTS[key].some((old) => text.includes(old)) && base[key].find((now) => now[by] === name)) || item;
           })
         : saved[key];
     }

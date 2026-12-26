@@ -17,6 +17,7 @@ import {
 import { useContent } from '../content/ContentContext';
 import { BEFORE_FEST, NOT_FIXED, earlyRounds, festSlot, onlyEarly, prizePool, tabsOf } from '../data/eventTimes';
 import ContactDesk from './ContactDesk';
+import { hodPhoto } from '../data/collegePeople';
 import DeptLogoSlider from './DeptLogoSlider';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
@@ -204,7 +205,7 @@ export default function DepartmentPage({
                   )}
                   {dept.websiteUrl && (
                     <a href={dept.websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn--outline">
-                      <span>{dept.festName} website</span>
+                      <span>{dept.websiteName || dept.festName} website</span>
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   )}
@@ -215,7 +216,7 @@ export default function DepartmentPage({
         </section>
       )}
 
-      {/* Verified ANITS Department Faculty Leadership */}
+      {/* The head of the department and the coordinators of the fest */}
       <section className="branch-faculty-section">
         <div className="container">
           <div className="branch-faculty-grid">
@@ -224,6 +225,9 @@ export default function DepartmentPage({
                 <span className="section-pill">Head of department</span>
               </div>
               <h3>{dept.hod.name}</h3>
+              {hodPhoto(dept) && (
+                <img className="branch-hod-card__photo" src={hodPhoto(dept)} alt={dept.hod.name} width="320" height="320" loading="lazy" decoding="async" />
+              )}
               <p className="branch-hod-card__role">{dept.hod.role}</p>
               <div className="branch-hod-card__meta">
                 <span>
@@ -235,24 +239,10 @@ export default function DepartmentPage({
                   {dept.hod.experience} Experience
                 </span>
               </div>
-              <People title="Faculty coordinators" list={dept.facultyCoordinators} />
             </div>
 
             <div className="branch-faculty-panel">
-              <span className="section-pill">Department faculty</span>
-              <p className="branch-faculty-sub">
-                Senior faculty members mentoring students in the Department of{' '}
-                {dept.deptName}, as listed on the official ANITS website.
-              </p>
-              <div className="branch-faculty-list">
-                {dept.facultyMembers.filter((member) => member.name).map((member) => (
-                  <div key={member.name} className="branch-faculty-chip">
-                    <strong>{member.name}</strong>
-                    <span>{member.role}</span>
-                  </div>
-                ))}
-              </div>
-
+              <People title="Faculty coordinators" list={dept.facultyCoordinators} />
               <People title="Student coordinators" list={dept.studentCoordinators} />
             </div>
           </div>

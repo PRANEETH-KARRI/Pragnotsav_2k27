@@ -21,8 +21,8 @@ export default function RulesSection({ onNavigateHomeSection }) {
             <span className="section-pill">Rules and guidelines</span>
             <h2 className="section-header__title">Before you participate</h2>
             <p className="section-header__sub">
-              These rules apply to every department fest. Each competition also
-              has its own rules on its fest page.
+              These rules apply to every department fest. Where an event has
+              rules of its own, they are on the page of its fest.
             </p>
           </div>
         </div>

@@ -118,6 +118,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
         <Field label="HOD experience" value={dept.hod?.experience} onChange={(v) => setHod('experience', v)} />
         <Field label="Registration link" value={dept.registerUrl} onChange={(v) => setField('registerUrl', v.trim())} hint="The Register button beside the poster" />
         <Field label="Fest website" value={dept.websiteUrl} onChange={(v) => setField('websiteUrl', v.trim())} />
+        <Field label="Website name, if not the fest's" value={dept.websiteName} onChange={(v) => setField('websiteName', v)} />
       </div>
       <Field
         label="Note on passes and fees"
@@ -134,7 +135,6 @@ export default function DepartmentsPanel({ content, updateContent }) {
         rows={3}
       />
 
-      <PeopleEditor title="Department faculty" list={dept.facultyMembers} role="Professor" onChange={(list) => setField('facultyMembers', list)} />
       <PeopleEditor title="Faculty coordinators" list={dept.facultyCoordinators} role="Faculty Co-ordinator" onChange={(list) => setField('facultyCoordinators', list)} />
       <PeopleEditor title="Student coordinators" list={dept.studentCoordinators} role="Student Co-ordinator" onChange={(list) => setField('studentCoordinators', list)} />
 

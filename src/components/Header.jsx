@@ -101,8 +101,8 @@ export default function Header({
             type="button"
             className="btn btn--dark-pill btn--sm planner-icon-btn"
             onClick={() => onOpenPage('planner')}
-            aria-label={`My Planner, ${savedCount} saved`}
-            title={`My Planner (${savedCount})`}
+            aria-label={`My Fest Planner, ${savedCount} saved`}
+            title={`My Fest Planner (${savedCount})`}
           >
             <Bookmark size={16} />
             {savedCount > 0 && (

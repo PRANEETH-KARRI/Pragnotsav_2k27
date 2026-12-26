@@ -1,4 +1,4 @@
-import { announced, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVENTS, SPIRIT_EVENTS } from './departmentEvents';
+import { announced, CURSORS_EVENTS, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVENTS, SPIRIT_EVENTS } from './departmentEvents';
 
 export const FEST_META = {
   name: 'Pragnotsav 2K27',
@@ -25,28 +25,23 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/cursors.webp?v=3',
     shortDesc:
-      'CURSORS 2K27 is the fest of the Department of Computer Science & Engineering. Its events will be announced here.',
-    venue: 'CSE Block',
-    // Not published yet: the page then offers the email of Pragnotsav
-    email: '',
-    instagram: '',
+      'CURSORS 2K27 brings a 24-hour hackathon, coding contests, paper presentations, gaming and reel making, and celebrates skill, creativity and teamwork.',
+    venue: 'C Block, CSE Department',
+    email: 'cursors@anits.edu.in',
+    instagram: '@cursors_2k27',
     hod: {
       name: 'Prof. Srinivas Gorla',
       role: 'Head of the Department & Dean (CSE Allied)',
       qualification: 'Ph.D., M.I.E',
       experience: '20+ Years',
     },
-    facultyMembers: [
-      { name: 'Dr. R.V.V. Murali Krishna', role: 'Professor' },
-      { name: 'Dr. Rohini A', role: 'Professor' },
-    ],
     studentCoordinators: [
       { name: 'B. Yuvan Manideep', role: 'Student Convener' },
       { name: 'T. Sai Sameera', role: 'Student Convener' },
       { name: 'MD Sheihjadi', role: 'Student Convener' },
       { name: 'Ch. Vijay Krishna Kalyan', role: 'Student Co-convener' },
       { name: 'P. Jaya Surya', role: 'Student Co-convener' },
-      { name: 'Bhuvana', role: 'Student Co-convener' },
+      { name: 'T. Bhuvana Sri Lakshmi', role: 'Student Co-convener' },
     ],
     facultyCoordinators: [
       { name: 'Dr. B. Mahesh', role: 'Faculty Convener' },
@@ -54,14 +49,15 @@ export const DEPARTMENT_FESTS = [
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
       src: '/assets/posters/cursors.webp',
       width: 1600,
       height: 1131,
     },
-    // Its poster names no events yet
-    events: [],
+    websiteUrl: 'https://vibathon-cse-anits.onrender.com/',
+    websiteName: 'Hacknova',
+    events: CURSORS_EVENTS,
   },
   {
     id: 'ece',
@@ -82,11 +78,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'B.E., M.E., Ph.D., FIE, FIETE, MIEEE',
       experience: '24.0 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. B. Somasekhar', role: 'Professor' },
-      { name: 'Dr. S. Srinivas', role: 'Associate Professor' },
-      { name: 'Dr. T. Vidyavathi', role: 'Associate Professor' },
-    ],
     // Nothing published yet: the page says so
     fromPoster: 1,
     studentCoordinators: [],
@@ -111,9 +102,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.Tech (NITB), Ph.D (NITW)',
       experience: '19.4 Years',
     },
-    facultyMembers: [
-      { name: 'Prof. G. Raja Rao', role: 'Professor & Dean (Academics)' },
-    ],
     studentCoordinators: [
       { name: 'Ch. Uday Kiran', role: 'Student Co-ordinator' },
       { name: 'S.V. Abhishek Sharma', role: 'Student Co-ordinator' },
@@ -164,11 +152,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'Ph.D',
       experience: '26.0 Years',
     },
-    facultyMembers: [
-      { name: 'Prof. V. Sridevi', role: 'Professor' },
-      { name: 'Dr. Ch. Anil', role: 'Professor' },
-      { name: 'Dr. K. China Malakondaiah', role: 'Assistant Professor' },
-    ],
     // Nothing published yet: the page says so
     fromPoster: 1,
     studentCoordinators: [],
@@ -194,11 +177,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.Tech., M.E., Ph.D., MISTE, MIE',
       experience: '25 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. T.V. Hanumantha Rao', role: 'Professor & Director (IQAC)' },
-      { name: 'Dr. N.V.N. Indra Kiran', role: 'Professor & Dean (Exams)' },
-      { name: 'Dr. K. Siva Prasad', role: 'Professor' },
-    ],
     studentCoordinators: [
       { name: 'N. Midun Kumar', role: 'Student Co-ordinator' },
       { name: 'S. Siri', role: 'Student Co-ordinator' },
@@ -241,10 +219,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.Tech, Ph.D',
       experience: '17 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. Ram Prasad Reddy Sadi', role: 'Professor' },
-      { name: 'Dr. Pydipala LaxmiKanth', role: 'Professor' },
-    ],
     studentCoordinators: [
       { name: 'K.V.J. Sanjana', role: 'Student Co-ordinator' },
       { name: 'G. Pritham Varma', role: 'Student Co-ordinator' },
@@ -285,11 +259,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'B.Tech, M.Tech, Ph.D',
       experience: '19 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. R. Sivaranjani', role: 'Professor & Dean (R&D)' },
-      { name: 'Mr. S. Ratan Kumar', role: 'Associate Professor' },
-      { name: 'Dr. Appala Srinuvasu Muttipati', role: 'Associate Professor' },
-    ],
     studentCoordinators: [
       { name: 'T. Saketh', role: 'Student Convener' },
       { name: 'Ch. Lohitha', role: 'Student Convener' },
@@ -334,9 +303,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.E (CSE), Ph.D (CSE), PDF (USF, USA)',
       experience: '26 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. I. Sundara Siva Rao', role: 'Professor' },
-    ],
     studentCoordinators: [
       { name: 'P. Navya Tej', role: 'Student Convener' },
       { name: 'B. Chandini', role: 'Student Convener' },
@@ -379,11 +345,6 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.E., Ph.D',
       experience: '21.0 Years',
     },
-    facultyMembers: [
-      { name: 'Dr. B.N.D. Narasinga Rao', role: 'Professor & Dean (Student Affairs)' },
-      { name: 'Dr. P.V.R.K. Reddy', role: 'Associate Professor' },
-      { name: 'Dr. Balendra Mouli Marrapu', role: 'Associate Professor' },
-    ],
     // Nothing published yet: the page says so
     fromPoster: 1,
     studentCoordinators: [],
@@ -414,7 +375,7 @@ export const FEST_FAQS = [
   },
   {
     q: 'Can a student participate in events from multiple departments?',
-    a: 'Yes. Use the My Planner tool to bookmark events across all department fests while checking the day-wise time slots so your rounds do not overlap.',
+    a: 'Yes. Save events from any of the department fests to My Fest Planner and check their days and times, so that your rounds do not overlap.',
   },
   {
     q: 'Where is the venue located and how do external delegates reach campus?',

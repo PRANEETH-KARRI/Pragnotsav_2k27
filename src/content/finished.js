@@ -12,7 +12,6 @@ export const finishedOnly = (content) => ({
     ...dept,
     events: named(dept.events, 'title').map((ev) => ({ ...ev, rules: lines(ev.rules) })),
     sponsors: named(dept.sponsors, 'name'),
-    facultyMembers: named(dept.facultyMembers, 'name'),
     facultyCoordinators: named(dept.facultyCoordinators, 'name'),
     studentCoordinators: named(dept.studentCoordinators, 'name'),
   })),

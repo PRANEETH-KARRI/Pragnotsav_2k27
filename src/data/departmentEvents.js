@@ -345,3 +345,54 @@ export const IGNITION_EVENTS = [
   early('Technical Quiz', '2026-12-27', '', solo(TECH, 'INR 50', { prize: 'Certificate' })),
   event('Expert Session', solo(TECH, 'Free')),
 ];
+
+// The form of the CSE department, with the fees, days and team sizes of its posters
+const CURSORS_PRIZE = '1st INR 1,000, 2nd INR 500';
+const cursors = (type, fee, teamSize, format, more) => ({ type, fee, teamSize, format, prize: CURSORS_PRIZE, ...more });
+export const CURSORS_EVENTS = [
+  // vibathon-cse-anits.onrender.com
+  event('Hacknova 2K27', {
+    type: TECH,
+    day: BEFORE_FEST,
+    rounds: [
+      { name: 'Check-in and round 1', date: '2027-01-05', time: '08:30 AM', venue: '' },
+      { name: 'Final demonstration', date: '2027-01-06', time: '10:00 AM', venue: '' },
+    ],
+    teamSize: '2 - 5 Members',
+    fee: 'INR 700 for 2, INR 999 for 3, INR 1,300 for 4, INR 1,500 for 5',
+    prize: 'INR 50,000 prize pool',
+    format: 'A national level hackathon of 24 hours, from January 5 at 10:00 AM to January 6 at 10:00 AM',
+    rules: [
+      'Registrations are closed.',
+      'Teams choose one of the listed themes or bring an idea of their own.',
+      'The project is built during the 24 hours. AI tools and open-source work are allowed when declared.',
+      'The code is in a GitHub repository the judges can open, and is handed in by 9:00 AM on January 6.',
+      'Bring your college ID, your entry pass, a laptop and its charger.',
+    ],
+  }),
+  event('Code Quest', cursors(TECH, 'INR 50 per person', '1 - 2 Members', 'Programming problems against the clock, in three levels', {
+    rules: [
+      'Code IQ: programming questions with a choice of answers, 20 minutes.',
+      'Code Shuffle: put the code in the right order, 40 minutes.',
+      'Code Survival: three problems with three lives, 80 minutes.',
+    ],
+  })),
+  event('Debug Domino', cursors(TECH, 'INR 30 per person', '1 - 4 Members', 'Find and fix the errors in code; each solution leads to the next challenge')),
+  event('Tech Treasure Hunt', cursors(TECH, 'INR 50 per person', '1 - 4 Members', 'Solve technical clues one after another to reach the treasure')),
+  early('Poster Presentation', '2027-01-04', '', cursors(TECH, 'INR 30 per person', '2 Members', 'Present a technical idea or topic on a poster and explain it to the judges')),
+  event('Technical Tambola', cursors(TECH, '', '2 Members', 'Tambola in which the answers to tech questions are marked on the ticket')),
+  event('Shark Tank', cursors(TECH, 'INR 30 per team', '2 Members', 'Pitch a business idea to a panel of judges and defend it in a question round')),
+  event('Puzzle Vault', cursors(TECH, 'INR 30', 'Individual', 'Logic and technical puzzles to crack within a time limit')),
+  event('Tech Trivia', cursors(TECH, 'INR 30', 'Individual', 'A quiz of three rounds of 30 minutes each on Python, Java, C, logical reasoning and aptitude')),
+  event('Paper Presentation', cursors(TECH, 'INR 30 per person', 'Individual', 'Present a research paper on a technical topic and answer the judges', { day: DAY_1 })),
+  event('Mr. & Ms. Cursors', cursors(NON_TECH, 'INR 50 per person', '2 Members', 'Self introduction, talent, ramp walk, questions, games and spot challenges', { day: DAY_1 })),
+  event('Brain Busters', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Riddles, reasoning and brain teasers', { day: BOTH })),
+  event('Maze Makers', cursors(NON_TECH, 'INR 30', '2 Members', 'A maze challenge of planning, direction sense and teamwork')),
+  event('Questopia', cursors(NON_TECH, 'INR 30 per person', '2 Members', 'A mystery auction and treasure hunt, completed stage by stage', { day: BOTH })),
+  early('E-Sports', '2026-12-30', '', cursors(NON_TECH, 'INR 50 per person', 'Individual', 'A gaming tournament of strategy, reflexes and teamwork')),
+  event('Pixel Party', cursors(NON_TECH, 'INR 30', '2 Members', 'A visual challenge of pictures, creativity and observation')),
+  event('Reel Mania', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Shoot and edit a short reel, judged on creativity and storytelling', { day: DAY_1 })),
+  early('Mystery Room', '2027-01-04', '', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Search for clues and solve the mystery before time runs out')),
+  event('Arts & Crafts', cursors(NON_TECH, 'INR 30', 'Individual', 'Make artwork or craft items from the materials given')),
+  early('Flash Mob', '2026-12-31', '02:00 PM', { type: 'Launch event', venue: 'ANITS Open Auditorium' }),
+];

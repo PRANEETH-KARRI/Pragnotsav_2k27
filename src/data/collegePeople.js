@@ -22,3 +22,18 @@ export const COLLEGE_PEOPLE = [
     about: 'Associate Professor of Physics.',
   },
 ];
+
+/* The heads of the departments: a photograph shows only while Sys Admin still has the same name */
+const HOD_NAMES = {
+  cse: 'Prof. Srinivas Gorla',
+  ece: 'Prof. Dr. B. Jagadeesh',
+  eee: 'Dr. J. Vijaya Kumar',
+  chemical: 'Dr. R. Srikanth',
+  mech: 'Dr. B. Naga Raju',
+  it: 'Prof. M. Rekha Sundari',
+  csm: 'Dr. K. Selvani Deepthi',
+  csd: 'Prof. Adinarayana Salina',
+  civil: 'Dr. J. Vikranth',
+};
+
+export const hodPhoto = (dept) => HOD_NAMES[dept.id] === dept.hod.name && `/assets/people/hod-${dept.id}.webp`;

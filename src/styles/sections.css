@@ -319,8 +319,7 @@
   margin-bottom: 0.75rem;
 }
 
-.branch-hod-card__head .section-pill,
-.branch-faculty-panel .section-pill {
+.branch-hod-card__head .section-pill {
   margin-bottom: 0;
 }
 
@@ -329,6 +328,15 @@
   font-size: 1.35rem;
   font-weight: 600;
   color: var(--ink-primary);
+}
+
+.branch-hod-card__photo {
+  display: block;
+  width: 168px;
+  height: 168px;
+  margin: 0.7rem 0 0.9rem;
+  border-radius: 14px;
+  object-fit: cover;
 }
 
 .branch-hod-card__role {
@@ -369,9 +377,13 @@
   grid-column: 1 / -1;
 }
 
-/* A further group of names in the same card */
-.branch-faculty-grid .branch-people-pill {
-  margin: 1.5rem 0 0.85rem;
+/* Every group of names in the card */
+.branch-faculty-panel .branch-people-pill {
+  margin: 0 0 0.85rem;
+}
+
+.branch-faculty-list + .branch-people-pill {
+  margin-top: 1.5rem;
 }
 
 .branch-faculty-chip {

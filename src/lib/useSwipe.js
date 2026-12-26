@@ -2,18 +2,31 @@ import { useRef, useState } from 'react';
 
 const START_PX = 8; // less than this is still a tap
 
+const trackAt = (turn, dx = 0) => `translateX(calc(${-turn * 100}% + ${dx}px))`;
+
 /*
- * Swipe through a row of slides, by finger or by mouse. The row (trackRef) follows the
- * finger, then goes on to the next slide or falls back. Put `area` on the element that
- * takes the swipe: up and down still scrolls the page (.swipe-area in effects.css).
+ * A row of slides that goes round in a circle: after the last one comes the first, without
+ * running back. `turn` counts on without end, and every slide stands at its place nearest to it.
+ *
+ * It is also swiped, by finger or by mouse. The row (trackRef) follows the finger, then goes
+ * on to the next slide or falls back. Put `area` on the element that takes the swipe: up and
+ * down still scrolls the page (.swipe-area in effects.css).
  */
-export function useSwipe(index, count, onChange) {
+export function useSwipe(count) {
+  const [turn, setTurn] = useState(0);
+  const index = ((turn % count) + count) % count;
   const trackRef = useRef(null);
   const drag = useRef(null);
   const [swiping, setSwiping] = useState(false);
 
-  const place = (slide, dx = 0) => {
-    trackRef.current.style.transform = `translateX(calc(-${slide * 100}% + ${dx}px))`;
+  const place = (at, dx) => {
+    trackRef.current.style.transform = trackAt(at, dx);
+  };
+
+  // The short way round to a slide
+  const goTo = (slide) => {
+    const ahead = (((slide - index) % count) + count) % count;
+    setTurn(turn + (ahead < count / 2 ? ahead : ahead - count));
   };
 
   const onPointerDown = (e) => {
@@ -37,8 +50,7 @@ export function useSwipe(index, count, onChange) {
       setSwiping(true);
     }
     now.dx = dx;
-    const atEnd = dx > 0 ? index === 0 : index === count - 1;
-    place(index, Math.round(atEnd ? dx * 0.35 : dx));
+    place(turn, Math.round(dx));
   };
 
   const finish = (e) => {
@@ -48,15 +60,21 @@ export function useSwipe(index, count, onChange) {
     const far = Math.abs(now.dx);
     const quick = far > 24 && far / (e.timeStamp - now.at) > 0.22;
     const goes = e.type === 'pointerup' && (quick || far > trackRef.current.clientWidth * 0.2);
-    const next = goes ? (index + (now.dx < 0 ? 1 : -1) + count) % count : index;
+    const next = goes ? turn + (now.dx < 0 ? 1 : -1) : turn;
     trackRef.current.style.transition = '';
     place(next);
     setSwiping(false);
-    if (next !== index) onChange(next);
+    setTurn(next);
   };
 
   return {
+    index,
+    turn,
+    setTurn,
+    goTo,
     trackRef,
+    trackStyle: { transform: trackAt(turn) },
+    slideStyle: (slide) => ({ transform: `translateX(${Math.round((turn - slide) / count) * count * 100}%)` }),
     swiping,
     area: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish, onDragStart: (e) => e.preventDefault() },
   };
