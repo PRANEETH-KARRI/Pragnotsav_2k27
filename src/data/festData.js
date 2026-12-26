@@ -49,7 +49,7 @@ export const DEPARTMENT_FESTS = [
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 4,
+    fromPoster: 5,
     poster: {
       src: '/assets/posters/cursors.webp',
       width: 1600,
@@ -293,7 +293,7 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#FFFFFF',
     logo: '/assets/logos/spirit.webp?v=2',
     shortDesc:
-      'SPIRIT 2K27 brings a datathon, vibe coding, tech pitches, paper presentations, a short film contest and a treasure hunt.',
+      'SPIRIT 2K27 is a national level technical and cultural fest with a datathon, vibe coding, tech pitches, paper presentations, a short film contest, fun games and a treasure hunt.',
     venue: 'I Block',
     email: 'spirit.2k27.datascience@gmail.com',
     instagram: '@spirit_2k27',
@@ -301,18 +301,23 @@ export const DEPARTMENT_FESTS = [
       name: 'Prof. Adinarayana Salina',
       role: 'Professor & Head of the Department',
       qualification: 'M.E (CSE), Ph.D (CSE), PDF (USF, USA)',
-      experience: '26 Years',
+      experience: '28 Years',
     },
     studentCoordinators: [
-      { name: 'P. Navya Tej', role: 'Student Convener' },
-      { name: 'B. Chandini', role: 'Student Convener' },
-      { name: 'M. Zarafsha Abbas', role: 'Student Convener' },
+      { name: 'Pilla Navya Tej', role: 'Student Convener' },
+      { name: 'Bylapudi Chandini', role: 'Student Convener' },
+      { name: 'Molla Zarafsha Abbas', role: 'Student Convener' },
+      { name: 'Surla Manogna', role: 'Student Co-convener' },
+      { name: 'Durga Pavan Sai', role: 'Student Co-convener' },
+      { name: 'T. Namanan Shri Vasthav', role: 'Student Co-convener' },
+      { name: 'Nagireddi Vishal', role: 'Technical Head' },
+      { name: 'Korada Vamsi Krishna', role: 'Non-technical Head' },
     ],
     facultyCoordinators: [
-      { name: 'Mr. P. Uday Bhaskar', role: 'Faculty Convener' },
-      { name: 'Mrs. K. Sowjanya Naidu', role: 'Faculty Convener' },
+      { name: 'Mr. P. Uday Bhaskar', role: 'Assistant Professor, M.Tech' },
+      { name: 'Mrs. K. Sowjanya Naidu', role: 'Assistant Professor, M.Tech, (Ph.D)' },
     ],
-    fromPoster: 4,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/spirit.webp',
       width: 1600,

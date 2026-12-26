@@ -1,5 +1,4 @@
 import { Award, Building2, Cpu, ShieldCheck } from 'lucide-react';
-import ContactDesk from './ContactDesk';
 import TiltedCard from './TiltedCard';
 
 const TIER_ICONS = {
@@ -11,8 +10,8 @@ const TIER_ICONS = {
 };
 
 /* The sponsors of one department fest, on its own page */
-export default function SponsorsSection({ dept, email }) {
-  const { festName, deptName, sponsors } = dept;
+export default function SponsorsSection({ dept }) {
+  const { festName, sponsors } = dept;
 
   return (
     <section className="section branch-sponsors">
@@ -53,16 +52,6 @@ export default function SponsorsSection({ dept, email }) {
             })}
           </div>
         )}
-
-        <div className="become-sponsor-banner">
-          <div className="become-sponsor-banner__copy">
-            <h3>Become a sponsor of {festName}</h3>
-            <p className="become-sponsor-banner__desc">
-              Partner with the Department of {deptName} to support its students and the competitions of its fest.
-            </p>
-          </div>
-          <ContactDesk label="Become a Sponsor" email={email} subject={`Sponsorship of ${festName} 2K27`} />
-        </div>
       </div>
     </section>
   );

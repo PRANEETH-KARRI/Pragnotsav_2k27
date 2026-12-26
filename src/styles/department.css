@@ -161,17 +161,6 @@
   flex: none;
 }
 
-/* On a phone the longest email still fits on one line of the card */
-@media (max-width: 480px) {
-  .become-sponsor-banner .contact-desk {
-    padding-inline: 0.6rem;
-  }
-
-  .become-sponsor-banner .contact-desk__mail {
-    font-size: 0.86em;
-  }
-}
-
 .branch-holo-panel {
   position: relative;
   overflow: hidden;
@@ -378,8 +367,27 @@
   gap: 1.25rem;
 }
 
-.branch-event-card__header > :first-child {
+.branch-event-card__info {
   flex: 1 1 260px;
+}
+
+/* The poster of the event; a tap opens it in full size */
+.branch-event-card__banner {
+  flex: 0 0 200px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.branch-event-card__banner:focus-visible {
+  outline: 2px solid var(--dept-accent);
+  outline-offset: 3px;
+}
+
+.branch-event-card__banner img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .branch-event-card__header h3 {
@@ -388,6 +396,50 @@
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--ink-primary);
+}
+
+/* The entry fee of each team size in its own column */
+.event-fees__title {
+  margin-top: 0.6rem;
+}
+
+.event-fees {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1px;
+  max-width: 100%;
+  margin: 0.4rem 0 0;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--line-subtle);
+  overflow: hidden;
+}
+
+.event-fees > div {
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  text-align: center;
+}
+
+.event-fees dt {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.event-fees dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Four sizes side by side are too narrow on a phone: two and two */
+@media (max-width: 480px) {
+  .event-fees:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .branch-event-tags {
@@ -446,6 +498,28 @@
   font-size: 0.9rem;
   display: grid;
   gap: 0.35rem;
+}
+
+.branch-event-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.branch-rules-list + .branch-event-people {
+  margin-top: 1rem;
+}
+
+.branch-event-people dt {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.branch-event-people dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink-muted);
 }
 
 /* The poster of the fest, with its registration link beside it */

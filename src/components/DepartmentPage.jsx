@@ -25,6 +25,17 @@ import { InstagramIcon } from './SocialIcons';
 import SponsorsSection from './SponsorsSection';
 import TiltedCard from './TiltedCard';
 
+/* 'INR 50 for 1, INR 80 for 2' as a column for each team size; null for a fee that is one text */
+function feeColumns(fee) {
+  const [, list, per = ''] = fee.match(/^(.*?)(?:, (per \w+))?$/);
+  const parts = list.split(/, (?=INR )/).map((part) => part.match(/^(INR [\d,]+) for (?:a )?(.+)$/));
+  if (parts.length < 2 || parts.includes(null)) return null;
+  return parts.map(([, amount, who]) => ({
+    who: who === '1' ? 'Individual' : /^\d+$/.test(who) ? `${who} members` : who[0].toUpperCase() + who.slice(1),
+    amount: `${amount} ${per}`.trim(),
+  }));
+}
+
 /* A headed group of names inside one of the two cards */
 function People({ title, list }) {
   const named = (list || []).filter((person) => person.name);
@@ -58,9 +69,7 @@ export default function DepartmentPage({
   const hasDays = dayFilters.length > 2;
   const pageRef = useRef(null);
   const [dayFilter, setDayFilter] = useState('All Days');
-  const [expandedEventTitle, setExpandedEventTitle] = useState(
-    dept.events[0]?.title || null
-  );
+  const [expandedEventTitle, setExpandedEventTitle] = useState(null);
 
   useGSAP(
     () => {
@@ -311,8 +320,10 @@ export default function DepartmentPage({
               const rounds = single ? [] : [...early];
               if (rounds.length && !onlyEarly(ev)) rounds.push({ name: 'Final round', when: festSlot(ev) });
               const venue = single?.venue || ev.venue;
-              const hasRules = Boolean(ev.format || ev.rules.length);
-              const isExpanded = hasRules && expandedEventTitle === ev.title;
+              const fees = feeColumns(ev.fee || '');
+              const hasPeople = Boolean(ev.studentCoordinators || ev.facultyCoordinators);
+              const hasDetails = Boolean(ev.format || ev.rules.length || hasPeople);
+              const isExpanded = hasDetails && expandedEventTitle === ev.title;
 
               return (
                 <article
@@ -320,7 +331,25 @@ export default function DepartmentPage({
                   className={`branch-event-card ${isExpanded ? 'is-expanded' : ''}`}
                 >
                   <div className="branch-event-card__header">
-                    <div>
+                    {ev.banner && (
+                      <a
+                        href={`/assets/events/${ev.banner.file}.webp`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="branch-event-card__banner"
+                        aria-label={`Open the ${ev.title} poster in full size`}
+                      >
+                        <img
+                          src={`/assets/events/${ev.banner.file}-small.webp`}
+                          width={ev.banner.width}
+                          height={ev.banner.height}
+                          alt={`${ev.title} poster`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    )}
+                    <div className="branch-event-card__info">
                       <div className="branch-event-tags">
                         {ev.type && <span className="event-tag">{ev.type}</span>}
                         {ev.day && <span className="branch-day-tag">{ev.day}</span>}
@@ -342,7 +371,7 @@ export default function DepartmentPage({
                             <MapPin size={13} /> {venue}
                           </span>
                         )}
-                        {ev.fee && (
+                        {ev.fee && !fees && (
                           <span>
                             <Ticket size={13} /> Entry: {ev.fee}
                           </span>
@@ -364,6 +393,23 @@ export default function DepartmentPage({
                             </div>
                           ))}
                         </div>
+                      )}
+                      {fees && (
+                        <>
+                          <div className="event-meta event-fees__title">
+                            <span>
+                              <Ticket size={13} /> Entry fee
+                            </span>
+                          </div>
+                          <dl className="event-fees">
+                            {fees.map(({ who, amount }) => (
+                              <div key={who}>
+                                <dt>{who}</dt>
+                                <dd>{amount}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </>
                       )}
                     </div>
 
@@ -403,7 +449,7 @@ export default function DepartmentPage({
                           </a>
                         )}
 
-                        {hasRules && (
+                        {hasDetails && (
                           <button
                             type="button"
                             className="btn btn--outline btn--sm"
@@ -412,7 +458,7 @@ export default function DepartmentPage({
                               setExpandedEventTitle(isExpanded ? null : ev.title)
                             }
                           >
-                            <span>{isExpanded ? 'Hide' : ev.rules.length ? 'Rules & Format' : 'Format'}</span>
+                            <span>{isExpanded ? 'Hide' : 'Details'}</span>
                             <ChevronDown
                               size={14}
                               className={`chevron-icon ${isExpanded ? 'is-open' : ''}`}
@@ -437,6 +483,18 @@ export default function DepartmentPage({
                           ))}
                         </ul>
                       )}
+                      {hasPeople && (
+                        <dl className="branch-event-people">
+                          <div>
+                            <dt>Student coordinators</dt>
+                            <dd>{ev.studentCoordinators || 'To be announced'}</dd>
+                          </div>
+                          <div>
+                            <dt>Faculty coordinators</dt>
+                            <dd>{ev.facultyCoordinators || 'To be announced'}</dd>
+                          </div>
+                        </dl>
+                      )}
                     </div>
                   )}
                 </article>
@@ -446,7 +504,7 @@ export default function DepartmentPage({
         </div>
       </section>
 
-      <SponsorsSection key={`sponsors-${dept.id}`} dept={dept} email={dept.email || content.meta.email} />
+      <SponsorsSection key={`sponsors-${dept.id}`} dept={dept} />
     </main>
   );
 }

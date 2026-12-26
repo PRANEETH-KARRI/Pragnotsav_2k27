@@ -194,8 +194,14 @@
     align-items: flex-start;
   }
 
-  .branch-event-card__header > :first-child {
+  .branch-event-card__info {
     flex: none;
+  }
+
+  .branch-event-card__banner {
+    flex: none;
+    width: 100%;
+    max-width: 420px;
   }
 
   .branch-event-card__right {

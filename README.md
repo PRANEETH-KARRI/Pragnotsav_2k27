@@ -34,7 +34,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 ## Sys Admin
 
-At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch blanks the public site. The kill switch hides the page in the browser; it does not keep the content secret.
+At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch turns the public site off and shows only the countdown. The kill switch hides the page in the browser; it does not keep the content secret.
 
 What is typed there is saved and live at once. An entry without a name is not shown on the website yet (`src/content/finished.js`).
 
@@ -73,6 +73,6 @@ Photographs: Penta Balaram Murthy. The portraits of the principal, the dean, the
 
 ## Still open
 
-- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the events and contacts of CSE, the email of ARC, the sponsors of every department, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
+- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the email of ARC, the sponsors of every department, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

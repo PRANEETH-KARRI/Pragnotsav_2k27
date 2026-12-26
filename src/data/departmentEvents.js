@@ -16,6 +16,8 @@ const event = (title, details) => ({
   format: '',
   rules: [],
   rounds: [],
+  studentCoordinators: '',
+  facultyCoordinators: '',
   registerUrl: '',
   ...details,
 });
@@ -23,6 +25,13 @@ const event = (title, details) => ({
 // An event that is held completely before the fest
 const early = (title, date, time, details) =>
   event(title, { ...details, day: BEFORE_FEST, rounds: [{ name: '', date, time, venue: details.venue || '' }] });
+
+// The poster of an event, in public/assets/events with the size of its small copy, and the people it names
+const poster = (file, width, height, studentCoordinators = '', facultyCoordinators = '') => ({
+  banner: { file, width, height },
+  studentCoordinators,
+  facultyCoordinators,
+});
 
 // Events a poster names without saying more
 export const announced = (...titles) => titles.map((title) => event(title));
@@ -38,65 +47,112 @@ const form = (id) => `https://docs.google.com/forms/d/e/${id}/viewform`;
 export const SPIRIT_EVENTS = [
   early('Datathon', '2027-01-04', '09:00 AM to 05:00 PM', {
     type: TECH,
-    venue: 'I Block, I-603, I-604 and I-605',
+    venue: 'I Block, room to be announced',
     teamSize: '3 - 4 Members',
     fee: 'INR 200 for 3, INR 250 for 4',
-    format: 'An auction for the problem and the technologies, then a 7-hour build',
+    prize: 'Up to INR 2,500',
+    format: 'A hackathon that starts with an auction: teams bid Crazy Coins for a problem statement and their technologies, then build',
     rules: [
-      'Teams bid with Crazy Coins for a problem statement and five technology cards.',
-      'Each team uses one login only.',
-      'Tampering with bids or using the account of another team is not allowed.',
+      'Teams bid for their problem statement with the Crazy Coins they are given.',
+      'Every team buys at least one technology stack with the coins it has left.',
+      'The solution is built and handed in during the event.',
     ],
+    ...poster('csd/datathon', 640, 360, 'R. Sai Harshini, Ch. Harsha Vardhan', 'Dr. S. V. S. Santhi, Dr. I. S. Srinivasa Rao'),
+    registerUrl: 'https://datathon-37292818344.asia-southeast1.run.app/',
   }),
-  early('Vibe Coding', '2026-12-31', 'Forenoon', {
+  early('Vibe Coding', '2026-12-31', '09:00 AM to 03:00 PM', {
     type: TECH,
-    venue: 'LAB1 and LAB2',
+    venue: 'I Block',
     teamSize: '1 - 3 Members',
     fee: 'INR 50 for 1, INR 80 for 2, INR 120 for 3',
-    format: 'A web app for a domain, an audience and a constraint drawn at random',
+    prize: 'Up to INR 2,500',
+    format: 'A website, dashboard or AI agent for a domain, an objective and a deliverable drawn at random',
     rules: [
-      'AI tools are allowed. Projects built beforehand are not.',
-      'Bring your own laptop, charger and tools.',
-      'Teams demonstrate and explain what they made.',
-      'Judged on creativity, function, design, innovation and presentation.',
+      'Round 1: the problem is drawn. Round 2: the solution is built. Round 3: it is shown and explained to the jury.',
+      'AI coding tools are allowed. Projects built beforehand are not.',
+      'Bring your own laptop with the tools you prefer.',
+      'Every member can explain what the team made.',
+      'Judged on innovation, function, problem solving, design and technical understanding.',
     ],
+    ...poster('csd/vibe-coding', 640, 444, 'P. Krishna Shashank, N. Jyotsna', 'Mr. Y. Satish Kumar, Mr. G. Naveen'),
+    registerUrl: form('1FAIpQLSe-io1PupfZGhrOaGob9au948f3Rdcjl3fPgQ3i8vhbwLDRhw'),
   }),
-  early('Tech Pitch', '2027-01-05', 'Forenoon', {
+  early('Tech Pitch', '2027-01-05', '10:00 AM', {
     type: TECH,
-    venue: 'I Block, I-603 and I-604',
-    teamSize: 'Individual or team',
-    format: 'Pitch your own idea in round 1 and a surprise problem in round 2',
-  }),
-  early('Data Detective', '2027-01-06', 'Forenoon', {
-    type: TECH,
-    venue: 'I Block, I-603 and I-604',
-    teamSize: 'Individual or team',
-    format: 'Everyone investigates the same dataset',
+    venue: 'I Block, I-603',
+    teamSize: '1 - 2 Members',
+    fee: 'INR 59 for 1, INR 99 for 2',
+    prize: 'Up to INR 2,500',
+    format: 'Pitch your own idea in round 1 and an answer to a surprise problem in round 2',
     rules: [
-      'Phones and the internet are not allowed.',
-      'Late entries are not accepted.',
-      'In a tie, the first submission wins.',
+      'Ideas and solutions are original.',
+      'Round 2 is answered with a presentation, an advertisement, a poster or a video.',
+      'Each round is completed in the time given.',
+      'Judged on creativity, presentation, communication and persuasion. The decision of the judges is final.',
     ],
+    ...poster('csd/tech-pitch', 640, 452, 'B. Pavan, N. Manasa', 'Dr. B. Vasantha Rani, Mrs. B. Sujatha'),
+    registerUrl: form('1FAIpQLSd4iTukQ9zX6AnQwP86mfZn8X5nPN6iw9iECCJJbIRgXCZJLg'),
   }),
-  early('Paper Pulse', '2027-01-05', 'Afternoon', {
+  early('Data Detective', '2027-01-05', '01:00 PM', {
     type: TECH,
-    venue: 'I Block, I-605 and I-606',
+    venue: 'I Block, I-603',
+    teamSize: '1 - 4 Members',
+    fee: 'INR 30 for 1, INR 50 for 2, INR 100 for a group of up to 4',
+    prize: 'Up to INR 2,500',
+    format: 'About an hour of finding hidden patterns, unusual values and insights in datasets',
+    rules: [
+      'The challenges are solved in the time given.',
+      'Unfair means and help from outside are not allowed.',
+      'The best performance and accuracy wins.',
+    ],
+    ...poster('csd/data-detective', 640, 427, 'V. Gowtham, B. Maneesha', 'Mrs. B. V. Kavya, Mrs. P. T. S. Priya'),
+    registerUrl: form('1FAIpQLSe6ow2Cjms7iicF84fYpeWKMFtRdVrYVOhz5xxVq4CCno22LQ'),
+  }),
+  early('Paper Pulse', '2027-01-06', '', {
+    type: TECH,
+    venue: 'I Block, I-605',
     teamSize: '2 - 4 Members',
     fee: 'INR 60 for 2, INR 80 for 3, INR 100 for 4',
-    format: 'Paper presentation. Abstracts are due by December 31, 2026',
-    rules: ['The work must be original.', 'Bring the paper as a PDF together with your slides.'],
+    prize: 'Up to INR 2,500',
+    format: 'An abstract, then the presentation of a technical paper',
+    rules: ['Abstracts are due by December 31, 2026.', 'The time on January 6 is to be announced.'],
+    ...poster('csd/paper-pulse', 640, 452, 'K. Parimala Spandana, K. Madhuri, K. Renuka', 'Mrs. G. V. Gayathri, Mrs. Pyla Uma'),
+    registerUrl: form('1FAIpQLSewF5sHK6NHl25ve89tboOGv7kqZ7gAd_9MK-No_p2V_3fUdQ'),
   }),
-  event('Mr. & Ms. Data Science', { type: NON_TECH, day: DAY_1, slot: 'Day 01, Forenoon', teamSize: 'Individual' }),
+  event('Mr. & Ms. Data Science', {
+    type: NON_TECH,
+    day: DAY_1,
+    teamSize: 'Individual',
+    fee: 'INR 50 per person',
+    prize: 'INR 2,000 prize pool',
+    format: 'Three rounds: a ramp walk with self introduction, a task from a lucky draw, and questions',
+    rules: [
+      'Only for CSE (Data Science) students, of all years.',
+      'Those shortlisted in the ramp walk go on to the next rounds.',
+      'Rounds 2 and 3 together decide, with one winner in each category.',
+      'Proper conduct and attire are expected. The decision of the jury is final.',
+    ],
+    ...poster('csd/mr-and-ms-data-science', 640, 378, 'Ashra Funnisha Qadri, V. Sai Sruthi', 'Dr. Om Prakash Samantray, Mrs. K. Venkat Lakshmi'),
+    registerUrl: form('1FAIpQLSdcJzg7XC2YAKbnO9vfbBKFfci4IAeGSv8lwHPTC6ncyInM-A'),
+  }),
   event('Short-film Contest', {
     type: NON_TECH,
     day: DAY_1,
     slot: 'Day 01, Forenoon',
     venue: 'I Block, I-503',
-    teamSize: 'Individual or team',
-    fee: 'INR 100 per team',
-    prize: 'Cash prizes',
-    format: 'A film of up to 5 minutes on the theme "Based on Mode Condition"',
-    rules: ['Films made with AI are not accepted.'],
+    teamSize: '1 - 4 Members',
+    fee: 'INR 150 per team',
+    prize: 'Up to INR 2,000',
+    format: 'A film of up to 5 minutes in a genre drawn 2 or 3 days before, such as comedy, drama or a message',
+    rules: [
+      'The finished film is handed in by the evening of January 6, 2027.',
+      'Films made with AI are not accepted.',
+      'Offensive or inappropriate content is disqualified.',
+      'Out of 100 marks: genre 20, video 30, audio 30, story and message 20.',
+      'Those who come alone can be put together in a team.',
+    ],
+    ...poster('csd/short-film-contest', 640, 360, 'G. Hari Kiran, Ch. Venkata Vardhan, Ch. Manikanta', 'Mrs. I. Swathi, Mrs. T. Malika'),
+    registerUrl: form('1FAIpQLSeoSsrS1YTn9Z6t3baRzQf6tF7aplnkRTqNj0fJPGbNf_M5GA'),
   }),
   event('Treasure Hunt', {
     type: NON_TECH,
@@ -105,15 +161,29 @@ export const SPIRIT_EVENTS = [
     venue: 'I Block, I-505',
     teamSize: '1 - 3 Members',
     fee: 'INR 29 for 1, INR 49 for 2, INR 69 for 3',
-    format: 'The Clone Experiment, a hunt from clue to clue',
-    rules: ['Teams do not share answers and leave the clues as they found them.'],
+    prize: 'Up to INR 2,000',
+    format: 'The Clone Experiment, a hunt of about an hour from clue to clue',
+    rules: [
+      'The clues are solved in the order given.',
+      'Phones and help from outside are not allowed, unless the organizers permit it.',
+      'Nothing on the campus is damaged or disturbed.',
+      'The team that finds the treasure in the shortest time wins.',
+    ],
+    ...poster('csd/treasure-hunt', 640, 454, 'G. Harini Priya, A. Joshnavi', 'Dr. J. Aruna Devi, Mrs. S. Aruna Jyothi'),
+    registerUrl: form('1FAIpQLScvLLEWvisV9GQ1Y-uT608hsKyyucLAU7IojzbCIbDfzkD_Pw'),
   }),
   event('Funtopia', {
     type: NON_TECH,
     day: DAY_2,
     slot: 'Day 02, Forenoon',
     venue: 'I Block, I-504',
-    format: 'Fun games, explained to the teams on the spot',
+    teamSize: '3 - 5 Members',
+    fee: 'INR 100 for 3, INR 130 for 4, INR 170 for 5',
+    prize: 'Up to INR 2,000',
+    format: 'Five games: bottle snatching, paper unfolding, missing lyrics, balloon popping and balloon cups',
+    rules: ['Follow the host, whose decision is final.', 'Cheating and help from outside are not allowed.'],
+    ...poster('csd/funtopia', 640, 360, 'G. Meghana, B. Tejaswini', 'Mr. N. Seetayya, Mr. J. Chaitanya'),
+    registerUrl: form('1FAIpQLSc-tZktFrq6AAeh8LSgGOhFtmxVQT9Ik71mZiRSdYuRLkRECA'),
   }),
   event('Guide the Blind', {
     type: NON_TECH,
@@ -121,8 +191,16 @@ export const SPIRIT_EVENTS = [
     slot: 'Day 02, Afternoon',
     venue: 'I Block, I-506',
     teamSize: '3 Members',
-    format: 'Three rounds: Aim & Throw (10 points), Blind Artist (15) and Cup Tower (10)',
-    rules: ['Help the blindfolded player with words only.', 'Touching the player or peeking is not allowed.'],
+    fee: 'INR 100 per team',
+    prize: 'Up to INR 2,000',
+    format: 'Three rounds: Aim & Throw (2 minutes, 10 points), Blind Artist (3 minutes, 15) and Cup Tower (4 minutes, 10)',
+    rules: [
+      'One player is blindfolded; the others help with words only.',
+      'Touching the player, peeking or taking off the blindfold is not allowed.',
+      'The highest score of all three rounds wins.',
+    ],
+    ...poster('csd/guide-the-blind', 640, 360, 'G. Hari Kiran, P. Harini', 'Mrs. A. Bhagya Lakshmi, Dr. I. S. Siva Rao'),
+    registerUrl: form('1FAIpQLSd6ePac4cm2KdEcPSVWPLMJv7DbmxNf_bBGRg0BN2X7ggHNZA'),
   }),
 ];
 
@@ -371,28 +449,72 @@ export const CURSORS_EVENTS = [
     ],
   }),
   event('Code Quest', cursors(TECH, 'INR 50 per person', '1 - 2 Members', 'Programming problems against the clock, in three levels', {
+    ...poster('cse/code-quest', 640, 452, 'Mithun Sai, Balaraju, Shanmukha', 'G. Santhoshi, N. Marline Joyce'),
     rules: [
       'Code IQ: programming questions with a choice of answers, 20 minutes.',
       'Code Shuffle: put the code in the right order, 40 minutes.',
       'Code Survival: three problems with three lives, 80 minutes.',
     ],
   })),
-  event('Debug Domino', cursors(TECH, 'INR 30 per person', '1 - 4 Members', 'Find and fix the errors in code; each solution leads to the next challenge')),
-  event('Tech Treasure Hunt', cursors(TECH, 'INR 50 per person', '1 - 4 Members', 'Solve technical clues one after another to reach the treasure')),
-  early('Poster Presentation', '2027-01-04', '', cursors(TECH, 'INR 30 per person', '2 Members', 'Present a technical idea or topic on a poster and explain it to the judges')),
-  event('Technical Tambola', cursors(TECH, '', '2 Members', 'Tambola in which the answers to tech questions are marked on the ticket')),
-  event('Shark Tank', cursors(TECH, 'INR 30 per team', '2 Members', 'Pitch a business idea to a panel of judges and defend it in a question round')),
-  event('Puzzle Vault', cursors(TECH, 'INR 30', 'Individual', 'Logic and technical puzzles to crack within a time limit')),
-  event('Tech Trivia', cursors(TECH, 'INR 30', 'Individual', 'A quiz of three rounds of 30 minutes each on Python, Java, C, logical reasoning and aptitude')),
-  event('Paper Presentation', cursors(TECH, 'INR 30 per person', 'Individual', 'Present a research paper on a technical topic and answer the judges', { day: DAY_1 })),
-  event('Mr. & Ms. Cursors', cursors(NON_TECH, 'INR 50 per person', '2 Members', 'Self introduction, talent, ramp walk, questions, games and spot challenges', { day: DAY_1 })),
-  event('Brain Busters', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Riddles, reasoning and brain teasers', { day: BOTH })),
-  event('Maze Makers', cursors(NON_TECH, 'INR 30', '2 Members', 'A maze challenge of planning, direction sense and teamwork')),
-  event('Questopia', cursors(NON_TECH, 'INR 30 per person', '2 Members', 'A mystery auction and treasure hunt, completed stage by stage', { day: BOTH })),
-  early('E-Sports', '2026-12-30', '', cursors(NON_TECH, 'INR 50 per person', 'Individual', 'A gaming tournament of strategy, reflexes and teamwork')),
-  event('Pixel Party', cursors(NON_TECH, 'INR 30', '2 Members', 'A visual challenge of pictures, creativity and observation')),
-  event('Reel Mania', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Shoot and edit a short reel, judged on creativity and storytelling', { day: DAY_1 })),
-  early('Mystery Room', '2027-01-04', '', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Search for clues and solve the mystery before time runs out')),
-  event('Arts & Crafts', cursors(NON_TECH, 'INR 30', 'Individual', 'Make artwork or craft items from the materials given')),
-  early('Flash Mob', '2026-12-31', '02:00 PM', { type: 'Launch event', venue: 'ANITS Open Auditorium' }),
+  event('Debug Domino', cursors(TECH, 'INR 30 per person', '1 - 4 Members', 'Find and fix the errors in code; each solution leads to the next challenge', {
+    ...poster('cse/debug-domino', 640, 452, 'Kusaraju, Manaswini, Aruna', 'Y. Sujatha, Dr. N. Uday Kumar'),
+  })),
+  event('Tech Treasure Hunt', cursors(TECH, 'INR 50 per person', '1 - 4 Members', 'Solve technical clues one after another to reach the treasure', {
+    ...poster('cse/tech-treasure-hunt', 640, 452, 'Keerthi, Bhuvana, Tanuj', 'Dr. S. A. Bhavani, Ch. Kalyani'),
+  })),
+  early('Poster Presentation', '2027-01-04', '', cursors(TECH, 'INR 30 per person', '2 Members', 'Present a technical idea or topic on a poster and explain it to the judges', {
+    ...poster('cse/poster-presentation', 640, 452, 'P. Sai Poojitha, R. Thanusha, B. Thanmaye', 'Dr. D. Naga Tej, Dr. G. Sateesh'),
+  })),
+  event('Technical Tambola', cursors(TECH, '', '2 Members', 'Tambola in which the answers to tech questions are marked on the ticket', {
+    ...poster('cse/technical-tambola', 640, 427, 'Indravalli, Indu, Nikitha, Ashwitha', 'K. Rachitha, S. Tanuja'),
+  })),
+  event('Shark Tank', cursors(TECH, 'INR 30 per team', '2 Members', 'Pitch a business idea to a panel of judges and defend it in a question round', {
+    ...poster('cse/shark-tank', 640, 427, 'M. Shanmukha Rao, U. Manoj, G. Shadrak Babu', 'Dr. A. Rohini, N. Preeti'),
+  })),
+  event('Puzzle Vault', cursors(TECH, 'INR 30', 'Individual', 'Logic and technical puzzles to crack within a time limit', {
+    ...poster('cse/puzzle-vault', 640, 427, 'Tanmaye, Poojitha, Tanusha'),
+  })),
+  event('Tech Trivia', cursors(TECH, 'INR 30', 'Individual', 'A quiz of three rounds of 30 minutes each on Python, Java, C, logical reasoning and aptitude', {
+    ...poster('cse/tech-trivia', 640, 427, 'Gagana Sri Velagu, V. Vandhana, K. Richita', 'Dr. Ch. Babi, Dr. Ch. Lakshmi Narayana'),
+  })),
+  event('Paper Presentation', cursors(TECH, 'INR 30 per person', 'Individual', 'Present a research paper on a technical topic and answer the judges', {
+    ...poster('cse/paper-presentation', 640, 480, 'T. Dharanish Kumar, Md. M. Fathima, Md. Mehadi Abbas', 'Dr. R. V. V. Murali Krishna, Dr. B. Meena'),
+    day: DAY_1,
+  })),
+  event('Mr. & Ms. Cursors', cursors(NON_TECH, 'INR 50 per person', '2 Members', 'Self introduction, talent, ramp walk, questions, games and spot challenges', {
+    ...poster('cse/mr-and-ms-cursors', 636, 900, 'K. Alekhya, K. Rahul, K. Krishnam Raju, Praveen Gudipudi', 'G. Gowri Pushpa, D. Aswini, S. Anusha, Dr. S. Mohan Krishna'),
+    day: DAY_1,
+  })),
+  event('Brain Busters', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Riddles, reasoning and brain teasers', {
+    ...poster('cse/brain-busters', 640, 480, 'A. Eshin, B. Gautham, S. Dhineshkumar', 'P. Spandana Valli, Y. Padmasree'),
+    day: BOTH,
+  })),
+  event('Maze Makers', cursors(NON_TECH, 'INR 30', '2 Members', 'A maze challenge of planning, direction sense and teamwork', {
+    ...poster('cse/maze-makers', 640, 427, 'Kashyap, Sreyansh, Ksheeraj'),
+  })),
+  event('Questopia', cursors(NON_TECH, 'INR 30 per person', '2 Members', 'A mystery auction and treasure hunt, completed stage by stage', {
+    ...poster('cse/questopia', 640, 480, 'P. Sai Manikantha Reddy, B. Kumar, P. R. V. Karthikeya Reddy', 'N. Durga Prasad, V. Eswari Lakshmi'),
+    day: BOTH,
+  })),
+  early('E-Sports', '2026-12-30', '', cursors(NON_TECH, 'INR 50 per person', 'Individual', 'A gaming tournament of strategy, reflexes and teamwork', {
+    ...poster('cse/e-sports', 640, 480, 'Yaswanth', 'M. Satish, Ch. V. S. K. Rayudu'),
+  })),
+  event('Pixel Party', cursors(NON_TECH, 'INR 30', '2 Members', 'A visual challenge of pictures, creativity and observation', {
+    ...poster('cse/pixel-party', 640, 427, 'Swaroop, Bharath, Poorna'),
+  })),
+  event('Reel Mania', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Shoot and edit a short reel, judged on creativity and storytelling', {
+    ...poster('cse/reel-mania', 640, 480, 'Sumanth, K. M. S. Surya, Tanveer Shaik', 'B. Vineela Rani, P. Mohan Rao'),
+    day: DAY_1,
+  })),
+  early('Mystery Room', '2027-01-04', '', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Search for clues and solve the mystery before time runs out', {
+    ...poster('cse/mystery-room', 640, 480, 'Prashanthi, Spandana, Jahnavi, P. Sesrith', 'Ch. Srikanth Varma, N. Sreenivas Rao'),
+  })),
+  event('Arts & Crafts', cursors(NON_TECH, 'INR 30', 'Individual', 'Make artwork or craft items from the materials given', {
+    ...poster('cse/arts-and-crafts', 640, 427, 'Renuka, Jahnavi Priya, Bhuvana Sri'),
+  })),
+  early('Flash Mob', '2026-12-31', '02:00 PM', {
+    ...poster('cse/flash-mob', 640, 800),
+    type: 'Launch event',
+    venue: 'ANITS Open Auditorium',
+  }),
 ];

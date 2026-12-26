@@ -441,20 +441,10 @@
   box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.2);
 }
 
-.admin-kill__actions,
-.admin-kill__order {
+.admin-kill__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.admin-kill__order .admin-icon-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.admin-photo-preview--contain img {
-  object-fit: contain;
 }
 
 /* Website views */

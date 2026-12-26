@@ -87,7 +87,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
       ...item,
       events: [
         ...item.events,
-        { title: '', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], registerUrl: '' },
+        { title: '', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], studentCoordinators: '', facultyCoordinators: '', registerUrl: '' },
       ],
     }));
 
@@ -167,8 +167,10 @@ export default function DepartmentsPanel({ content, updateContent }) {
               <Field label="Slot" value={ev.slot} onChange={(v) => setEvent(index, { slot: v })} hint="Example: Day 02, 10:00 AM" />
               <Field label="Venue" value={ev.venue} onChange={(v) => setEvent(index, { venue: v })} hint="Empty: the venue of the department" />
               <Field label="Team size" value={ev.teamSize} onChange={(v) => setEvent(index, { teamSize: v })} />
-              <Field label="Entry fee" value={ev.fee} onChange={(v) => setEvent(index, { fee: v })} hint="Example: INR 50" />
+              <Field label="Entry fee" value={ev.fee} onChange={(v) => setEvent(index, { fee: v })} hint="Example: INR 50. For columns: INR 50 for 1, INR 80 for 2" />
               <Field label="Prize" value={ev.prize} onChange={(v) => setEvent(index, { prize: v })} hint="For example INR 5,000. The amounts add up to the prize pool of the fest" />
+              <Field label="Student coordinators" value={ev.studentCoordinators} onChange={(v) => setEvent(index, { studentCoordinators: v })} hint="Names with commas between them" />
+              <Field label="Faculty coordinators" value={ev.facultyCoordinators} onChange={(v) => setEvent(index, { facultyCoordinators: v })} hint="Names with commas between them" />
               <Field label="Registration link" value={ev.registerUrl} onChange={(v) => setEvent(index, { registerUrl: v.trim() })} />
             </div>
             <RoundsEditor list={ev.rounds} lastDay={dayBefore(scheduleDays[0]?.date)} onChange={(rounds) => setEvent(index, { rounds })} />

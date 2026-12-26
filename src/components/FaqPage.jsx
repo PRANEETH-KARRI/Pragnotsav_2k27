@@ -5,7 +5,7 @@ import { useContent } from '../content/ContentContext';
 /* Questions and answers, a page of its own opened from the footer. Edited in Sys Admin. */
 export default function FaqPage() {
   const { faqs } = useContent().content;
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
 
   return (
     <main id="main-content" className="branch-page section" tabIndex={-1}>

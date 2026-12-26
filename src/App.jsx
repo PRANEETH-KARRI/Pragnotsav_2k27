@@ -645,7 +645,7 @@ export default function App() {
   }
 
   if (remoteReady && siteControl?.killSwitch) {
-    return <KillScreen control={siteControl} />;
+    return <KillScreen targetIso={meta.targetIso} />;
   }
 
   // The intro starts at once and hides the wait for the live Supabase settings.

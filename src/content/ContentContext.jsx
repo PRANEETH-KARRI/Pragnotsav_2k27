@@ -30,6 +30,7 @@ const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
 
 // What a department publishes itself, on its poster or website
 const PUBLISHED = [
+  'hod',
   'studentCoordinators',
   'facultyCoordinators',
   'shortDesc',
@@ -98,9 +99,8 @@ function startingContent() {
     sectionCards: Object.fromEntries(
       Object.entries(SECTION_CARDS).map(([id, card]) => [id, { ...card }])
     ),
-    // Sys Admin kill switch: when on, the public site shows a blank screen
-    // (optionally with a title, message and images) instead of the website.
-    siteControl: { killSwitch: false, title: '', message: '', images: [] },
+    // Sys Admin kill switch: when on, visitors see only the countdown to the fest
+    siteControl: { killSwitch: false },
   };
 }
 

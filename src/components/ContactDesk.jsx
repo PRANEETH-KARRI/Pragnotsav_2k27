@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { Mail } from 'lucide-react';
 
 /* The first tap shows the email inside the button, the next one opens a new mail to it */
-export default function ContactDesk({ label, email, subject = '' }) {
+export default function ContactDesk({ label, email }) {
   const [shown, setShown] = useState(false);
   // Phones have a mail app; on a computer Gmail opens in the browser
   const phone = window.matchMedia('(pointer: coarse)').matches;
-  const about = encodeURIComponent(subject);
   const href = phone
-    ? `mailto:${email}${about && `?subject=${about}`}`
-    : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}${about && `&su=${about}`}`;
+    ? `mailto:${email}`
+    : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
 
   return (
     <a
