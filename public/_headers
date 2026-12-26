@@ -1,0 +1,6 @@
+# For Cloudflare Pages, which sends the films and the music (src/lib/media.js)
+/*
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

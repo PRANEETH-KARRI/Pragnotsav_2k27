@@ -11,6 +11,8 @@
  *   marks   [[second, fn]] to call on the way
  *   onStart, onEnd (played), onLost (will not play, or waits too long for the network)
  */
+import { ownCopy } from '../../lib/media';
+
 const MOST_STALLED_MS = 4000;
 
 /*
@@ -70,7 +72,14 @@ export function loadFilm(host, src) {
     }
   };
   film.addEventListener('canplaythrough', () => (smooth = true), { once: true });
-  film.addEventListener('error', () => (plan ? finish('onLost') : (broken = true)));
+  film.addEventListener('error', () => {
+    const own = !rolling && !over && ownCopy(film.src);
+    if (own) {
+      loadedFrom = performance.now();
+      film.src = own;
+    } else if (plan) finish('onLost');
+    else broken = true;
+  });
   film.addEventListener('waiting', () => (stalledAt ||= performance.now()));
   film.addEventListener('playing', () => (stalledAt = 0));
   film.addEventListener('ended', () => {
@@ -78,7 +87,7 @@ export function loadFilm(host, src) {
     finish('onEnd');
   });
   // Going on at this pace the rest is here before it is wanted (or the browser fetches no more)
-  const loadedFrom = performance.now();
+  let loadedFrom = performance.now();
   const enough = (now) => {
     if (film.networkState === film.NETWORK_IDLE) return true;
     const { buffered, duration } = film;

@@ -6,6 +6,7 @@ import tallMoments from '../data/film/tall.json';
 import wideFlights from '../data/film/flights-wide.json';
 import tallFlights from '../data/film/flights-tall.json';
 import { callTimes, loadFilm } from '../campus/film/filmPlayer';
+import { mediaUrl } from '../lib/media';
 
 /*
  * The campus behind everything. The intro film is a video, recorded from our own 3D
@@ -176,7 +177,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       filming = true;
       filmHost.classList.remove('is-over');
       hang();
-      intro = loadFilm(filmHost, filmFile(`${shape}-${live.current.theme}.mp4`));
+      intro = loadFilm(filmHost, mediaUrl(filmFile(`${shape}-${live.current.theme}.mp4`)));
       const { film, go } = intro;
       const { bell, flaps } = MOMENTS[shape];
       go({
@@ -206,7 +207,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     const flightFilm = (id, back) => {
       const { width, height } = size();
       const on = shapeOf(width || window.innerWidth, height || window.innerHeight);
-      return { src: filmFile(`${flightOf(id, back)}-${on}-${live.current.theme}.mp4`), moments: FLIGHTS[on][flightOf(id, back)] };
+      return { src: mediaUrl(filmFile(`${flightOf(id, back)}-${on}-${live.current.theme}.mp4`)), moments: FLIGHTS[on][flightOf(id, back)] };
     };
     const canTour = (id) => Boolean(!gone && !still && !prefersReduced() && !savesData() && !filming && !touring && FLIGHTS.wide[flightOf(id)]);
     const warmTour = (id, back = false) => {

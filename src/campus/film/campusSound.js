@@ -10,6 +10,8 @@
  * All but the music is made here with Web Audio. start() only works when the browser
  * allows sound, see whenSoundIsAllowed.
  */
+import { mediaUrl, ownCopy } from '../../lib/media';
+
 const MUSIC = '/assets/audio/lonesome-journey.m4a'; // "Lonesome Journey" by Keys of Moon (CC BY-SA 4.0), named in README.md
 const MUSIC_LOUD = 0.6; // under the wings and the bell
 const BELL = 831.54; // hertz
@@ -91,8 +93,16 @@ export function createCampusSound() {
     const hiss = noise.getChannelData(0);
     for (let i = 0; i < hiss.length; i += 1) hiss[i] = Math.random() * 2 - 1;
 
-    music = new Audio(MUSIC);
+    music = new Audio();
+    music.crossOrigin = 'anonymous'; // or Web Audio plays silence when it comes from the second host
+    music.src = mediaUrl(MUSIC);
     music.loop = true;
+    music.addEventListener('error', () => {
+      const own = ownCopy(music.src);
+      if (!own) return;
+      music.src = own;
+      if (on) roll();
+    });
     const level = ctx.createGain();
     level.gain.value = MUSIC_LOUD;
     ctx.createMediaElementSource(music).connect(level).connect(master);

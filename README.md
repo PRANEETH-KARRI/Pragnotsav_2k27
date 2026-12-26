@@ -40,6 +40,10 @@ What is typed there is saved and live at once. An entry without a name is not sh
 
 Website views counts one view for each tab the live website is opened in. The database keeps one number for each day, and nothing about the visitors. Only Sys Admin can read it.
 
+## Films and music
+
+They are most of what a visit downloads. `src/lib/media.js` names a second host for them, the Cloudflare Pages project `pragnotsav-media`, which shows the folder `public` of this repository and follows every push to main. Safari and iPhones keep loading them from the website, and so does everybody when the second host does not answer. Its address also belongs in `media-src` of `vercel.json`.
+
 ## Events and rounds
 
 The day and slot of an event are the ones at the fest. Rounds before the fest are added to the event in Sys Admin; the one at the fest is then shown as its final round. An event can also be on both days, or only before the fest. Schedule, department page, planner and every count of events follow by themselves (`src/data/eventTimes.js`).
