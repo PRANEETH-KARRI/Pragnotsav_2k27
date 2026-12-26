@@ -102,5 +102,5 @@ export function eventsAndPrizes(dept) {
   return `${length} ${length === 1 ? 'event' : 'events'} · ${pool ? `${pool} prize pool` : 'Prizes to be announced'}`;
 }
 
-export const roundsNote = (dates) =>
-  `Some events, or their first rounds, are held before the fest. The finals are on the fest days, ${dates}.`;
+export const earlyNote = (dates) =>
+  `Some events are held before the fest, so check the date of each one. The fest days are ${dates.replace(' - ', ' and ')}.`;

@@ -2,11 +2,11 @@ import { ArrowRight, Bookmark, Clock, MapPin, Trash2, Users } from 'lucide-react
 import { useContent } from '../content/ContentContext';
 import {
   BEFORE_FEST,
+  earlyNote,
   earlyRounds,
   festSlot,
   festTime,
   onlyEarly,
-  roundsNote,
   tabsOf,
   venueOf,
 } from '../data/eventTimes';
@@ -65,7 +65,7 @@ export default function PlannerPage({ savedEvents, onRemoveEvent, onClearAll, on
             <h1 className="section-header__title">My Fest Planner</h1>
             <p className="section-header__sub">
               Save events from any of the {departments.length} department fests and see them here in the order they
-              take place. {roundsNote(meta.dates)}
+              take place. {earlyNote(meta.dates)}
             </p>
           </div>
         </div>

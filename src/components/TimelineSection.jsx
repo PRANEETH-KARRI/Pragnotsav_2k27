@@ -13,11 +13,11 @@ import {
   BEFORE_FEST,
   countEvents,
   earlyItem,
+  earlyNote,
   earlyRounds,
   festTime,
   NOT_FIXED,
   onlyEarly,
-  roundsNote,
   tabsOf,
   venueOf,
 } from '../data/eventTimes';
@@ -204,9 +204,9 @@ export default function TimelineSection({
             <span className="section-pill">Two-day schedule</span>
             <h2 className="section-header__title">Event schedule</h2>
             <p className="section-header__sub">
-              The programme has {inWords(eventTotal, 'event')} from {departments.length} department fests
-              and {ceremonyTotal} {ceremonyTotal === 1 ? 'ceremony' : 'ceremonies'}. Pick a day to see them in time order and save
-              events to your planner as you go. {roundsNote(meta.dates)}
+              The programme has {inWords(eventTotal, 'event')} from {departments.length} department fests,
+              along with {ceremonyTotal} {ceremonyTotal === 1 ? 'ceremony' : 'ceremonies'}. Choose a day to see its events in
+              time order, and save the ones you like to your planner. {earlyNote(meta.dates)}
             </p>
           </div>
         </div>
