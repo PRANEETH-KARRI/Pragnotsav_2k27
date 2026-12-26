@@ -125,7 +125,6 @@ export default function SchedulePanel({ content, updateContent }) {
                 max={dayBefore(scheduleDays[0]?.date)}
                 value={item.date}
                 onChange={(v) => setEarly(index, { date: v })}
-                hint="Shown on the home page until this day is over"
               />
             </ItemCard>
           ))}

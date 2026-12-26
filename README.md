@@ -44,7 +44,7 @@ Website views counts one view for each tab the live website is opened in. The da
 
 The day and slot of an event are the ones at the fest. Rounds before the fest are added to the event in Sys Admin; the one at the fest is then shown as its final round. An event can also be on both days, or only before the fest. Schedule, department page, planner and every count of events follow by themselves (`src/data/eventTimes.js`).
 
-What Pragnotsav itself holds before the fest, such as the banner launch, is in Sys Admin under Schedule, Before the fest (`BEFORE_FEST_ITEMS` in `festData.js`). It is in the schedule and, until its day is over, on the home page over the numbers.
+What Pragnotsav itself holds before the fest is added in Sys Admin under Schedule, Before the fest. It is then in the schedule.
 
 The events the departments have published are in `src/data/departmentEvents.js`. After a department publishes new details there, raise its `fromPoster` number in `festData.js`: the saved copy in Supabase then gets them once, and later changes in Sys Admin count again. Phone numbers of people are not put on the site.
 
@@ -58,7 +58,7 @@ The events the departments have published are in `src/data/departmentEvents.js`.
 
 Music: "Lonesome Journey" by [Keys of Moon](https://keysofmoon.bandcamp.com/track/lonesome-journey), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), saved as m4a for this site. The licence asks for this credit.
 
-Photographs: Penta Balaram Murthy.
+Photographs: Penta Balaram Murthy. The portraits of the principal, the dean and the coordinator: anits.org.
 
 ## House rules
 

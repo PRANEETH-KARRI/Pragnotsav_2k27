@@ -502,26 +502,80 @@
   max-width: 58ch;
 }
 
+.about-people {
+  display: grid;
+  gap: 1rem;
+}
+
 .principal-card {
-  padding: 1.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1.35rem;
+  padding: 1.35rem;
   border: 1px solid var(--line-subtle);
   border-left: 3px solid var(--neon-gold);
   border-radius: 14px;
   background: var(--bg-obsidian);
 }
 
+.principal-card__photo {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 124px;
+  height: 124px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.principal-card__name {
+  align-self: end;
+}
+
+.principal-card__name:only-child {
+  grid-column: 1 / -1;
+}
+
 .principal-card h3 {
-  margin: 0.75rem 0 0.4rem;
-  font-size: 1.5rem;
+  margin: 0.6rem 0 0.3rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--ink-primary);
 }
 
 .principal-card p {
   margin: 0;
+  font-size: 0.95rem;
   text-align: justify;
   color: var(--ink-muted);
-  line-height: 1.65;
+  line-height: 1.6;
+  hyphens: auto;
+  text-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .principal-card {
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+
+  .principal-card p {
+    grid-column: 1 / -1;
+  }
+
+  .principal-card__name {
+    align-self: center;
+  }
+
+  .principal-card__photo {
+    grid-row: auto;
+    width: 84px;
+    height: 84px;
+  }
+
+  .principal-card h3 {
+    margin-bottom: 0;
+    font-size: 1.1rem;
+  }
 }
 
 .faq-list {

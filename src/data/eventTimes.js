@@ -49,9 +49,6 @@ export function earlyItem(item) {
   return { when: item.time ? when : `${when}, time to be announced`, order };
 }
 
-/* Whether a day like 2026-12-28 is today or still to come */
-export const notOver = (date) => Boolean(date) && midnight(date).getTime() + 24 * 60 * 60000 > Date.now();
-
 /* The day before the fest as 2027-01-06, the last one a round before it can have */
 export function dayBefore(date) {
   const day = new Date(date);

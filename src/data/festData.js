@@ -407,11 +407,6 @@ export const SCHEDULE_DAYS = [
   },
 ];
 
-// What Pragnotsav itself holds before the fest days. The date is written 2026-12-28
-export const BEFORE_FEST_ITEMS = [
-  { date: '2026-12-28', time: '', title: 'Pragnotsav Banner Launch', venue: '', track: 'Ceremonial' },
-];
-
 export const FEST_FAQS = [
   {
     q: 'Who can participate in Pragnotsav 2K27 departmental fests?',

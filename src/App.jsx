@@ -24,7 +24,6 @@ import TourOverlay from './components/TourOverlay';
 import DepartmentDirectory from './components/home/DepartmentDirectory';
 import HologramCrest from './components/HologramCrest';
 import Hero from './components/home/Hero';
-import LaunchLine from './components/home/LaunchLine';
 
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
@@ -755,7 +754,6 @@ export default function App() {
             onGreetBird={() => stageRef.current?.greet()}
           />
 
-          <LaunchLine />
           <StatsBand />
 
           {/* The slide board of every emblem, under the numbers */}

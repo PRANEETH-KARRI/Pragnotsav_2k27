@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react';
 import {
-  BEFORE_FEST_ITEMS,
   DEPARTMENT_FESTS,
   FEST_FAQS,
   FEST_META,
@@ -80,7 +79,7 @@ function startingContent() {
       ...day,
       items: day.items.map((item) => ({ ...item })),
     })),
-    beforeFest: BEFORE_FEST_ITEMS.map((item) => ({ ...item })),
+    beforeFest: [], // what Pragnotsav itself holds before the fest, added in Sys Admin
     faqs: FEST_FAQS.map((faq) => ({ ...faq })),
     homeStats: HOME_STATS.map((stat) => ({ ...stat })),
     festGallery: FEST_GALLERY.map((photo) => ({ ...photo })),
