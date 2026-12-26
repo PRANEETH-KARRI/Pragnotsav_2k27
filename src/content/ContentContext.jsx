@@ -8,12 +8,12 @@ import {
   useState,
 } from 'react';
 import {
+  BEFORE_FEST_ITEMS,
   DEPARTMENT_FESTS,
   FEST_FAQS,
   FEST_META,
   SCHEDULE_DAYS,
   SOCIAL_LINKS,
-  SPONSORS,
 } from '../data/festData';
 import { HOME_STATS } from '../data/statsData';
 import { DEPT_GALLERIES, FEST_GALLERY } from '../data/galleryData';
@@ -92,9 +92,8 @@ const OLD_EVENTS = [
   'Total Station Surveying Hunt',
 ];
 
-// A copy saved before this number still has the made-up sponsors, ceremonies and number of colleges
+// A copy saved before this number still has the made-up ceremonies and number of colleges
 const REAL_ONLY = 1;
-const OLD_SPONSORS = ['vanguard', 'deccan', 'coromandel', 'bytecraft', 'kalinga', 'vizagport', 'alumni', 'coastal'];
 const OLD_ITEMS = [
   'Delegate Welcome & Campus Check-In',
   'Inauguration Ceremony & Silver Jubilee Lamp Lighting',
@@ -107,7 +106,6 @@ const OLD_ITEMS = [
 /* What was added in Sys Admin stays */
 function withoutSamples(base, saved) {
   const next = { ...saved };
-  if (Array.isArray(saved.sponsors)) next.sponsors = saved.sponsors.filter(({ id }) => !OLD_SPONSORS.includes(id));
   if (Array.isArray(saved.homeStats)) {
     next.homeStats = saved.homeStats.map((stat) => (stat.id === 'colleges' && stat.value === 150 ? { ...stat, value: 0 } : stat));
   }
@@ -137,6 +135,8 @@ function startingContent() {
     departments: sortDepartmentsAsc(
       DEPARTMENT_FESTS.map((dept) => ({
         ...dept,
+        // Added in Sys Admin once they are confirmed
+        sponsors: [],
         hod: { ...dept.hod },
         facultyMembers: dept.facultyMembers.map((member) => ({ ...member })),
         facultyCoordinators: (dept.facultyCoordinators || []).map((person) => ({ ...person })),
@@ -152,7 +152,7 @@ function startingContent() {
       ...day,
       items: day.items.map((item) => ({ ...item })),
     })),
-    sponsors: SPONSORS.map((sponsor) => ({ ...sponsor })),
+    beforeFest: BEFORE_FEST_ITEMS.map((item) => ({ ...item })),
     faqs: FEST_FAQS.map((faq) => ({ ...faq })),
     homeStats: HOME_STATS.map((stat) => ({ ...stat })),
     festGallery: FEST_GALLERY.map((photo) => ({ ...photo })),
@@ -215,8 +215,9 @@ function mergeContentSnapshot(base, stored) {
     } else if (key === 'sectionCards' && saved[key] && typeof saved[key] === 'object') {
       const mergedCards = { ...base.sectionCards };
       for (const [id, card] of Object.entries(saved.sectionCards)) {
-        if (card && typeof card === 'object') {
-          mergedCards[id] = { ...(base.sectionCards[id] || {}), ...card };
+        // A card of a section that is gone from the site is left out
+        if (base.sectionCards[id] && card && typeof card === 'object') {
+          mergedCards[id] = { ...base.sectionCards[id], ...card };
         }
       }
       merged.sectionCards = mergedCards;

@@ -34,12 +34,6 @@ export const SECTION_CARDS = {
     meta: 'Pictures from Pragnotsav 2K27',
     watermark: 'GALLERY',
   },
-  sponsors: {
-    kicker: 'Our partners',
-    title: 'Sponsors',
-    meta: 'Industry and alumni partners',
-    watermark: 'PARTNERS',
-  },
   about: {
     kicker: 'Silver Jubilee legacy',
     title: 'About ANITS',

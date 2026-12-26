@@ -40,6 +40,8 @@ At `/sys-admin`, with a password only. All content of the site can be changed th
 
 The day and slot of an event are the ones at the fest. Rounds before the fest are added to the event in Sys Admin; the one at the fest is then shown as its final round. An event can also be on both days, or only before the fest. Schedule, department page, planner and every count of events follow by themselves (`src/data/eventTimes.js`).
 
+What Pragnotsav itself holds before the fest, such as the banner launch, is in Sys Admin under Schedule, Before the fest (`BEFORE_FEST_ITEMS` in `festData.js`). It is in the schedule and, until its day is over, on the home page over the numbers.
+
 The events the departments have published are in `src/data/departmentEvents.js`. After a department publishes new details there, raise its `fromPoster` number in `festData.js`: the saved copy in Supabase then gets them once, and later changes in Sys Admin count again. Phone numbers of people are not put on the site.
 
 ## Security
@@ -63,6 +65,6 @@ Photographs: Penta Balaram Murthy.
 
 ## Still open
 
-- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the events and contacts of CSE, the email of ARC, the sponsors, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
+- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the events and contacts of CSE, the email of ARC, the sponsors of every department, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

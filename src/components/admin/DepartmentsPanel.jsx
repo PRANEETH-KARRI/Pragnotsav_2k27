@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BEFORE_FEST, eventsAndPrizes } from '../../data/eventTimes';
+import { BEFORE_FEST, dayBefore, eventsAndPrizes } from '../../data/eventTimes';
+import DeptSwitch from './DeptSwitch';
 import Field from './Field';
 
 /* A list of people with their roles: change, add, remove */
@@ -89,14 +90,6 @@ function RoundsEditor({ list = [], lastDay, onChange }) {
   );
 }
 
-/* The day before the fest as 2027-01-06, the last one a round before it can have */
-function dayBefore(date) {
-  const day = new Date(date);
-  if (Number.isNaN(day.getTime())) return undefined;
-  day.setDate(day.getDate() - 1);
-  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
-}
-
 export default function DepartmentsPanel({ content, updateContent }) {
   const { departments, scheduleDays } = content;
   const [selectedId, setSelectedId] = useState(departments[0]?.id || '');
@@ -141,18 +134,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
 
   return (
     <div className="admin-panel">
-      <div className="admin-dept-switch" role="tablist" aria-label="Choose department">
-        {departments.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`pill-btn ${item.id === dept.id ? 'is-active' : ''}`}
-            onClick={() => setSelectedId(item.id)}
-          >
-            {item.deptCode}
-          </button>
-        ))}
-      </div>
+      <DeptSwitch departments={departments} selectedId={dept.id} onSelect={setSelectedId} />
 
       <h2 className="admin-section-title">{dept.festName} details</h2>
       <div className="admin-grid admin-grid--2">

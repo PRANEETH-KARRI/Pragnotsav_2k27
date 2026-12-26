@@ -17,13 +17,13 @@ import KillScreen from './components/KillScreen';
 import MouseEffects from './components/MouseEffects';
 import PageTransition from './components/PageTransition';
 import RulesSection from './components/RulesSection';
-import SponsorsSection from './components/SponsorsSection';
 import StatsBand from './components/StatsBand';
 import TimelineSection from './components/TimelineSection';
 import TourOverlay from './components/TourOverlay';
 import DepartmentDirectory from './components/home/DepartmentDirectory';
 import HologramCrest from './components/HologramCrest';
 import Hero from './components/home/Hero';
+import LaunchLine from './components/home/LaunchLine';
 
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
@@ -414,8 +414,6 @@ export default function App() {
           '.rules-grid',
           '.ragging-card',
           '.rules-note',
-          '.sponsors-grid',
-          '.become-sponsor-banner',
           '.about-grid',
           '.council-grid',
         ];
@@ -744,6 +742,7 @@ export default function App() {
             onGreetBird={() => stageRef.current?.greet()}
           />
 
+          <LaunchLine />
           <StatsBand />
 
           {/* The slide board of every emblem, under the numbers */}
@@ -762,8 +761,6 @@ export default function App() {
           />
 
           <RulesSection onNavigateHomeSection={navigateHomeSection} />
-
-          <SponsorsSection />
 
           <AboutSection />
         </main>

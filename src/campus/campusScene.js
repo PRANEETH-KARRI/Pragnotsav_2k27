@@ -2373,7 +2373,7 @@ export async function createCampusScene({ canvas, width, height, dpr, mobile, lo
   };
 
   // --- The film: the bird who brings the light --------------------------------------------
-  // The crest of the Silver Jubilee scatters into golden dots that rush past us, and we drop
+  // The emblem of ANITS scatters into golden dots that rush past us, and we drop
   // through a cloud. Four looks at the college with nobody in them, each further in than the
   // last. Then the ANITS letters on the tower, and the sparrow for the first time: it comes out
   // from behind the A and stands beside it. It dives, and we see what it sees: off the tower,

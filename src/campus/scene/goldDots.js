@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /*
- * The crest of the Silver Jubilee in golden dots. They stand exactly where the opening
+ * The emblem of ANITS in golden dots. They stand exactly where the opening
  * screen shows the crest (.intro__crest in main.css has the same size and place), then they
  * scatter and rush past us.
  */

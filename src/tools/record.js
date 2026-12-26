@@ -102,7 +102,7 @@ function createShutter(from) {
 const openStage = async (name) => {
   const { width, height, dpr } = SHAPES[name];
   const canvas = document.createElement('canvas');
-  const [logo, crest] = await Promise.all([picture('/assets/anits-logo.webp'), picture('/assets/anits-jubilee-white.webp'), document.fonts?.load('800 104px "Bricolage Grotesque"')]);
+  const [logo, crest] = await Promise.all([picture('/assets/anits-logo.webp'), picture('/assets/anits-emblem.webp'), document.fonts?.load('800 104px "Bricolage Grotesque"')]);
   const stage = await createCampusScene({ canvas, width, height, dpr, mobile: false, logo, crest, fine: true });
   stage.resize(width, height);
   return { stage, shutter: createShutter(canvas) };

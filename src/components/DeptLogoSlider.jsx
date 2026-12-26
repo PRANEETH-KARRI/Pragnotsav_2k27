@@ -11,7 +11,7 @@ export default function DeptLogoSlider({ dept }) {
 
   const slides = [
     { id: 'dept', label: dept.festName },
-    { id: 'anits', label: 'ANITS Silver Jubilee', src: '/assets/anits-jubilee-white.webp' },
+    { id: 'anits', label: 'ANITS', src: '/assets/anits-emblem.webp' },
     { id: 'council', label: 'ANITS Student Council', src: '/assets/student-council-holo.webp' },
   ];
 

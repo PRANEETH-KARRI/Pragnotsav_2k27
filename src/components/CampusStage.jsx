@@ -331,7 +331,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       const [{ createCampusScene, carveStatues }, logo, crest] = await Promise.all([
         import('../campus/campusScene'),
         load('/assets/anits-logo.webp'),
-        load('/assets/anits-jubilee-white.webp').catch(() => null),
+        load('/assets/anits-emblem.webp').catch(() => null),
         document.fonts?.load('800 104px "Bricolage Grotesque"').catch(() => {}),
       ]);
       if (gone || flat) return;

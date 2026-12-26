@@ -12,6 +12,7 @@ import { useContent } from '../content/ContentContext';
 import {
   BEFORE_FEST,
   countEvents,
+  earlyItem,
   earlyRounds,
   festTime,
   NOT_FIXED,
@@ -35,7 +36,7 @@ export default function TimelineSection({
   onOpenBranchPage,
 }) {
   const { content } = useContent();
-  const { meta, departments, scheduleDays } = content;
+  const { meta, departments, scheduleDays, beforeFest } = content;
   const [selectedDay, setSelectedDay] = useState(
     () => scheduleDays[0]?.id || 'day1'
   );
@@ -55,22 +56,30 @@ export default function TimelineSection({
     const early = { id: EARLY, label: BEFORE_FEST, entries: [] };
     const later = { id: LATER, label: NOT_FIXED, entries: [] };
 
+    // What the college itself holds, before the fest and on its days
+    const addGeneral = (day, item, time, order) =>
+      day.entries.push({
+        id: `general::${day.id}::${item.time}::${item.title}`,
+        time,
+        sortMinutes: order,
+        title: item.title,
+        venue: item.venue || 'Venue to be announced',
+        category: item.track,
+        deptId: null,
+        deptCode: 'ANITS',
+        festName: item.track,
+        accent: '#22D3EE',
+        isDepartmentEvent: false,
+      });
+
+    beforeFest.forEach((item) => {
+      const { when, order } = earlyItem(item);
+      addGeneral(early, item, when, order);
+    });
     days.forEach((day) => {
       (day.items || []).forEach((item) => {
         const { time, order } = festTime({ day: day.label, slot: item.time });
-        day.entries.push({
-          id: `general::${day.id}::${item.time}::${item.title}`,
-          time,
-          sortMinutes: order,
-          title: item.title,
-          venue: item.venue || 'Venue to be announced',
-          category: item.track,
-          deptId: null,
-          deptCode: 'ANITS',
-          festName: item.track,
-          accent: '#22D3EE',
-          isDepartmentEvent: false,
-        });
+        addGeneral(day, item, time, order);
       });
     });
 
@@ -128,7 +137,7 @@ export default function TimelineSection({
     });
 
     return days;
-  }, [departments, scheduleDays]);
+  }, [departments, scheduleDays, beforeFest]);
 
   const matchesBranch = useCallback(
     (entry, branch = selectedBranch) => {
@@ -181,7 +190,7 @@ export default function TimelineSection({
 
   // The whole programme, each event counted once however many days or rounds it has
   const eventTotal = countEvents(departments);
-  const ceremonyTotal = scheduleDays.reduce((sum, day) => sum + (day.items || []).length, 0);
+  const ceremonyTotal = scheduleDays.reduce((sum, day) => sum + (day.items || []).length, beforeFest.length);
   const chosenTotal = {
     'All Events': eventTotal + ceremonyTotal,
     'Ceremonial & General': ceremonyTotal,

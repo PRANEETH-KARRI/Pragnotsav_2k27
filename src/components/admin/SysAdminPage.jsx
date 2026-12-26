@@ -32,6 +32,7 @@ const NAV_GROUPS = [
     label: 'Departments',
     items: [
       { id: 'departments', label: 'Departments and events', desc: 'Each department fest, its people and its competitions.' },
+      { id: 'sponsors', label: 'Sponsors', desc: 'The sponsors of each department fest, shown on its page.' },
     ],
   },
   {
@@ -43,7 +44,6 @@ const NAV_GROUPS = [
   {
     label: 'Information',
     items: [
-      { id: 'sponsors', label: 'Sponsors', desc: 'Partners shown in the sponsors section.' },
       { id: 'faq', label: 'FAQ and legacy', desc: 'Questions and answers, and the Silver Jubilee stats.' },
       { id: 'rules', label: 'Rules and guide', desc: 'Participation steps and the general rules.' },
     ],

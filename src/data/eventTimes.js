@@ -43,6 +43,23 @@ export function earlyRounds(ev) {
     .sort((a, b) => a.order - b.order);
 }
 
+/* The same for something Pragnotsav itself holds before the fest: { date, time, title, venue } */
+export function earlyItem(item) {
+  const [{ when, order }] = earlyRounds({ day: BEFORE_FEST, rounds: [{ date: item.date, time: item.time }] });
+  return { when: item.time ? when : `${when}, time to be announced`, order };
+}
+
+/* Whether a day like 2026-12-28 is today or still to come */
+export const notOver = (date) => Boolean(date) && midnight(date).getTime() + 24 * 60 * 60000 > Date.now();
+
+/* The day before the fest as 2027-01-06, the last one a round before it can have */
+export function dayBefore(date) {
+  const day = new Date(date);
+  if (Number.isNaN(day.getTime())) return undefined;
+  day.setDate(day.getDate() - 1);
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+}
+
 /* The days of the fest it is on, of the labels given */
 const festDays = (ev, labels) => labels.filter((label) => ev.day?.includes(label));
 

@@ -48,6 +48,40 @@
   }
 }
 
+/* What is held before the fest, over the numbers */
+.launch-line {
+  padding: 1.1rem 0;
+  border-bottom: 0;
+}
+
+.launch-line__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.launch-line__item + .launch-line__item {
+  margin-top: 0.7rem;
+}
+
+.launch-line__item svg {
+  flex: none;
+  color: var(--neon-gold);
+}
+
+[data-theme="light"] .launch-line__item svg {
+  color: var(--neon-cyan);
+}
+
+.launch-line__item strong {
+  color: var(--ink-primary);
+  font-size: 1.05rem;
+}
+
 /* The slide board under the numbers */
 .emblem-band {
   padding: 2.25rem 0;

@@ -7,7 +7,6 @@ const NAV_LINKS = [
   { id: 'departments', label: 'Fests' },
   { id: 'schedule', label: 'Schedule' },
   { id: 'rules', label: 'Rules' },
-  { id: 'sponsors', label: 'Sponsors' },
   // Pages of their own
   { id: '/gallery', label: 'Gallery' },
   { id: '/map', label: 'Map' },

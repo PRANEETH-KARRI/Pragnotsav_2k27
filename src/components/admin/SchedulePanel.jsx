@@ -1,8 +1,40 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { dayBefore } from '../../data/eventTimes';
 import Field from './Field';
 
+/* One entry of the programme. children: fields only some entries have */
+function ItemCard({ number, item, onChange, onRemove, children }) {
+  return (
+    <div className="admin-subcard">
+      <div className="admin-card__head">
+        <strong>Item {number}</strong>
+        <button
+          type="button"
+          className="admin-icon-btn"
+          aria-label={`Remove ${item.title}`}
+          onClick={() => {
+            if (window.confirm('Remove this schedule item?')) onRemove();
+          }}
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+      <div className="admin-grid admin-grid--2">
+        {children}
+        <Field label="Time" value={item.time} onChange={(v) => onChange({ time: v })} hint="Empty: to be announced" />
+        <Field label="Title" value={item.title} onChange={(v) => onChange({ title: v })} />
+        <Field label="Venue" value={item.venue} onChange={(v) => onChange({ venue: v })} hint="Empty: to be announced" />
+        <Field label="Track" value={item.track} onChange={(v) => onChange({ track: v })} />
+      </div>
+    </div>
+  );
+}
+
 export default function SchedulePanel({ content, updateContent }) {
-  const { scheduleDays } = content;
+  const { scheduleDays, beforeFest } = content;
+
+  const setEarly = (index, patch) =>
+    updateContent('beforeFest', (prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
 
   const setDay = (index, patch) => {
     updateContent('scheduleDays', (prev) =>
@@ -69,7 +101,6 @@ export default function SchedulePanel({ content, updateContent }) {
   };
 
   const removeItem = (dayIndex, itemIndex) => {
-    if (!window.confirm('Remove this schedule item?')) return;
     updateContent('scheduleDays', (prev) =>
       prev.map((day, i) =>
         i === dayIndex
@@ -85,6 +116,44 @@ export default function SchedulePanel({ content, updateContent }) {
         Keep day labels like Day 01 and Day 02 so department events stay linked.
         If you rename a day here, linked events update with it.
       </p>
+      <div className="admin-card">
+        <div className="admin-events-head">
+          <h2 className="admin-section-title">Before the fest</h2>
+          <button
+            type="button"
+            className="btn btn--outline btn--sm"
+            onClick={() =>
+              updateContent('beforeFest', (prev) => [
+                ...prev,
+                { date: '', time: '', title: 'New session', venue: '', track: 'General' },
+              ])
+            }
+          >
+            <Plus size={14} />
+            <span>Add item</span>
+          </button>
+        </div>
+        <div className="admin-list">
+          {beforeFest.map((item, index) => (
+            <ItemCard
+              key={index}
+              number={index + 1}
+              item={item}
+              onChange={(patch) => setEarly(index, patch)}
+              onRemove={() => updateContent('beforeFest', (prev) => prev.filter((_, i) => i !== index))}
+            >
+              <Field
+                label="Date"
+                type="date"
+                max={dayBefore(scheduleDays[0]?.date)}
+                value={item.date}
+                onChange={(v) => setEarly(index, { date: v })}
+                hint="Shown on the home page until this day is over"
+              />
+            </ItemCard>
+          ))}
+        </div>
+      </div>
       {scheduleDays.map((day, dayIndex) => (
         <div key={day.id} className="admin-card">
           <div className="admin-grid admin-grid--3">
@@ -104,25 +173,13 @@ export default function SchedulePanel({ content, updateContent }) {
 
           <div className="admin-list">
             {day.items.map((item, itemIndex) => (
-              <div key={`${day.id}-${itemIndex}`} className="admin-subcard">
-                <div className="admin-card__head">
-                  <strong>Item {itemIndex + 1}</strong>
-                  <button
-                    type="button"
-                    className="admin-icon-btn"
-                    aria-label={`Remove ${item.title}`}
-                    onClick={() => removeItem(dayIndex, itemIndex)}
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-                <div className="admin-grid admin-grid--2">
-                  <Field label="Time" value={item.time} onChange={(v) => setItem(dayIndex, itemIndex, { time: v })} />
-                  <Field label="Title" value={item.title} onChange={(v) => setItem(dayIndex, itemIndex, { title: v })} />
-                  <Field label="Venue" value={item.venue} onChange={(v) => setItem(dayIndex, itemIndex, { venue: v })} />
-                  <Field label="Track" value={item.track} onChange={(v) => setItem(dayIndex, itemIndex, { track: v })} />
-                </div>
-              </div>
+              <ItemCard
+                key={`${day.id}-${itemIndex}`}
+                number={itemIndex + 1}
+                item={item}
+                onChange={(patch) => setItem(dayIndex, itemIndex, patch)}
+                onRemove={() => removeItem(dayIndex, itemIndex)}
+              />
             ))}
           </div>
         </div>

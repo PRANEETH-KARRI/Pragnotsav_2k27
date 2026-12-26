@@ -6,7 +6,6 @@ const BANNER_LABELS = {
   schedule: 'Schedule',
   rules: 'Rules',
   gallery: 'Gallery',
-  sponsors: 'Sponsors',
   about: 'About',
   map: 'Campus map',
   faq: 'Questions and answers',

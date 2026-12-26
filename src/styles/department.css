@@ -157,6 +157,21 @@
   overflow-wrap: anywhere;
 }
 
+.contact-desk svg {
+  flex: none;
+}
+
+/* On a phone the longest email still fits on one line of the card */
+@media (max-width: 480px) {
+  .become-sponsor-banner .contact-desk {
+    padding-inline: 0.6rem;
+  }
+
+  .become-sponsor-banner .contact-desk__mail {
+    font-size: 0.86em;
+  }
+}
+
 .branch-holo-panel {
   position: relative;
   overflow: hidden;

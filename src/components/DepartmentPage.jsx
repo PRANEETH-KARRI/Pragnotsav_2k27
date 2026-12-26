@@ -16,10 +16,12 @@ import {
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import { BEFORE_FEST, NOT_FIXED, earlyRounds, festSlot, onlyEarly, prizePool, tabsOf } from '../data/eventTimes';
+import ContactDesk from './ContactDesk';
 import DeptLogoSlider from './DeptLogoSlider';
 import { RoamingDoodle } from './DeptDoodle';
 import PhotoGallery from './PhotoGallery';
 import { InstagramIcon } from './SocialIcons';
+import SponsorsSection from './SponsorsSection';
 import TiltedCard from './TiltedCard';
 
 /* A headed group of names inside one of the two cards */
@@ -38,35 +40,6 @@ function People({ title, list }) {
         {!named.length && <p className="branch-faculty-sub">To be announced</p>}
       </div>
     </>
-  );
-}
-
-/* The first tap shows the email inside the button, the next one opens a new mail to it */
-function ContactDesk({ festName, email }) {
-  const [shown, setShown] = useState(false);
-  // Phones have a mail app; on a computer Gmail opens in the browser
-  const phone = window.matchMedia('(pointer: coarse)').matches;
-  const href = phone
-    ? `mailto:${email}`
-    : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
-
-  return (
-    <a
-      href={href}
-      target={phone ? undefined : '_blank'}
-      rel="noopener noreferrer"
-      className="btn btn--neon contact-desk"
-      onClick={(e) => {
-        if (shown) return;
-        e.preventDefault();
-        setShown(true);
-      }}
-    >
-      <Mail size={16} />
-      <span aria-live="polite">
-        Contact {festName} Desk {shown && <span className="contact-desk__mail">({email})</span>}
-      </span>
-    </a>
   );
 }
 
@@ -168,7 +141,7 @@ export default function DepartmentPage({
             </div>
 
             <div className="branch-hero__actions">
-              <ContactDesk key={dept.id} festName={dept.festName} email={dept.email || content.meta.email} />
+              <ContactDesk key={dept.id} label={`Contact ${dept.festName} Desk`} email={dept.email || content.meta.email} />
             </div>
           </div>
 
@@ -482,6 +455,8 @@ export default function DepartmentPage({
           </div>
         </div>
       </section>
+
+      <SponsorsSection key={`sponsors-${dept.id}`} dept={dept} email={dept.email || content.meta.email} />
     </main>
   );
 }

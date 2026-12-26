@@ -21,12 +21,12 @@ export default function HologramCrest({ resolvedTheme }) {
   const slides = useMemo(() => [
     {
       id: 'anits',
-      src: '/assets/anits-jubilee-white.webp',
+      src: '/assets/anits-emblem.webp',
       width: 640,
       height: 640,
-      alt: 'ANITS Silver Jubilee 25 years emblem',
-      title: 'ANITS Silver Jubilee',
-      subtitle: '25 years of academic excellence',
+      alt: 'ANITS emblem',
+      title: 'ANITS',
+      subtitle: 'Host of Pragnotsav 2K27',
       accentColor: resolvedTheme === 'light' ? '#0284C7' : '#22D3EE',
     },
     {

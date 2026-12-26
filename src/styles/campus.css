@@ -47,7 +47,7 @@
 .intro__cloud--d { left: -34vmax; top: 4vmax; opacity: 0.5; animation-duration: 13s; }
 .intro__cloud--e { right: -36vmax; top: -8vmax; opacity: 0.45; animation-duration: 10s; animation-direction: alternate-reverse; }
 
-/* The Silver Jubilee crest, with light passing over it. Size and place: CREST in goldDots.js */
+/* The emblem of ANITS, with light passing over it. Size and place: CREST in goldDots.js */
 .intro__crest {
   position: absolute;
   left: 50vw;
@@ -56,8 +56,8 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   background: linear-gradient(105deg, var(--crest) 42%, var(--crest-shine) 50%, var(--crest) 58%) 100% 0 / 300% 100%;
-  -webkit-mask: url('/assets/anits-jubilee-white.webp') center / contain no-repeat;
-  mask: url('/assets/anits-jubilee-white.webp') center / contain no-repeat;
+  -webkit-mask: url('/assets/anits-emblem.webp') center / contain no-repeat;
+  mask: url('/assets/anits-emblem.webp') center / contain no-repeat;
   opacity: 0;
   animation: intro-rise 0.6s ease 0.1s forwards, intro-shine 2.8s ease-in-out 0.8s infinite;
 }

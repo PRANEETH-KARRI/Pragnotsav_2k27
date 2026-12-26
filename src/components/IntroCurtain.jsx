@@ -7,7 +7,7 @@ import FilmSoundButton from './FilmSoundButton';
  * The intro for Pragnotsav 2K27: the bird who brings the light. This overlay only
  * holds what sits on top of the film (see CampusStage):
  *
- *  1. While it loads: the Silver Jubilee crest in the sky the film starts in.
+ *  1. While it loads: the emblem of ANITS in the sky the film starts in.
  *     Pure CSS motion, so it appears at once, in the light or dark of the device.
  *  2. The film: the sparrow scatters the crest. Three close looks at the college, then it
  *     comes out from behind the A of ANITS, hops round and stands on top, and flies over the
