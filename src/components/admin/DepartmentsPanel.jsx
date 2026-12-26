@@ -87,7 +87,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
       ...item,
       events: [
         ...item.events,
-        { title: '', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], studentCoordinators: '', facultyCoordinators: '', registerUrl: '' },
+        { title: '', type: '', day: '', slot: '', venue: '', teamSize: '', fee: '', prize: '', format: '', rules: [], rounds: [], studentCoordinators: '', facultyCoordinators: '', registerUrl: '', websiteUrl: '' },
       ],
     }));
 
@@ -118,7 +118,6 @@ export default function DepartmentsPanel({ content, updateContent }) {
         <Field label="HOD experience" value={dept.hod?.experience} onChange={(v) => setHod('experience', v)} />
         <Field label="Registration link" value={dept.registerUrl} onChange={(v) => setField('registerUrl', v.trim())} hint="The Register button beside the poster" />
         <Field label="Fest website" value={dept.websiteUrl} onChange={(v) => setField('websiteUrl', v.trim())} />
-        <Field label="Website name, if not the fest's" value={dept.websiteName} onChange={(v) => setField('websiteName', v)} />
       </div>
       <Field
         label="Note on passes and fees"
@@ -172,6 +171,7 @@ export default function DepartmentsPanel({ content, updateContent }) {
               <Field label="Student coordinators" value={ev.studentCoordinators} onChange={(v) => setEvent(index, { studentCoordinators: v })} hint="Names with commas between them" />
               <Field label="Faculty coordinators" value={ev.facultyCoordinators} onChange={(v) => setEvent(index, { facultyCoordinators: v })} hint="Names with commas between them" />
               <Field label="Registration link" value={ev.registerUrl} onChange={(v) => setEvent(index, { registerUrl: v.trim() })} />
+              <Field label="Event website" value={ev.websiteUrl} onChange={(v) => setEvent(index, { websiteUrl: v.trim() })} />
             </div>
             <RoundsEditor list={ev.rounds} lastDay={dayBefore(scheduleDays[0]?.date)} onChange={(rounds) => setEvent(index, { rounds })} />
             <Field

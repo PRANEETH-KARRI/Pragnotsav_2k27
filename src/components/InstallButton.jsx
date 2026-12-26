@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
+import { runsAsApp } from '../lib/installedApp';
 
 // The browser's own offer to install the site. It comes once, early, so it is kept from the start.
 let offer = null;
@@ -7,8 +8,6 @@ window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   offer = event;
 });
-
-const runsAsApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 /* Where the browser makes no offer (every iPhone), how to do it by hand */
 function steps() {

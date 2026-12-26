@@ -214,7 +214,7 @@ export default function DepartmentPage({
                   )}
                   {dept.websiteUrl && (
                     <a href={dept.websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn--outline">
-                      <span>{dept.websiteName || dept.festName} website</span>
+                      <span>{dept.festName} website</span>
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   )}
@@ -336,7 +336,7 @@ export default function DepartmentPage({
                         href={`/assets/events/${ev.banner.file}.webp`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="branch-event-card__banner"
+                        className={`branch-event-card__banner ${ev.banner.height > ev.banner.width ? 'is-tall' : ''}`}
                         aria-label={`Open the ${ev.title} poster in full size`}
                       >
                         <img
@@ -445,6 +445,19 @@ export default function DepartmentPage({
                             aria-label={`Register for ${ev.title}`}
                           >
                             <span>Register</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+
+                        {ev.websiteUrl && (
+                          <a
+                            href={ev.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn--outline btn--sm"
+                            aria-label={`Open the ${ev.title} website`}
+                          >
+                            <span>Website</span>
                             <ArrowUpRight size={14} aria-hidden="true" />
                           </a>
                         )}

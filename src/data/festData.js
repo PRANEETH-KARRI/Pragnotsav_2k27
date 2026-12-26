@@ -25,7 +25,7 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/cursors.webp?v=3',
     shortDesc:
-      'CURSORS 2K27 brings a 24-hour hackathon, coding contests, paper presentations, gaming and reel making, and celebrates skill, creativity and teamwork.',
+      'CURSORS 2K27 brings coding contests, paper presentations, gaming and reel making, and celebrates skill, creativity and teamwork.',
     venue: 'C Block, CSE Department',
     email: 'cursors@anits.edu.in',
     instagram: '@cursors_2k27',
@@ -49,14 +49,12 @@ export const DEPARTMENT_FESTS = [
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 6,
+    fromPoster: 7,
     poster: {
       src: '/assets/posters/cursors.webp',
       width: 1600,
       height: 1131,
     },
-    websiteUrl: 'https://vibathon-cse-anits.onrender.com/',
-    websiteName: 'Hacknova',
     events: CURSORS_EVENTS,
   },
   {
@@ -189,7 +187,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. J.V. BhanuTej', role: 'Faculty Co-ordinator' },
       { name: 'Prof. B. NagaRaju', role: 'Convener' },
     ],
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
       src: '/assets/posters/ignition.webp',
       width: 1476,
@@ -226,12 +224,15 @@ export const DEPARTMENT_FESTS = [
       { name: 'B. Niteesh', role: 'Student Co-ordinator' },
       { name: 'P. Kranthi', role: 'Student Co-ordinator' },
       { name: 'P. Balaram', role: 'Student Co-ordinator' },
+      { name: 'K. Sashank', role: 'Event Co-ordinator' },
+      { name: 'K. Divoja', role: 'Event Co-ordinator' },
+      { name: 'A. Sujitha', role: 'Event Co-ordinator' },
     ],
     facultyCoordinators: [
       { name: 'Mr. Reddi Prasadu', role: 'Faculty Co-ordinator' },
       { name: 'Mr. A. Durga Praveen', role: 'Faculty Co-ordinator' },
     ],
-    fromPoster: 2,
+    fromPoster: 3,
     poster: {
       src: '/assets/posters/radian.webp',
       width: 1600,
@@ -271,8 +272,9 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mrs. Ch. Sowndarya Lahari', role: 'Faculty Convener' },
       { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener' },
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
+      { name: 'Ms. Y. Sruthi', role: 'Faculty Convener' },
     ],
-    fromPoster: 2,
+    fromPoster: 3,
     poster: {
       src: '/assets/posters/inventum.webp',
       width: 1600,
@@ -317,7 +319,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Uday Bhaskar', role: 'Assistant Professor, M.Tech' },
       { name: 'Mrs. K. Sowjanya Naidu', role: 'Assistant Professor, M.Tech, (Ph.D)' },
     ],
-    fromPoster: 6,
+    fromPoster: 7,
     poster: {
       src: '/assets/posters/spirit.webp',
       width: 1600,

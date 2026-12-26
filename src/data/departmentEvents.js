@@ -19,6 +19,7 @@ const event = (title, details) => ({
   studentCoordinators: '',
   facultyCoordinators: '',
   registerUrl: '',
+  websiteUrl: '',
   ...details,
 });
 
@@ -47,7 +48,7 @@ const form = (id) => `https://docs.google.com/forms/d/e/${id}/viewform`;
 export const SPIRIT_EVENTS = [
   early('Datathon', '2027-01-04', '09:00 AM to 05:00 PM', {
     type: TECH,
-    venue: 'I Block, room to be announced',
+    venue: 'I Block, I-603, I-604 and I-605',
     teamSize: '3 - 4 Members',
     fee: 'INR 200 for 3, INR 250 for 4',
     prize: 'Up to INR 2,500',
@@ -62,7 +63,7 @@ export const SPIRIT_EVENTS = [
   }),
   early('Vibe Coding', '2026-12-31', '09:00 AM to 03:00 PM', {
     type: TECH,
-    venue: 'I Block',
+    venue: 'I Block, Lab 1 and Lab 2',
     teamSize: '1 - 3 Members',
     fee: 'INR 50 for 1, INR 80 for 2, INR 120 for 3',
     prize: 'Up to INR 2,500',
@@ -122,6 +123,7 @@ export const SPIRIT_EVENTS = [
   event('Mr. & Ms. Data Science', {
     type: NON_TECH,
     day: DAY_1,
+    slot: 'Day 01, Forenoon',
     teamSize: 'Individual',
     fee: 'INR 50 per person',
     prize: 'INR 2,000 prize pool',
@@ -245,14 +247,16 @@ export const RADIAN_EVENTS = [
     format: 'Make something useful or beautiful out of waste',
   }),
   ...announced('Voxora', 'Innovision', 'Ink-Novate', 'Canvas Clash', 'E-Sports Arena'),
-  early('Grand Flashmob', '2026-12-29', '04:00 PM', {
+  early('Grand Flashmob', '2026-12-29', '01:00 PM onwards', {
     type: 'Launch event',
-    venue: 'ANITS Campus Plaza',
+    venue: 'ANITS Open Auditorium',
     format: 'The launch of RADIAN 2K27',
+    studentCoordinators: 'G. Harsha Vardhan, S. Rohika, B. Geethanjali',
   }),
 ];
 
 // inventum-anits.vercel.app
+const inventum = (file, students, faculty, height = 642) => poster(`csm/${file}`, 480, height, students, faculty);
 export const INVENTUM_EVENTS = [
   early('Neuro-Night Hackathon', '2027-01-04', '12:00 PM until January 5, 08:00 AM', {
     type: TECH,
@@ -266,6 +270,7 @@ export const INVENTUM_EVENTS = [
       'Round 3: turn the model into a working product and demonstrate it.',
       'Themes: MedAI, AgriTech, Smart Cities, EdTech & Accessibility, FinTech & Cybersecurity, Computer Vision.',
     ],
+    ...inventum('neuro-night-hackathon', 'P. Harsha Vardhan, T. Saketh, V. Govardhan, K. Mahitha, L. Divya, T. Suvarna', 'Dr. D. Karun Kumar Reddy, Mr. Viswanathasarma Ch., Ms. Y. Sruthi', 637),
     registerUrl: 'https://mlquest.mlquest-anits.workers.dev/register',
   }),
   event('Paper Presentation', {
@@ -281,6 +286,7 @@ export const INVENTUM_EVENTS = [
       'Judged on originality, depth of research, accuracy, clarity and presentation.',
     ],
     rounds: [{ name: 'Round 1', date: '2027-01-06', time: '', venue: '' }],
+    ...inventum('paper-presentation', 'G. Padmasree, K. Suhas Varma, A. Pallavi, K. Sri Priya', 'Dr. M. A. Srinuvasu, Dr. B. Siva Lakshmi'),
     registerUrl: 'https://forms.gle/wmkFJUHGsX9fycTB6',
   }),
   event('Poster Presentation', {
@@ -297,6 +303,7 @@ export const INVENTUM_EVENTS = [
       'Judged on originality, creativity, relevance to the theme and presentation.',
       'Every participant gets an e-certificate.',
     ],
+    ...inventum('poster-presentation', 'Reddi Naveen, D. Umesh, Bhavsiya Vani, P. Prasanthi', 'Dr. V. Tejaswini, Dr. G. Prasanna Priya'),
     registerUrl: 'https://forms.gle/9xVrXZ7DteaRUvUP7',
   }),
   event('Sudo Coding', {
@@ -312,6 +319,7 @@ export const INVENTUM_EVENTS = [
       'The Programmer’s Arena: correct errors, turn flowcharts into pseudocode and improve algorithms.',
       'Judged on correct logic, approach, efficiency and finding errors.',
     ],
+    ...inventum('sudo-coding', 'K. Balaji, V. V. VedaVyas, G. Harikishan, B. Varun', 'Mr. Botta Avinash Kumar, Mr. Ch. Seshadri'),
     registerUrl: form('1FAIpQLSeY_QVlKkn6yerI5tI4zmhlQSBiQLooexbRVIlae97VNv_nOQ'),
   }),
   event('Rapid Fire', {
@@ -327,6 +335,7 @@ export const INVENTUM_EVENTS = [
       'Final Showdown: the top 10 play for the first three places.',
       'Expect output prediction, debugging, SQL, pseudocode and logical puzzles.',
     ],
+    ...inventum('rapid-fire', 'Neyyila Manoj Kumar, Sutari Manikanta, Tammina Usha Sri, Badagala Charishma, Sasupulli Deekshitha', 'Mr. Ch. K. Rupesh Kumar, Mr. D. Satti Babu'),
     registerUrl: form('1FAIpQLSfZk9j8CnphBHe4ZpTOjbIvPpDUtaYuUb8PtDCZqBlU_4wojA'),
   }),
   event('Tech-Ludo', {
@@ -342,53 +351,178 @@ export const INVENTUM_EVENTS = [
       'Round 1, Tech Quiz: Python, Java, SQL, AI, DBMS, HTML and computer basics.',
       'Round 2, Tech Challenge: output prediction, finding errors, naming technologies and puzzles.',
     ],
+    ...inventum('tech-ludo', 'M. Sahiti, P. Shishir, A. Jaya Prakash, S. Jayavanth, V. Veronica', 'Mr. S. Ratan Kumar, Mr. M. Sundarababu'),
     registerUrl: form('1FAIpQLSddKkDQ1QjFKOFl04bFChJEaocHxE9XPurYUOlUjofk1IA28A'),
   }),
-  event('Mr. & Ms. Inventum', { type: NON_TECH, day: BOTH, registerUrl: 'https://forms.gle/7iLBgAmv9kFgwvqR7' }),
-  event('Spinwheel', { type: NON_TECH, day: BOTH, registerUrl: 'https://forms.gle/U6fu6K8tKbs3SAbo7' }),
+  event('Mr. & Ms. Inventum', {
+    type: NON_TECH,
+    day: BOTH,
+    format: 'A contest of confidence, talent, personality and style',
+    ...inventum('mr-and-ms-inventum', '', 'Mrs. B. Sailaja, Ms. K. Sanghamitra', 637),
+    registerUrl: 'https://forms.gle/7iLBgAmv9kFgwvqR7',
+  }),
+  event('Spinwheel', {
+    type: NON_TECH,
+    day: BOTH,
+    format: 'A game of luck and surprises',
+    ...inventum('spinwheel', '', 'Mrs. G. Suryakala Easwari, Mrs. K. Moni Sushma Deep'),
+    registerUrl: 'https://forms.gle/U6fu6K8tKbs3SAbo7',
+  }),
   event('Peck & Pick', {
     type: NON_TECH,
     day: DAY_2,
     slot: 'Day 02, Morning',
     fee: 'INR 49',
     prize: 'INR 2,500',
+    format: 'A game of luck, choice and surprise',
+    ...inventum('peck-and-pick', '', ''),
     registerUrl: 'https://forms.gle/4GdDjn4GpM2fkhBWA',
   }),
   event('The Heist', {
     type: NON_TECH,
     day: DAY_2,
     slot: 'Day 02, Morning',
+    format: 'A game of strategy and problem solving',
+    ...inventum('the-heist', '', ''),
     registerUrl: form('1FAIpQLSd2w_nP7b_Q8-lOuTGn2joboM5qWARl3ySXdgBGhEsl_vK1zA'),
   }),
 ];
 
-// ignition2k27.in, club by club
+// ignition2k27.in, club by club; the faculty and the banners are those of its event posters
+const mech = (file, students, faculty, height = 360) => poster(`mech/${file}`, 640, height, students, faculty);
 const solo = (type, fee, more) => ({ type, fee, teamSize: 'Individual', ...more });
+const IIC_STUDENTS = 'P. Hari Krishna, J. Nithin Reddy, P. Uma Maheshwararao';
 export const IGNITION_EVENTS = [
-  event('Telugu Ammayi, Telugu Abbayi', solo(NON_TECH, 'Free', { day: DAY_1, prize: 'Memento' })),
-  early('Find the Culprit', '2026-12-05', '', solo(NON_TECH, 'INR 100', { prize: 'INR 1,000' })),
-  early('Mock Parliament', '2026-12-26', '', solo(TECH, 'Free', { prize: 'Memento' })),
-  early('E-Sports', '2027-01-05', 'until January 6', {
+  event('Telugu Ammayi, Telugu Abbayi', {
     type: NON_TECH,
-    teamSize: 'Team',
+    day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
+    teamSize: '1 - 2 Members',
+    fee: 'INR 50 per person or pair',
+    prize: 'Memento',
+    format: 'Three rounds: a ramp walk, a talk show and the importance of tradition',
+    rules: [
+      'Traditional Telugu attire is a must.',
+      'Every round has a time limit.',
+      'Judged on confidence, culture and presentation.',
+    ],
+    ...mech('telugu-ammayi-telugu-abbayi', 'D. Chaitanya', 'Dr. M. Vinod Babu, Dr. V. Bindu Neeharika'),
+  }),
+  early('The Last Clue', '2027-01-05', '09:30 AM', {
+    type: NON_TECH,
+    teamSize: '2 - 4 Members',
+    fee: 'INR 100 per team',
+    prize: 'INR 1,000',
+    format: 'A race from clue to clue',
+    rules: ['A team that tampers with a clue is disqualified.', 'The first team to finish wins.'],
+    studentCoordinators: 'Balaji Gella',
+    facultyCoordinators: 'Dr. D. S. S. Ravi Kiran',
+  }),
+  early('Mock Parliament', '2027-01-04', '', solo(TECH, 'Free', {
+    prize: 'Memento',
+    format: 'A debate as in Parliament, in any official Indian language',
+    rules: ['Formal or traditional attire is preferred.', 'Keep to the time and to the manners of Parliament.'],
+    ...mech('mock-parliament', 'L. Mourya Sai', 'P. Bala Divya'),
+  })),
+  early('E-Sports', '2027-01-05', '10:00 AM, until January 6', {
+    type: NON_TECH,
+    teamSize: '4 Members',
     fee: 'INR 100 per team',
     prize: 'INR 3,000 and 20,000 diamonds',
+    format: 'Squads of four players',
+    rules: ['Emulators and triggers are not allowed.', 'Hacks, or teaming up with another squad, disqualify at once.'],
+    ...mech('e-sports', 'Venkatesh'),
   }),
-  early('Screening', '2027-01-06', '', solo(NON_TECH, 'INR 100')),
-  event('Arts and Crafts', solo(TECH, 'INR 50', { day: DAY_1, prize: 'Memento', format: 'Arts and crafts on a technical theme' })),
-  early('Mind Clash', '2026-12-26', '', solo(TECH, 'Free', { prize: 'Certificate' })),
-  event('CAD Clash', solo(TECH, 'INR 50')),
-  event('Guess the Car or Logo', solo(NON_TECH, 'INR 30')),
-  event('Guess the Components', solo(TECH, 'INR 30')),
-  event('Innovation Pitching on Go Karts', solo(TECH, 'Free')),
-  event('Project Expo', solo(TECH, 'INR 50', { day: DAY_1 })),
-  early('Paper Presentations', '', '', solo(TECH, 'Free', { format: 'On campus and online' })),
-  event('Debate', solo(TECH, 'INR 50')),
-  early('Workshop', '2026-12-26', '', solo(TECH, 'Free')),
-  event('Idea Hackathon', solo(TECH, 'Free, INR 100 for other colleges')),
+  early('Screening', '2027-01-06', '', solo(NON_TECH, 'INR 50', {
+    prize: 'No prize money',
+    rules: ['Entry is with a valid pass only.', 'Phones are on silent.', 'Recording the screen is strictly prohibited.'],
+    ...mech('screening', 'L. Shivatej, K. Hari Karthik, K. Charan Raj', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
+  })),
+  event('Arts and Crafts', solo(TECH, 'INR 50', {
+    day: DAY_1,
+    prize: 'Memento',
+    format: 'Beyond the Canvas: arts and crafts on a technical theme',
+    rules: ['A3 sheets are given. Bring your own stationery.', 'The artwork has to match the theme.'],
+    ...mech('arts-and-crafts', 'R. Sri Ram', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
+  })),
+  early('Mind Clash', '2027-01-05', '', solo(TECH, 'Free', {
+    prize: 'Certificate',
+    rules: [
+      'Keep to the time for speaking and for answering.',
+      'Arguments are respectful and based on facts.',
+      'The decision of the judges is final.',
+    ],
+    ...mech('mind-clash', 'Gowri Shankar'),
+  })),
+  early('CAD Clash', '2027-01-04', '', solo(TECH, 'INR 50', {
+    prize: 'Certificate',
+    format: 'Model the drawing you are given, in the time given',
+    rules: ['The computers of the college are used. USB drives are not allowed.', 'Judged on accuracy and speed.'],
+    ...mech('cad-clash', 'B. Gautham'),
+  })),
+  early('Guess the Logo', '2027-01-03', '', solo(NON_TECH, 'INR 30', {
+    prize: 'Certificate',
+    format: 'A quiz on cars and their logos',
+    rules: ['Phones and gadgets are not allowed.', 'The decision of the quizmaster is final.'],
+    ...mech('guess-the-logo', 'J. Prabhas, Ch. Emmanuel', 'Dr. Behera V. Ravi Teja'),
+  })),
+  event('Guess the Components', solo(TECH, 'INR 30', {
+    day: DAY_1,
+    prize: 'Certificate',
+    format: 'Name mechanical parts in the time given',
+    rules: ['Phones and reference material are not allowed.', 'Saying what a part does earns bonus points.'],
+    ...mech('guess-the-components', 'J. Hemachalam, Raj Kumar', 'Dr. S. Krishna Kireeti'),
+  })),
+  early('Innovation Pitching on Go Karts', '2027-01-04', '', {
+    type: TECH,
+    teamSize: '1 - 4 Members',
+    fee: 'Free',
+    prize: 'Memento',
+    format: 'A pitch of 10 minutes, then 5 minutes of questions',
+    rules: ['Bring a detailed presentation.', 'Judged on innovation, safety and feasibility.'],
+    ...mech('innovation-pitching', 'J. B. Vinay'),
+  }),
+  event('Project Expo', {
+    type: TECH,
+    day: DAY_1,
+    teamSize: '2 - 4 Members',
+    fee: 'INR 50 per team',
+    prize: 'Certificate',
+    rules: ['A working prototype and an abstract are a must.', 'Judged on innovation and the live demonstration.'],
+    ...mech('project-expo', 'Gowthami', 'Dr. V. Bindu Neeharika'),
+  }),
+  early('Paper Presentations', '2027-01-03', '', {
+    type: TECH,
+    teamSize: '1 - 4 Members',
+    fee: 'Free',
+    prize: 'Certificate',
+    format: 'On campus and online: 5 minutes to present, then 2 minutes of questions',
+    rules: ['The paper follows the given format and has at most four authors.', 'More than 15% plagiarism disqualifies.'],
+    ...mech(
+      'paper-presentations',
+      'Sahiti',
+      'Dr. Lenin V. R., Dr. M. V. N. V. Satyanarayana, Dr. S. Krishna Kireeti, Dr. R. Chandra Mouli'
+    ),
+  }),
+  early('Debate', '2027-01-04', '', solo(TECH, 'INR 50', {
+    prize: 'Certificate',
+    rules: [
+      'Keep to the time for speaking and for answering.',
+      'Arguments are respectful and based on facts.',
+      'The decision of the judges is final.',
+    ],
+    ...mech('debate', 'Sagar', 'Dr. V. Bindu Neeharika'),
+  })),
+  early('Workshop', '2027-01-06', '', solo(TECH, 'Free', {
+    prize: 'Certificate of participation',
+    format: 'By the Entrepreneurship Development Club',
+    ...mech('workshop', 'Mahendra'),
+  })),
   early('Unscripted ’27', '2026-12-29', '10:00 AM to 01:00 PM', solo('Talk', 'Free', {
     venue: 'Mechanical Department',
+    prize: 'Certificate of participation',
     format: 'Five entrepreneurs in a live panel discussion, with questions and networking. 300 seats, register by December 28, 2026',
+    ...mech('unscripted', IIC_STUDENTS, 'R. Varaprasad', 453),
   })),
   event('The Barter Race', {
     type: 'Business',
@@ -403,6 +537,7 @@ export const IGNITION_EVENTS = [
       'All exchanges must be genuine, voluntary and finished within the two hours.',
       'The final item with the highest market value wins.',
     ],
+    ...mech('the-barter-race', IIC_STUDENTS, 'R. Varaprasad', 453),
   }),
   early('BizQuest', '2027-01-05', '10:00 AM', solo('Business', 'INR 39', {
     venue: 'Mechanical Department',
@@ -413,27 +548,72 @@ export const IGNITION_EVENTS = [
       'Pitch or Pass: say whether an unusual startup idea worked or failed.',
       'The highest total over the three rounds wins.',
     ],
+    ...mech('bizquest', IIC_STUDENTS, 'R. Varaprasad', 453),
   })),
-  event('Robo FIFA', solo(TECH, 'INR 300')),
-  event('Line Follower', solo(TECH, 'INR 300')),
-  event('Robo Race', solo(TECH, 'INR 300')),
-  event('Pick and Place', solo(TECH, 'Free')),
-  event('CAD Workshop', solo(TECH, '')),
-  event('Design Challenge', solo(TECH, 'INR 100')),
-  early('Technical Quiz', '2026-12-27', '', solo(TECH, 'INR 50', { prize: 'Certificate' })),
-  event('Expert Session', solo(TECH, 'Free')),
+  event('Robo FIFA', {
+    type: TECH,
+    day: BOTH,
+    teamSize: '1 - 3 Members',
+    fee: 'INR 300 per team',
+    format: 'Football between robots',
+    rules: ['Each team plays with one robot and one operator.', 'Report 15 minutes before the match.', 'The most goals win.'],
+    ...mech('robo-fifa', 'P. Vinay, R. Varun', 'Dr. M. Raja Roy'),
+  }),
+  event('Line Follower', {
+    type: TECH,
+    day: BOTH,
+    teamSize: '2 - 3 Members',
+    fee: 'INR 300 per team',
+    rules: ['The robot runs on its own, without manual control.', 'The fastest accurate run wins.'],
+    ...mech('line-follower', 'P. Vinay, Ahad Khan', 'Dr. S. Phani Kumar'),
+  }),
+  event('Robo Race', solo(TECH, 'INR 300', {
+    day: BOTH,
+    rules: ['One robot and one operator.', 'Touching the robot by hand costs time.', 'The fastest run on the track wins.'],
+    ...mech('robo-race', 'P. Harish, R. Varun', 'Dr. K. Satyanarayana'),
+  })),
+  event('Pick and Place', {
+    type: TECH,
+    teamSize: 'Team',
+    fee: 'Free',
+    format: 'Move blocks with a robotic arm in the time given',
+    rules: ['One operator controls the arm.', 'A block dropped outside its zone costs points.'],
+    ...mech('pick-and-place', 'K. Sai Harshith, O. Anu Sri', 'Dr. Srinivasa Rao Mallipudi'),
+  }),
+  early('CAD Workshop', '2027-01-05', '', solo(TECH, 'INR 200', {
+    format: '2D sketching and 3D modelling. No CAD experience is needed',
+    ...mech('cad-workshop', 'N. Lakshminath, Mohit', 'Dr. J. V. Bhanu Tej'),
+  })),
+  early('Design Challenge', '2027-01-05', '', {
+    type: TECH,
+    teamSize: '1 - 4 Members',
+    fee: 'INR 100 per team',
+    format: 'A CAD competition',
+    rules: [
+      'Report a technical problem to the coordinators at once.',
+      'Keep discipline throughout the competition.',
+      'The decision of the judges and coordinators is final.',
+    ],
+    ...mech('design-challenge', 'P. Vinay, Ahad Khan', 'Dr. V. Bindu Neeharika'),
+  }),
+  early('Technical Quiz', '2027-01-05', '', solo(TECH, 'INR 50', {
+    prize: 'Certificate',
+    rules: ['Gadgets are not allowed.', 'The decision of the quizmaster is final.'],
+    ...mech('technical-quiz', 'M. Kesava'),
+  })),
+  early('Expert Session', '', '', { type: TECH, fee: 'Free', ...mech('expert-session', 'Vishnuvardhan') }),
 ];
 
 // The form of the CSE department, with the fees, days and team sizes of its posters
 const CURSORS_PRIZE = '1st INR 1,000, 2nd INR 500';
 const cursors = (type, fee, teamSize, format, more) => ({ type, fee, teamSize, format, prize: CURSORS_PRIZE, ...more });
 export const CURSORS_EVENTS = [
-  // vibathon-cse-anits.onrender.com
   event('Hacknova 2K27', {
     type: TECH,
     day: BEFORE_FEST,
     rounds: [
-      { name: 'Check-in and round 1', date: '2027-01-05', time: '08:30 AM', venue: '' },
+      { name: 'Check-in', date: '2027-01-05', time: '08:30 AM', venue: '' },
+      { name: 'Round 1', date: '2027-01-05', time: '05:00 PM onwards', venue: '' },
       { name: 'Final demonstration', date: '2027-01-06', time: '10:00 AM', venue: '' },
     ],
     teamSize: '2 - 5 Members',
@@ -446,7 +626,10 @@ export const CURSORS_EVENTS = [
       'The project is built during the 24 hours. AI tools and open-source work are allowed when declared.',
       'The code is in a GitHub repository the judges can open, and is handed in by 9:00 AM on January 6.',
       'Bring your college ID, your entry pass, a laptop and its charger.',
+      'Participants are given a place to stay and snacks, not meals.',
     ],
+    studentCoordinators: 'MD. Sheihjadi, S. Lakshmi, Ch. Sai Vivek',
+    websiteUrl: 'https://vibathon-cse-anits.onrender.com/',
   }),
   event('Code Quest', cursors(TECH, 'INR 50 per person', '1 - 2 Members', 'Programming problems against the clock, in three levels', {
     ...poster('cse/code-quest', 640, 452, 'Mithun Sai, Balaraju, Shanmukha', 'G. Santhoshi, N. Marline Joyce'),

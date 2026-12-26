@@ -40,7 +40,6 @@ const PUBLISHED = [
   'registerUrl',
   'registerNote',
   'websiteUrl',
-  'websiteName',
   'fromPoster',
 ];
 
@@ -53,6 +52,9 @@ const OLD_TEXTS = {
 };
 const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title', generalRules: 'id' };
 const NEW_TITLES = { 'Collect your badge': 'Check the day' };
+
+// Events a department renamed, by the name a saved copy can still have
+const OLD_EVENT_NAMES = ['Find the Culprit'];
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>
@@ -130,7 +132,7 @@ function mergeContentSnapshot(base, saved) {
           // next save on, what Sys Admin keeps or removes counts
           if (def.fromPoster && item.fromPoster !== def.fromPoster) {
             for (const field of PUBLISHED) next[field] = def[field];
-            const known = new Set(def.events.map((ev) => ev.title));
+            const known = new Set([...def.events.map((ev) => ev.title), ...OLD_EVENT_NAMES]);
             // Events added in Sys Admin stay. One with nothing but a name came from a poster
             const added = (item.events || []).filter((ev) => !known.has(ev.title) && (ev.day || ev.slot || ev.format));
             next.events = [...def.events, ...added];

@@ -31,6 +31,11 @@
   --shadow-neon: 0 16px 36px -18px rgba(3, 105, 161, 0.28);
 }
 
+/* The downloaded app scrolls but does not zoom (see lib/installedApp.js) */
+.is-app {
+  touch-action: pan-x pan-y;
+}
+
 /* Skip link: hidden until it gets keyboard focus */
 .skip-link {
   position: fixed;

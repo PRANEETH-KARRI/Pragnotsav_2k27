@@ -204,6 +204,11 @@
     max-width: 420px;
   }
 
+  .branch-event-card__banner.is-tall {
+    flex: none;
+    max-width: 220px;
+  }
+
   .branch-event-card__right {
     align-items: flex-start;
   }

@@ -379,6 +379,10 @@
   overflow: hidden;
 }
 
+.branch-event-card__banner.is-tall {
+  flex-basis: 150px;
+}
+
 .branch-event-card__banner:focus-visible {
   outline: 2px solid var(--dept-accent);
   outline-offset: 3px;
