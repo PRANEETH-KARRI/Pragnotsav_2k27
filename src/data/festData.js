@@ -1,4 +1,4 @@
-import { announced, CURSORS_EVENTS, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVENTS, SPIRIT_EVENTS } from './departmentEvents';
+import { announced, CURSORS_EVENTS, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVENTS, SPIRIT_EVENTS, VINIRMITHI_EVENTS } from './departmentEvents';
 
 export const FEST_META = {
   name: 'Pragnotsav 2K27',
@@ -188,7 +188,7 @@ export const DEPARTMENT_FESTS = [
     ],
     fromPoster: 5,
     poster: {
-      src: '/assets/posters/ignition.webp',
+      src: '/assets/posters/ignition.webp?v=2',
       width: 1476,
       height: 1066,
       line: 'A two-day national level tech fest',
@@ -341,9 +341,9 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/vinirmithi.webp?v=2',
     shortDesc:
-      'VINIRMITHI 2K27 is the fest of the Department of Civil Engineering. Its events will be announced here.',
+      'VINIRMITHI 2K27 brings paper and poster presentations, an AutoCAD contest, bridge and arch building, a technical quiz and a project expo.',
     venue: 'Civil Block',
-    email: '',
+    email: 'vinirmithi@anits.edu.in',
     instagram: '',
     hod: {
       name: 'Dr. J. Vikranth',
@@ -351,10 +351,24 @@ export const DEPARTMENT_FESTS = [
       qualification: 'M.E., Ph.D',
       experience: '21.0 Years',
     },
-    // Nothing published yet: the page says so
-    fromPoster: 1,
-    studentCoordinators: [],
-    events: [],
+    studentCoordinators: [
+      { name: 'S. Madhu', role: 'Student Co-ordinator' },
+      { name: 'V. Amrutha', role: 'Student Co-ordinator' },
+    ],
+    facultyCoordinators: [
+      { name: 'Dr. T. Kiran Kumar', role: 'Faculty Co-ordinator' },
+      { name: 'Dr. K. Satya Eswar', role: 'Faculty Co-ordinator' },
+      { name: 'Dr. J. Vikranth', role: 'Convener' },
+    ],
+    fromPoster: 2,
+    poster: {
+      src: '/assets/posters/vinirmithi.webp',
+      width: 1600,
+      height: 1094,
+      line: 'The 12th national level technical symposium',
+    },
+    registerUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdgdAIxrFJiIhwC_nEA66K5WNA3qb7Q6ENhr7EIHSRSr4QUOw/viewform',
+    events: VINIRMITHI_EVENTS,
   },
 ];
 

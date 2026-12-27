@@ -616,6 +616,22 @@ export const IGNITION_EVENTS = [
   early('Expert Session', '', '', { type: TECH, fee: 'Free', ...mech('expert-session', 'Vishnuvardhan') }),
 ];
 
+// The VINIRMITHI poster, with what each event is from its registration form
+const contest = (title, format) => event(title, { type: TECH, format });
+const spot = (title) => event(title, { type: 'Spot event' });
+export const VINIRMITHI_EVENTS = [
+  contest('Texplora', 'Paper presentation'),
+  contest('Virtuoso', 'Poster presentation'),
+  contest('CADClash', 'AutoCAD contest'),
+  contest('Popsicle Ponte', 'Design a bridge out of popsicle sticks'),
+  contest('Castellete', 'Build an arch in brickwork'),
+  contest('Techniz', 'Technical quiz'),
+  contest('Technova', 'Project expo'),
+  spot('Technobuzz'),
+  spot('Shutterbug'),
+  spot('Indiana Cube'),
+];
+
 // The form of the CSE department, with the fees, days and team sizes of its posters
 const CURSORS_PRIZE = '1st INR 1,000, 2nd INR 500';
 const cursors = (type, fee, teamSize, format, more) => ({ type, fee, teamSize, format, prize: CURSORS_PRIZE, ...more });
