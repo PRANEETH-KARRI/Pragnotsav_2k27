@@ -73,6 +73,6 @@ Photographs: Penta Balaram Murthy. Mascot: drawn by Bada Teja, Mechanical Engine
 
 ## Still open
 
-- To be announced, and shown so on the site: the day, time and prize of the events of ARC, CHEM FLARE and VINIRMITHI and of most of ELEKTRA, the email of ARC and ELEKTRA, the Instagram page of ELEKTRA, the sponsors of every department but CSM, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
+- To be announced, and shown so on the site: the day, time and prize of the events of ARC, CHEM FLARE and VINIRMITHI and of most of ELEKTRA, the email of ARC and ELEKTRA, the Instagram page of VINIRMITHI, the sponsors of every department but CSM, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

@@ -78,7 +78,7 @@ export const DEPARTMENT_FESTS = [
       'ELEKTRA 2K27 brings technical contests, a workshop, a marathon, music, gaming, art and film events.',
     venue: 'ECE Block',
     email: '',
-    instagram: '',
+    instagram: '@elektra__2k27',
     hod: {
       name: 'Prof. Dr. B. Jagadeesh',
       role: 'Professor & Head of the Department',
@@ -98,7 +98,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
       { name: 'Dr. B. Jagadeesh', role: 'Convener' },
     ],
-    fromPoster: 2,
+    fromPoster: 3,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,
