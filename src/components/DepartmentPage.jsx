@@ -319,9 +319,7 @@ export default function DepartmentPage({
               if (rounds.length && !onlyEarly(ev)) rounds.push({ name: 'Final round', when: festSlot(ev) });
               const venue = single?.venue || ev.venue;
               const fees = feeColumns(ev.fee || '');
-              const hasPeople = Boolean(ev.studentCoordinators || ev.facultyCoordinators);
-              const hasDetails = Boolean(ev.format || ev.rules.length || hasPeople);
-              const isExpanded = hasDetails && expandedEventTitle === ev.title;
+              const isExpanded = expandedEventTitle === ev.title;
 
               return (
                 <article
@@ -460,22 +458,20 @@ export default function DepartmentPage({
                           </a>
                         )}
 
-                        {hasDetails && (
-                          <button
-                            type="button"
-                            className="btn btn--outline btn--sm"
-                            aria-expanded={isExpanded}
-                            onClick={() =>
-                              setExpandedEventTitle(isExpanded ? null : ev.title)
-                            }
-                          >
-                            <span>{isExpanded ? 'Hide' : 'Details'}</span>
-                            <ChevronDown
-                              size={14}
-                              className={`chevron-icon ${isExpanded ? 'is-open' : ''}`}
-                            />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className="btn btn--outline btn--sm"
+                          aria-expanded={isExpanded}
+                          onClick={() =>
+                            setExpandedEventTitle(isExpanded ? null : ev.title)
+                          }
+                        >
+                          <span>{isExpanded ? 'Hide' : 'Details'}</span>
+                          <ChevronDown
+                            size={14}
+                            className={`chevron-icon ${isExpanded ? 'is-open' : ''}`}
+                          />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -494,18 +490,16 @@ export default function DepartmentPage({
                           ))}
                         </ul>
                       )}
-                      {hasPeople && (
-                        <dl className="branch-event-people">
-                          <div>
-                            <dt>Student coordinators</dt>
-                            <dd>{ev.studentCoordinators || 'To be announced'}</dd>
-                          </div>
-                          <div>
-                            <dt>Faculty coordinators</dt>
-                            <dd>{ev.facultyCoordinators || 'To be announced'}</dd>
-                          </div>
-                        </dl>
-                      )}
+                      <dl className="branch-event-people">
+                        <div>
+                          <dt>Student coordinators</dt>
+                          <dd>{ev.studentCoordinators || 'To be announced'}</dd>
+                        </div>
+                        <div>
+                          <dt>Faculty coordinators</dt>
+                          <dd>{ev.facultyCoordinators || 'To be announced'}</dd>
+                        </div>
+                      </dl>
                     </div>
                   )}
                 </article>
