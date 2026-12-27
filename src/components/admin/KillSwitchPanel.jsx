@@ -5,7 +5,7 @@ export default function KillSwitchPanel({ content, updateContent }) {
   const setKillSwitch = (killSwitch) => updateContent('siteControl', (prev = {}) => ({ ...prev, killSwitch }));
 
   function toggle() {
-    if (!isOff && !window.confirm('Turn the kill switch ON? Visitors will see only the countdown instead of the website.')) return;
+    if (!isOff && !window.confirm('Turn the kill switch ON? Visitors will see only the Pragnotsav countdown instead of the website.')) return;
     setKillSwitch(!isOff);
   }
 
@@ -20,7 +20,7 @@ export default function KillSwitchPanel({ content, updateContent }) {
             </h2>
             <p className="admin-kill__desc">
               {isOff
-                ? 'Visitors see only the countdown to the fest. Sys Admin stays available.'
+                ? 'Visitors see only the Pragnotsav countdown. Sys Admin stays available.'
                 : 'Visitors see the full Pragnotsav 2K27 website.'}
             </p>
           </div>
