@@ -56,9 +56,12 @@
     gap: 2.25rem;
   }
 
-  .dept-grid,
-  .sponsors-grid {
+  .dept-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sponsors-grid {
+    --in-a-row: 2;
   }
 
   .branch-faculty-grid {
@@ -172,9 +175,20 @@
     flex-shrink: 0;
   }
 
-  .dept-grid,
-  .sponsors-grid {
+  .dept-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sponsors-grid {
+    --gap: 0.75rem;
+  }
+
+  .sponsor-card {
+    padding: 0.75rem;
+  }
+
+  .sponsor-card__name {
+    font-size: 0.95rem;
   }
 
   .timeline-rail {

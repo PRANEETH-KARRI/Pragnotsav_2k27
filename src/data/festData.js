@@ -297,7 +297,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
       { name: 'Ms. Y. Sruthi', role: 'Faculty Convener' },
     ],
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
       src: '/assets/posters/inventum.webp',
       width: 1600,
@@ -307,6 +307,13 @@ export const DEPARTMENT_FESTS = [
     registerUrl: 'https://forms.gle/4aod6pm682W3Dkb76',
     registerNote: 'Event pass: INR 200 for CSI members, INR 250 for others.',
     websiteUrl: 'https://inventum-anits.vercel.app/',
+    sponsors: [
+      { id: 'csm-shariff-bhai', name: 'Andhra Shariff Bhai Biryani', logo: '/assets/sponsors/csm/andhra-shariff-bhai-biryani.webp' },
+      { id: 'csm-amrutha', name: 'Amrutha Girls Hostel & PG', role: 'Pink Hostel', logo: '/assets/sponsors/csm/amrutha-girls-hostel.webp' },
+      { id: 'csm-vasavi-services', name: 'Sri Vasavi Online Services', role: 'Common Services Center', logo: '/assets/sponsors/csm/sri-vasavi-online-services.webp' },
+      { id: 'csm-vasavi-travels', name: 'Sri Vasavi Online Services & Travels', logo: '/assets/sponsors/csm/sri-vasavi-online-services-and-travels.webp' },
+      { id: 'csm-s-and-h', name: 'S&H Arabian Mandi Restaurant', logo: '/assets/sponsors/csm/s-and-h-arabian-mandi-restaurant.webp' },
+    ],
     events: INVENTUM_EVENTS,
   },
   {

@@ -69,8 +69,14 @@ function startingContent() {
     departments: sortDepartmentsAsc(
       DEPARTMENT_FESTS.map((dept) => ({
         ...dept,
-        // Added in Sys Admin once they are confirmed
-        sponsors: [],
+        // More are added in Sys Admin once they are confirmed
+        sponsors: (dept.sponsors || []).map((sponsor) => ({
+          code: '',
+          tier: '',
+          role: '',
+          accent: dept.accent,
+          ...sponsor,
+        })),
         hod: { ...dept.hod },
         facultyCoordinators: (dept.facultyCoordinators || []).map((person) => ({ ...person })),
         studentCoordinators: (dept.studentCoordinators || []).map((person) => ({ ...person })),
@@ -136,6 +142,8 @@ function mergeContentSnapshot(base, saved) {
             // Events added in Sys Admin stay. One with nothing but a name came from a poster
             const added = (item.events || []).filter((ev) => !known.has(ev.title) && (ev.day || ev.slot || ev.format));
             next.events = [...def.events, ...added];
+            const ours = new Set(def.sponsors.map((sponsor) => sponsor.id));
+            next.sponsors = [...def.sponsors, ...(item.sponsors || []).filter((sponsor) => !ours.has(sponsor.id))];
           }
           return next;
         })

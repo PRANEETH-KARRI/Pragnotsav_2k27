@@ -38,15 +38,25 @@ export default function SponsorsSection({ dept }) {
                   className="sponsor-card"
                   style={{ '--sponsor-accent': sponsor.accent }}
                 >
-                  <div className="sponsor-card__top">
+                  {sponsor.logo ? (
+                    <img
+                      className="sponsor-card__logo"
+                      src={sponsor.logo}
+                      alt={`Logo of ${sponsor.name}`}
+                      width="720"
+                      height="480"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
                     <div className="sponsor-card__mark">
                       <Icon size={20} />
                       <span>{sponsor.code}</span>
                     </div>
-                    <span className="sponsor-card__tier">{sponsor.tier}</span>
-                  </div>
+                  )}
+                  {sponsor.tier && <span className="sponsor-card__tier">{sponsor.tier}</span>}
                   <h3 className="sponsor-card__name">{sponsor.name}</h3>
-                  <p className="sponsor-card__role">{sponsor.role}</p>
+                  {sponsor.role && <p className="sponsor-card__role">{sponsor.role}</p>}
                 </TiltedCard>
               );
             })}

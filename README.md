@@ -73,6 +73,6 @@ Photographs: Penta Balaram Murthy. Mascot: drawn by Bada Teja, Mechanical Engine
 
 ## Still open
 
-- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the email of ARC, the sponsors of every department, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
+- To be announced, and shown so on the site: everything but the staff of Civil, ECE and Chemical, the email of ARC, the sponsors of every department but CSM, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

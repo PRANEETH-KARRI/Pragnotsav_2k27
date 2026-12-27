@@ -57,7 +57,8 @@ export default function SponsorsPanel({ content, updateContent }) {
               <Field label="Code" value={sponsor.code} onChange={(v) => setItem(index, { code: v })} hint="Two or three letters for its badge" />
               <label className="admin-field">
                 <span className="admin-field__label">Tier</span>
-                <select value={sponsor.tier} onChange={(e) => setItem(index, { tier: e.target.value })}>
+                <select value={sponsor.tier || ''} onChange={(e) => setItem(index, { tier: e.target.value })}>
+                  <option value="">No tier</option>
                   {tiers.map((tier) => (
                     <option key={tier} value={tier}>
                       {tier}
