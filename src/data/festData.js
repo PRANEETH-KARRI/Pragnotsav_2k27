@@ -41,7 +41,7 @@ export const DEPARTMENT_FESTS = [
       name: 'Prof. Srinivas Gorla',
       role: 'Head of the Department & Dean (CSE Allied)',
       qualification: 'Ph.D., M.I.E',
-      experience: '7 Years',
+      experience: '22 Years',
     },
     studentCoordinators: [
       { name: 'B. Yuvan Manideep', role: 'Student Convener' },
@@ -57,7 +57,7 @@ export const DEPARTMENT_FESTS = [
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 7,
+    fromPoster: 8,
     poster: {
       src: '/assets/posters/cursors.webp?v=2',
       width: 1599,
