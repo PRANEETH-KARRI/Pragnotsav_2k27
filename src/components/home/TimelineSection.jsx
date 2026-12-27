@@ -13,7 +13,6 @@ import {
   BEFORE_FEST,
   countEvents,
   earlyItem,
-  earlyNote,
   earlyRounds,
   festTime,
   NOT_FIXED,
@@ -36,7 +35,7 @@ export default function TimelineSection({
   onOpenBranchPage,
 }) {
   const { content } = useContent();
-  const { meta, departments, scheduleDays, beforeFest } = content;
+  const { departments, scheduleDays, beforeFest } = content;
   const [selectedDay, setSelectedDay] = useState(
     () => scheduleDays[0]?.id || 'day1'
   );
@@ -204,9 +203,8 @@ export default function TimelineSection({
             <span className="section-pill">Two-day schedule</span>
             <h2 className="section-header__title">Event schedule</h2>
             <p className="section-header__sub">
-              The programme has {inWords(eventTotal, 'event')} from {departments.length} department fests,
-              along with {ceremonyTotal} {ceremonyTotal === 1 ? 'ceremony' : 'ceremonies'}. Choose a day to see its events in
-              time order, and save the ones you like to your planner. {earlyNote(meta.dates)}
+              All the events of the department fests are here in one place. Choose a day to see what is on, and save the
+              events you like to your planner. Some events are held before the fest, so check the date of each one.
             </p>
           </div>
         </div>
