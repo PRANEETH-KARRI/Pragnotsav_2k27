@@ -759,7 +759,7 @@ export const CURSORS_EVENTS = [
     websiteUrl: 'https://vibathon-cse-anits.onrender.com/',
   }),
   event('Code Quest', cursors(TECH, 'INR 50 per person', '1 - 2 Members', 'Programming problems against the clock, in three levels', {
-    ...poster('cse/code-quest', 640, 452, 'Mithun Sai, Balaraju, Shanmukha', 'G. Santhoshi, N. Marline Joyce'),
+    ...poster('cse/code-quest-2', 640, 452, 'Mithun Sai, Balaraju, Shanmukha, Gnana Vardham', 'G. Santhoshi, N. Marline Joyce'),
     rules: [
       'Code IQ: programming questions with a choice of answers, 20 minutes.',
       'Code Shuffle: put the code in the right order, 40 minutes.',
@@ -767,63 +767,64 @@ export const CURSORS_EVENTS = [
     ],
   })),
   event('Debug Domino', cursors(TECH, 'INR 30 per person', '1 - 4 Members', 'Find and fix the errors in code; each solution leads to the next challenge', {
-    ...poster('cse/debug-domino', 640, 452, 'Kusaraju, Manaswini, Aruna', 'Y. Sujatha, Dr. N. Uday Kumar'),
+    ...poster('cse/debug-domino-2', 640, 452, 'Kusaraju, Manaswini, Aruna, Keerthana', 'Y. Sujatha, Dr. N. Uday Kumar'),
   })),
   event('Tech Treasure Hunt', cursors(TECH, 'INR 50 per person', '1 - 4 Members', 'Solve technical clues one after another to reach the treasure', {
-    ...poster('cse/tech-treasure-hunt', 640, 452, 'Keerthi, Bhuvana, Tanuj', 'Dr. S. A. Bhavani, Ch. Kalyani'),
+    ...poster('cse/tech-treasure-hunt-2', 640, 452, 'Keerthi, Bhuvana, Tanuj, Tejaswari', 'Dr. S. A. Bhavani, Ch. Kalyani'),
   })),
   early('Poster Presentation', '2027-01-04', '', cursors(TECH, 'INR 30 per person', '2 Members', 'Present a technical idea or topic on a poster and explain it to the judges', {
-    ...poster('cse/poster-presentation', 640, 452, 'P. Sai Poojitha, R. Thanusha, B. Thanmaye', 'Dr. D. Naga Tej, Dr. G. Sateesh'),
+    ...poster('cse/poster-presentation-2', 640, 452, 'P. Sai Poojitha, R. Thanusha, B. Thanmaye', 'Dr. D. Naga Tej, Dr. G. Sateesh'),
   })),
   event('Technical Tambola', cursors(TECH, '', '2 Members', 'Tambola in which the answers to tech questions are marked on the ticket', {
-    ...poster('cse/technical-tambola', 640, 427, 'Indravalli, Indu, Nikitha, Ashwitha', 'K. Rachitha, S. Tanuja'),
+    ...poster('cse/technical-tambola-2', 640, 427, 'Indravalli, Indu, Nikitha, Ashwitha', 'K. Rachitha, S. Tanuja'),
   })),
   event('Shark Tank', cursors(TECH, 'INR 30 per team', '2 Members', 'Pitch a business idea to a panel of judges and defend it in a question round', {
-    ...poster('cse/shark-tank', 640, 427, 'M. Shanmukha Rao, U. Manoj, G. Shadrak Babu', 'Dr. A. Rohini, N. Preeti'),
+    ...poster('cse/shark-tank-2', 640, 427, 'M. Shanmukha Rao, U. Manoj, G. Sai Manikanta', 'Dr. A. Rohini, N. Preeti'),
   })),
-  event('Puzzle Vault', cursors(TECH, 'INR 30', 'Individual', 'Logic and technical puzzles to crack within a time limit', {
-    ...poster('cse/puzzle-vault', 640, 427, 'Tanmaye, Poojitha, Tanusha'),
+  early('Puzzle Vault', '2026-12-29', '', cursors(TECH, 'INR 30', 'Individual', 'Logic and technical puzzles to crack within a time limit', {
+    ...poster('cse/puzzle-vault-2', 640, 427, 'Munnangi Vivek, M. Keerthi, Ch. Isaac, K. Hemalatha'),
   })),
   event('Tech Trivia', cursors(TECH, 'INR 30', 'Individual', 'A quiz of three rounds of 30 minutes each on Python, Java, C, logical reasoning and aptitude', {
-    ...poster('cse/tech-trivia', 640, 427, 'Gagana Sri Velagu, V. Vandhana, K. Richita', 'Dr. Ch. Babi, Dr. Ch. Lakshmi Narayana'),
+    ...poster('cse/tech-trivia-2', 640, 427, 'Gagana Sri Velagu, V. Vandhana, K. Richita, S. Chaitanya', 'Dr. Ch. Babi, Dr. Ch. Lakshmi Narayana'),
   })),
   event('Paper Presentation', cursors(TECH, 'INR 30 per person', 'Individual', 'Present a research paper on a technical topic and answer the judges', {
-    ...poster('cse/paper-presentation', 640, 480, 'T. Dharanish Kumar, Md. M. Fathima, Md. Mehadi Abbas', 'Dr. R. V. V. Murali Krishna, Dr. B. Meena'),
+    ...poster('cse/paper-presentation-2', 640, 482, 'T. Dharanish Kumar, Md. M. Fathima, Md. Mehadi Abbas', 'Dr. R. V. V. Murali Krishna, Dr. B. Meena'),
     day: DAY_1,
   })),
   event('Mr. & Ms. Cursors', cursors(NON_TECH, 'INR 50 per person', '2 Members', 'Self introduction, talent, ramp walk, questions, games and spot challenges', {
-    ...poster('cse/mr-and-ms-cursors', 636, 900, 'K. Alekhya, K. Rahul, K. Krishnam Raju, Praveen Gudipudi', 'G. Gowri Pushpa, D. Aswini, S. Anusha, Dr. S. Mohan Krishna'),
+    ...poster('cse/mr-and-ms-cursors-2', 636, 900, 'K. Alekhya, K. Rahul, K. Krishnam Raju, Praveen Gudipudi', 'G. Gowri Pushpa, D. Aswini, S. Anusha, Dr. S. Mohan Krishna'),
     day: DAY_1,
   })),
-  event('Brain Busters', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Riddles, reasoning and brain teasers', {
-    ...poster('cse/brain-busters', 640, 480, 'A. Eshin, B. Gautham, S. Dhineshkumar', 'P. Spandana Valli, Y. Padmasree'),
-    day: BOTH,
+  early('Brain Busters', '2026-12-30', '', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Riddles, reasoning and brain teasers', {
+    ...poster('cse/brain-busters-2', 640, 477, 'A. Eshin, B. Gautham, S. Dhineshkumar', 'P. Spandana Valli, Y. Padmasree'),
   })),
-  event('Maze Makers', cursors(NON_TECH, 'INR 30', '2 Members', 'A maze challenge of planning, direction sense and teamwork', {
-    ...poster('cse/maze-makers', 640, 427, 'Kashyap, Sreyansh, Ksheeraj'),
+  early('Maze Makers', '2026-12-30', '', cursors(NON_TECH, 'INR 30', '2 Members', 'A maze challenge of planning, direction sense and teamwork', {
+    ...poster('cse/maze-makers-2', 640, 427, 'Kashyap, Sreyansh, Ksheeraj'),
   })),
   event('Questopia', cursors(NON_TECH, 'INR 30 per person', '2 Members', 'A mystery auction and treasure hunt, completed stage by stage', {
-    ...poster('cse/questopia', 640, 480, 'P. Sai Manikantha Reddy, B. Kumar, P. R. V. Karthikeya Reddy', 'N. Durga Prasad, V. Eswari Lakshmi'),
-    day: BOTH,
+    ...poster('cse/questopia-2', 640, 480, 'P. Sai Manikantha Reddy, B. Kumar, P. R. V. Karthikeya Reddy', 'N. Durga Prasad, V. Eswari Lakshmi'),
+    day: DAY_1,
   })),
   early('E-Sports', '2026-12-30', '', cursors(NON_TECH, 'INR 50 per person', 'Individual', 'A gaming tournament of strategy, reflexes and teamwork', {
-    ...poster('cse/e-sports', 640, 480, 'Yaswanth', 'M. Satish, Ch. V. S. K. Rayudu'),
+    ...poster('cse/e-sports-2', 640, 480, 'Yaswanth', 'M. Satish, Ch. V. S. K. Rayudu'),
   })),
   event('Pixel Party', cursors(NON_TECH, 'INR 30', '2 Members', 'A visual challenge of pictures, creativity and observation', {
-    ...poster('cse/pixel-party', 640, 427, 'Swaroop, Bharath, Poorna'),
+    ...poster('cse/pixel-party-2', 640, 427, 'Swaroop, Bharath, Poorna'),
+    day: DAY_1,
   })),
   event('Reel Mania', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Shoot and edit a short reel, judged on creativity and storytelling', {
-    ...poster('cse/reel-mania', 640, 480, 'Sumanth, K. M. S. Surya, Tanveer Shaik', 'B. Vineela Rani, P. Mohan Rao'),
+    ...poster('cse/reel-mania-2', 640, 480, 'Sumanth, K. M. S. Surya, Tanveer Shaik', 'B. Vineela Rani, P. Mohan Rao'),
     day: DAY_1,
   })),
   early('Mystery Room', '2027-01-04', '', cursors(NON_TECH, 'INR 30 per person', 'Individual', 'Search for clues and solve the mystery before time runs out', {
-    ...poster('cse/mystery-room', 640, 480, 'Prashanthi, Spandana, Jahnavi, P. Sesrith', 'Ch. Srikanth Varma, N. Sreenivas Rao'),
+    ...poster('cse/mystery-room-2', 640, 480, 'Prashanthi, Spandana, Jahnavi, P. Sesrith', 'Ch. Srikanth Varma, N. Sreenivas Rao'),
   })),
   event('Arts & Crafts', cursors(NON_TECH, 'INR 30', 'Individual', 'Make artwork or craft items from the materials given', {
-    ...poster('cse/arts-and-crafts', 640, 427, 'Renuka, Jahnavi Priya, Bhuvana Sri'),
+    ...poster('cse/arts-and-crafts-2', 640, 427, 'Prashanthi, Srivalli'),
+    day: DAY_1,
   })),
   early('Flash Mob', '2026-12-31', '02:00 PM', {
-    ...poster('cse/flash-mob', 640, 800),
+    ...poster('cse/flash-mob-2', 640, 800),
     type: 'Launch event',
     venue: 'ANITS Open Auditorium',
   }),
