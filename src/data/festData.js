@@ -290,15 +290,15 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/inventum.webp?v=2',
     shortDesc:
-      'INVENTUM 2K27 brings an overnight AI hackathon, coding contests, paper and poster presentations and games.',
-    venue: 'I Block',
+      'INVENTUM 2K27 is a platform for students to show their technical skills, creativity and teamwork, with an overnight AI hackathon, coding contests, paper and poster presentations and games.',
+    venue: 'I Block, CSM Department',
     email: 'inventum2k27@gmail.com',
-    instagram: '@inventum2k27',
+    instagram: '@anits.aiml.official',
     hod: {
       name: 'Dr. K. Selvani Deepthi',
       role: 'Professor & Head of the Department',
       qualification: 'B.Tech, M.Tech, Ph.D',
-      experience: '19 Years',
+      experience: '18 Years',
     },
     studentCoordinators: [
       { name: 'T. Saketh', role: 'Student Convener' },
@@ -312,9 +312,8 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mrs. Ch. Sowndarya Lahari', role: 'Faculty Convener' },
       { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener' },
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
-      { name: 'Ms. Y. Sruthi', role: 'Faculty Convener' },
     ],
-    fromPoster: 5,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/inventum.webp',
       width: 1600,

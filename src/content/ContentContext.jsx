@@ -19,6 +19,7 @@ import { DEPT_GALLERIES, FEST_GALLERY } from '../data/galleryData';
 import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
 import { SECTION_CARDS } from '../data/sectionCards';
 import { fetchSiteContent, fetchSiteControl, isSupabaseConfigured } from '../lib/liveContent';
+import { RENAMED_EVENTS } from '../data/departmentEvents';
 import { finishedOnly } from './finished';
 
 const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
@@ -50,7 +51,7 @@ const SAME_BY = { faqs: 'q', homeStats: 'id', participationSteps: 'title', gener
 const NEW_TITLES = { 'Collect your badge': 'Check the day' };
 
 // Events a department renamed, by the name a saved copy can still have
-const OLD_EVENT_NAMES = ['Find the Culprit'];
+const OLD_EVENT_NAMES = ['Find the Culprit', ...Object.keys(RENAMED_EVENTS).map((key) => key.split('::')[1])];
 
 function sortDepartmentsAsc(list) {
   return [...list].sort((a, b) =>

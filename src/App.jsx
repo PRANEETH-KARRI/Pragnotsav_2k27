@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
+import { RENAMED_EVENTS } from './data/departmentEvents';
 import { eventsAndPrizes } from './data/eventTimes';
 import { createCampusSound, whenSoundIsAllowed } from './campus/film/campusSound';
 import { countView } from './lib/liveContent';
@@ -62,7 +63,13 @@ function loadSavedEvents() {
   try {
     const raw = window.localStorage.getItem(SAVED_EVENTS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((item) => typeof item?.key === 'string') : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => typeof item?.key === 'string')
+      .map((item) => {
+        const title = RENAMED_EVENTS[item.key];
+        return title ? { ...item, key: `${item.key.split('::')[0]}::${title}`, title } : item;
+      });
   } catch {
     return [];
   }
