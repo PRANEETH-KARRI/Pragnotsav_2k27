@@ -25,6 +25,7 @@ const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
 
 // What a department publishes itself, on its poster or website
 const PUBLISHED = [
+  'deptName',
   'hod',
   'studentCoordinators',
   'facultyCoordinators',
@@ -125,7 +126,8 @@ function mergeContentSnapshot(base, saved) {
           const def = defaultsById.get(item?.id);
           if (!def) return item;
           const next = { ...def, ...item };
-          // How a logo is framed depends on the artwork file, never on saved data
+          // The logos are files of the site, never saved data
+          next.logo = def.logo;
           next.logoWide = def.logoWide;
           // The posters are files of the site too
           next.poster = def.poster;

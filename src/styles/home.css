@@ -326,6 +326,11 @@
   filter: drop-shadow(0 2px 7px rgba(9, 24, 46, 0.3));
 }
 
+/* The pale letters and ring of the SPIRIT logo get a thin outline on white */
+[data-theme="light"] .dept-emblem.dept-emblem--logo img[src*="/spirit"] {
+  filter: drop-shadow(0 0 1px rgba(30, 42, 66, 0.75)) drop-shadow(0 2px 7px rgba(9, 24, 46, 0.3));
+}
+
 .dept-cell__desc {
   margin: 0.9rem 0 0;
   font-size: 0.9rem;

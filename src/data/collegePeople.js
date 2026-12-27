@@ -61,7 +61,7 @@ const HOD_NAMES = {
   eee: 'Dr. J. Vijaya Kumar',
   chemical: 'Dr. R. Srikanth',
   mech: 'Dr. B. Naga Raju',
-  it: 'Prof. M. Rekha Sundari',
+  it: 'Dr. M. Rekha Sundari',
   csm: 'Dr. K. Selvani Deepthi',
   csd: 'Prof. Adinarayana Salina',
   civil: 'Dr. J. Vikranth',
