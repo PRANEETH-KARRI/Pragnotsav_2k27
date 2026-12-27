@@ -3,6 +3,7 @@ import { useContent } from './content/ContentContext';
 import { eventsAndPrizes } from './data/eventTimes';
 import useHomeReveal from './hooks/useHomeReveal';
 import useSavedEvents from './hooks/useSavedEvents';
+import useSiteOff, { opensAtOf } from './hooks/useSiteOff';
 import useSiteSound from './hooks/useSiteSound';
 import useSmoothScroll from './hooks/useSmoothScroll';
 import useSparrowTour from './hooks/useSparrowTour';
@@ -55,7 +56,8 @@ export default function App() {
   const { content, remoteReady } = useContent();
   const { meta, departments, sectionCards, siteControl } = content;
   // The website itself is only on screen once live settings are known and the kill switch is off.
-  const siteVisible = remoteReady && !siteControl?.killSwitch;
+  const siteState = useSiteOff(siteControl);
+  const siteVisible = remoteReady && siteState === 'on';
   const [isSysAdmin, setIsSysAdmin] = useState(isSysAdminRoute);
   const [activeBranchId, setActiveBranchId] = useState(() =>
     getDeptIdFromHash(departments)
@@ -70,6 +72,15 @@ export default function App() {
   const stageRef = useRef(null);
   // With reduced motion the stage is a still picture, so there is no film to play
   const [stillOnly] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // At the launch everybody who waited for it sees the intro, from its beginning
+  const launching = remoteReady && siteState === 'off' && opensAtOf(siteControl) > 0;
+  useEffect(() => {
+    if (!launching || stillOnly || !onHome || isSysAdmin) return;
+    setStageState('loading');
+    setIntroDone(false);
+    setShowIntro(true);
+  }, [launching, stillOnly, onHome, isSysAdmin]);
 
   useEffect(() => {
     document.title = `${meta.name} | ANITS Techno-Cultural Fest`;
@@ -326,17 +337,16 @@ export default function App() {
     );
   }
 
-  if (remoteReady && siteControl?.killSwitch) {
-    return <KillScreen name={meta.name} targetIso={meta.targetIso} />;
+  if (remoteReady && siteState === 'off') {
+    return <KillScreen name={meta.name} targetIso={meta.targetIso} opensAt={opensAtOf(siteControl)} theme={resolvedTheme} />;
   }
 
   // The intro starts at once and hides the wait for the live Supabase settings.
   // Everyone else gets a blank moment, so a kill switch never flashes the site.
-  const playIntro = showIntro && !siteControl?.killSwitch;
-  if (!remoteReady && !playIntro) {
+  const playIntro = showIntro && siteState === 'on';
+  if (!siteVisible && !playIntro) {
     return <div className="site-gate" aria-busy="true" />;
   }
-
 
   return (
     <div ref={rootRef} className={onHome ? 'has-stage' : undefined} onPointerOver={warmTour} onPointerCancel={stopWarming} onFocus={warmTour}>
@@ -358,6 +368,7 @@ export default function App() {
         <CampusStage
           ref={stageRef}
           film={playIntro}
+          ready={remoteReady}
           theme={resolvedTheme}
           active={onHome}
           onLive={handleStageLive}

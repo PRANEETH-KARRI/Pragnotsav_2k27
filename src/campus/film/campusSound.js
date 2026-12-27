@@ -6,6 +6,7 @@
  *  - the wing strokes of the sparrow, in time with the picture
  *  - a temple bell when the lamp is lit
  *  - the chirps of the sparrow: on its way in the films, and when somebody taps it
+ *  - its hops over a stone floor, for the peeks behind the launch countdown
  *
  * All but the music is made here with Web Audio. start() only works when the browser
  * allows sound, see whenSoundIsAllowed.
@@ -55,7 +56,7 @@ export function whenSoundIsAllowed(start) {
   return stop;
 }
 
-export function createCampusSound() {
+export function createCampusSound({ withMusic = true } = {}) {
   let ctx = null;
   let master = null;
   let hall = null; // the echo
@@ -93,6 +94,7 @@ export function createCampusSound() {
     const hiss = noise.getChannelData(0);
     for (let i = 0; i < hiss.length; i += 1) hiss[i] = Math.random() * 2 - 1;
 
+    if (!withMusic) return;
     music = new Audio();
     music.crossOrigin = 'anonymous'; // or Web Audio plays silence when it comes from the second host
     music.src = mediaUrl(MUSIC);
@@ -108,7 +110,7 @@ export function createCampusSound() {
     ctx.createMediaElementSource(music).connect(level).connect(master);
   };
   // Without it (no network) the bird is still to be heard
-  const roll = () => music.play().catch(() => {});
+  const roll = () => music?.play().catch(() => {});
 
   const fade = (to, seconds) => {
     const now = ctx.currentTime;
@@ -123,7 +125,7 @@ export function createCampusSound() {
   const onHide = () => {
     if (!ctx || !on) return;
     if (document.hidden) {
-      music.pause();
+      music?.pause();
       ctx.suspend();
     } else {
       ctx.resume().catch(() => {});
@@ -159,8 +161,54 @@ export function createCampusSound() {
         ctx?.suspend();
       }, 450);
     },
+    // For the peeks: what it does, how loud, and where: -1 left .. 1 right
+    peek(what, loud, where) {
+      if (!ready()) return;
+      const side = ctx.createStereoPanner?.() || ctx.createGain(); // old phones: from the middle
+      if (side.pan) side.pan.value = where * 0.85;
+      side.connect(master);
+      const echo = ctx.createGain();
+      echo.gain.value = 0.35;
+      side.connect(echo).connect(hall);
+      if (what === 'step') this.step(loud, side);
+      else if (what === 'flap') this.flap(loud * 1.6, 0, side);
+      else this.chirp(CALLS[Math.floor(Math.random() * CALLS.length)], loud * 2, side);
+      setTimeout(() => {
+        side.disconnect();
+        echo.disconnect();
+      }, 1500);
+    },
+    // Two small feet come down, not quite together: the claws tick, the floor answers
+    step(loud, out = master) {
+      if (!ready()) return;
+      const now = ctx.currentTime;
+      [0, rand(0.018, 0.034)].forEach((late) => {
+        const at = now + late;
+        const claw = ctx.createBiquadFilter();
+        claw.type = 'bandpass';
+        claw.Q.value = 2.2;
+        claw.frequency.value = rand(2300, 3300);
+        const tick = ctx.createGain();
+        tick.gain.setValueAtTime(0.4 * loud, at);
+        tick.gain.exponentialRampToValueAtTime(0.001, at + 0.035);
+        const source = ctx.createBufferSource();
+        source.buffer = noise;
+        source.connect(claw).connect(tick).connect(out);
+        source.start(at, Math.random() * 0.8, 0.05);
+
+        const floor = ctx.createOscillator();
+        floor.frequency.setValueAtTime(rand(230, 270), at);
+        floor.frequency.exponentialRampToValueAtTime(120, at + 0.05);
+        const thud = ctx.createGain();
+        thud.gain.setValueAtTime(0.2 * loud, at);
+        thud.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+        floor.connect(thud).connect(out);
+        floor.start(at);
+        floor.stop(at + 0.08);
+      });
+    },
     // One stroke of the wings. force: 0 .. 1, far: how far away the bird is
-    flap(force, far) {
+    flap(force, far, out = master) {
       if (!ready() || force < 0.08) return;
       const near = 1 / (1 + (far / 7) ** 1.5);
       const now = ctx.currentTime;
@@ -175,7 +223,7 @@ export function createCampusSound() {
       level.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
       const source = ctx.createBufferSource();
       source.buffer = noise;
-      source.connect(filter).connect(level).connect(master);
+      source.connect(filter).connect(level).connect(out);
       source.start(now, Math.random() * 0.8, 0.16);
     },
     // A small bronze bell: tones that do not quite agree, the high ones gone first
@@ -203,7 +251,7 @@ export function createCampusSound() {
       this.chirp(CALLS[which % CALLS.length], 1.5 * Math.max(0.35, 1 / (1 + (far / 12) ** 1.5)));
     },
     // song: [start, length] of each note, the same the beak follows
-    chirp(song, loud = 1) {
+    chirp(song, loud = 1, out = master) {
       if (!ready()) return;
       const now = ctx.currentTime;
       song.forEach(([from, long], i) => {
@@ -218,7 +266,7 @@ export function createCampusSound() {
         level.gain.linearRampToValueAtTime(0.11 * loud, at + long * 0.25);
         level.gain.linearRampToValueAtTime(0, at + long);
         tone.connect(level);
-        level.connect(master);
+        level.connect(out);
         const send = ctx.createGain();
         send.gain.value = 0.25;
         level.connect(send).connect(hall);

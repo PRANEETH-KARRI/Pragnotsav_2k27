@@ -1,4 +1,3 @@
-/* global __FILM_MARKS__ -- made in vite.config.js */
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import wideMoments from '../../data/film/wide.json';
@@ -6,7 +5,7 @@ import tallMoments from '../../data/film/tall.json';
 import wideFlights from '../../data/film/flights-wide.json';
 import tallFlights from '../../data/film/flights-tall.json';
 import { callTimes, loadFilm } from '../../campus/film/filmPlayer';
-import { mediaUrl } from '../../lib/media';
+import { filmFile, filmUrl, prefersReduced, savesData, shapeOf } from '../../lib/films';
 
 /*
  * The campus behind everything. The intro film is a video, recorded from our own 3D
@@ -26,16 +25,11 @@ const LOGO_AT = -0.35; // seconds from the moment the colours are out: the logo 
 const TITLE_AT = 1.05; // and its title screen
 const TOO_SLOW_MS = 95; // a home page at under 10 pictures a second is no good: keep the still picture
 
-// Same rule as `tall` in campusScene.js
-const shapeOf = (w, h) => (w / h < (w <= 760 ? 1.05 : 0.85) ? 'tall' : 'wide');
 const MOMENTS = { wide: wideMoments, tall: tallMoments };
 const FLIGHTS = { wide: wideFlights, tall: tallFlights };
 const flightOf = (id, back) => (back ? 'back' : id);
-const filmFile = (name) => `/assets/film/${name}?v=${__FILM_MARKS__[name] || 0}`;
-const savesData = () => Boolean(navigator.connection?.saveData); // then neither film nor 3D
 const pictureOnly = () => savesData() || (navigator.deviceMemory || 8) <= 2;
 
-const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // While loading: the next frame, or a moment later when the tab is not being drawn.
 // Browsers slow timers to one a second in a hidden tab, but not messages.
 const nextFrame = () =>
@@ -60,14 +54,14 @@ const nextFrame = () =>
 // Open the site with ?check at the end of the address to read how a device copes with the 3D
 const checking = () => new URLSearchParams(window.location.search).has('check');
 
-export default function CampusStage({ film, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound, ref }) {
+export default function CampusStage({ film, ready, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound, ref }) {
   const hostRef = useRef(null);
   const filmHostRef = useRef(null);
   const flightHostRef = useRef(null);
   const engineRef = useRef(null);
   // Always read the latest props from inside the long-lived loop
   const live = useRef({});
-  live.current = { theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound };
+  live.current = { ready, theme, active, onLive, onFilmEnd, onFail, onTourGo, onTourLogo, onTour, onTourLost, onSpot, sound };
   const filmRef = useRef(film);
   const [report, setReport] = useState(null);
 
@@ -152,6 +146,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     hang();
     filmHost.append(paper);
     let intro = null;
+    let begin = null;
 
     // From the picture to the living 3D: the same view, so it only wakes up
     const show3d = () => {
@@ -177,29 +172,35 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       filming = true;
       filmHost.classList.remove('is-over');
       hang();
-      intro = loadFilm(filmHost, mediaUrl(filmFile(`${shape}-${live.current.theme}.mp4`)));
+      intro = loadFilm(filmHost, filmUrl(`${shape}-${live.current.theme}`));
       const { film, go } = intro;
       const { bell, flaps } = MOMENTS[shape];
-      go({
-        hold: MIN_OPENING_MS,
-        wait: FILM_WAIT_MS,
-        bell,
-        flaps,
-        calls: callTimes(flaps),
-        sound: () => live.current.sound,
-        marks: seen ? [1, 5, 10, 15, 20, 25, 27.5].map((at) => [at, () => (seen.video = film.getVideoPlaybackQuality?.())]) : [],
-        onStart: () => {
-          freeWay();
-          if (seen && !seen.start) seen.start = performance.now();
-          live.current.onLive?.();
-        },
-        onEnd: endFilm,
-        // It does not come, or not fast enough: the opening melts into the home page
-        onLost: () => {
-          live.current.onLive?.();
-          setTimeout(endFilm, 480);
-        },
-      });
+      const asked = performance.now();
+      // Not before it is known that the website is on: until its launch nobody sees the bird
+      begin = () => {
+        begin = null;
+        go({
+          hold: MIN_OPENING_MS - (performance.now() - asked),
+          wait: FILM_WAIT_MS,
+          bell,
+          flaps,
+          calls: callTimes(flaps),
+          sound: () => live.current.sound,
+          marks: seen ? [1, 5, 10, 15, 20, 25, 27.5].map((at) => [at, () => (seen.video = film.getVideoPlaybackQuality?.())]) : [],
+          onStart: () => {
+            freeWay();
+            if (seen && !seen.start) seen.start = performance.now();
+            live.current.onLive?.();
+          },
+          onEnd: endFilm,
+          // It does not come, or not fast enough: the opening melts into the home page
+          onLost: () => {
+            live.current.onLive?.();
+            setTimeout(endFilm, 480);
+          },
+        });
+      };
+      if (live.current.ready) begin();
     };
 
     // The flights to the departments and home again, over the picture or the living 3D
@@ -207,7 +208,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     const flightFilm = (id, back) => {
       const { width, height } = size();
       const on = shapeOf(width || window.innerWidth, height || window.innerHeight);
-      return { src: mediaUrl(filmFile(`${flightOf(id, back)}-${on}-${live.current.theme}.mp4`)), moments: FLIGHTS[on][flightOf(id, back)] };
+      return { src: filmUrl(`${flightOf(id, back)}-${on}-${live.current.theme}`), moments: FLIGHTS[on][flightOf(id, back)] };
     };
     const canTour = (id) => Boolean(!gone && !still && !prefersReduced() && !savesData() && !filming && !touring && FLIGHTS.wide[flightOf(id)]);
     const warmTour = (id, back = false) => {
@@ -268,6 +269,7 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     };
     engineRef.current = {
       replay,
+      begin: () => filming && begin?.(),
       skip: endFilm,
       repaint: () => (still ? onResize() : !filming && hang()),
       canTour,
@@ -441,6 +443,10 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
       engineRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (ready) engineRef.current?.begin();
+  }, [ready]);
 
   // Reduced motion shows a still, so redraw it when the theme changes
   useEffect(() => {

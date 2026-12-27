@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Cloud, Eye, LogOut, PowerOff, RotateCcw } from 'lucide-react';
 import { getSysAdminSession, onSysAdminAuthChange, signOutSysAdmin } from '../../lib/supabaseClient';
 import { useContent } from '../../content/ContentContext';
+import useSiteOff from '../../hooks/useSiteOff';
 import BannersPanel from './BannersPanel';
 import DepartmentsPanel from './DepartmentsPanel';
 import FaqPanel from './FaqPanel';
@@ -20,7 +21,7 @@ const NAV_GROUPS = [
     label: 'Site',
     items: [
       { id: 'views', label: 'Website views', desc: 'How often the website is opened.' },
-      { id: 'kill', label: 'Kill switch', desc: 'Take the public website offline, or bring it back.' },
+      { id: 'kill', label: 'Kill switch', desc: 'Take the public website offline, bring it back, or launch it with a timer.' },
     ],
   },
   {
@@ -94,6 +95,8 @@ export default function SysAdminPage({ onExit }) {
     };
   }, []);
 
+  const siteOff = useSiteOff(content.siteControl) !== 'on';
+
   // First sign-in after setup: push every piece of existing content to Supabase.
   const seededRef = useRef(false);
   useEffect(() => {
@@ -152,7 +155,6 @@ export default function SysAdminPage({ onExit }) {
         ? 'busy'
         : 'warn';
 
-  const siteOff = Boolean(content.siteControl?.killSwitch);
   const activeItem = NAV_ITEMS.find((item) => item.id === tab) || NAV_ITEMS[0];
 
   return (

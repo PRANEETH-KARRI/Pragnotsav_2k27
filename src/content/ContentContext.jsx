@@ -14,7 +14,8 @@ import { startingContent } from './startingContent';
 
 const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
 // How long visitors wait for Supabase before falling back to the cached copy.
-const REMOTE_WAIT_MS = 2500;
+const REMOTE_WAIT_MS = 5000;
+const ASK_AGAIN_MS = 800;
 
 /* Merge saved local edits over defaults. Bad or missing keys fall back. */
 function loadLocalContent() {
@@ -62,7 +63,12 @@ export function ContentProvider({ children }) {
     const readyTimer = window.setTimeout(() => setRemoteReady(true), REMOTE_WAIT_MS);
 
     (async () => {
-      const res = await fetchSiteContent();
+      let res = await fetchSiteContent();
+      if (res.status === 'error') {
+        // A busy moment must not open a website that is turned off
+        await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS));
+        res = await fetchSiteContent();
+      }
       if (cancelled) return;
       window.clearTimeout(readyTimer);
       setRemoteReady(true);
@@ -94,18 +100,18 @@ export function ContentProvider({ children }) {
     };
   }, []);
 
+  const checkSiteControl = useCallback(async () => {
+    const control = isSupabaseConfigured ? await fetchSiteControl() : null;
+    if (control) setContent((prev) => ({ ...prev, siteControl: { ...prev.siteControl, ...control } }));
+  }, []);
+
   // When a visitor comes back to the tab, pick up a kill switch change.
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
-    const onVisible = async () => {
-      if (document.visibilityState !== 'visible') return;
-      const control = await fetchSiteControl();
-      if (!control) return;
-      setContent((prev) => ({ ...prev, siteControl: { ...prev.siteControl, ...control } }));
-    };
+    const onVisible = () => document.visibilityState === 'visible' && checkSiteControl();
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, []);
+  }, [checkSiteControl]);
 
   const syncNow = useCallback(async () => {
     if (!isSupabaseConfigured) return;
@@ -170,8 +176,9 @@ export function ContentProvider({ children }) {
       syncNow,
       remoteNeedsSeed,
       remoteReady,
+      checkSiteControl,
     }),
-    [content, finished, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady]
+    [content, finished, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady, checkSiteControl]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

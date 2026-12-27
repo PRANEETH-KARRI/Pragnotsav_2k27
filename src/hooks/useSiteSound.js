@@ -3,17 +3,20 @@ import { createCampusSound, whenSoundIsAllowed } from '../campus/film/campusSoun
 
 const SOUND_KEY = 'pragnotsav_2k27_sound'; // 'off' once the visitor turned it off, for this visit
 
-/* Music, wings, bell and chirps: on while the website is open, unless the visitor turns them off */
-export default function useSiteSound(siteOpen) {
+/*
+ * Music, wings, bell and chirps: on while the website is open, unless the visitor turns them
+ * off. kind 'peeks': without the music, for the launch countdown.
+ */
+export default function useSiteSound(siteOpen, kind = '') {
   const soundRef = useRef(null);
   const [sound, setSound] = useState(null); // the player, while it is on
   const turnSoundOn = useCallback(() => {
-    soundRef.current ||= createCampusSound();
+    soundRef.current ||= createCampusSound({ withMusic: kind !== 'peeks' });
     const player = soundRef.current;
     if (import.meta.env.DEV) window.__sound = player;
     setSound(player);
     player.start().catch(() => setSound(null));
-  }, []);
+  }, [kind]);
   const turnSoundOff = useCallback(() => {
     soundRef.current?.stop();
     setSound(null);

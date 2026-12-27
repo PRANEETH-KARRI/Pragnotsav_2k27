@@ -1,12 +1,21 @@
 import { ExternalLink, Power, PowerOff } from 'lucide-react';
+import useSiteOff, { opensAtOf } from '../../hooks/useSiteOff';
+import LaunchTimer from './LaunchTimer';
 
 export default function KillSwitchPanel({ content, updateContent }) {
-  const isOff = Boolean(content.siteControl?.killSwitch);
-  const setKillSwitch = (killSwitch) => updateContent('siteControl', (prev = {}) => ({ ...prev, killSwitch }));
+  const isOff = useSiteOff(content.siteControl) !== 'on';
+  const opensAt = isOff ? opensAtOf(content.siteControl) : 0;
+  const setControl = (killSwitch, opens = null) => updateContent('siteControl', (prev = {}) => ({ ...prev, killSwitch, opensAt: opens }));
 
   function toggle() {
     if (!isOff && !window.confirm('Turn the kill switch ON? Visitors will see only the Pragnotsav countdown instead of the website.')) return;
-    setKillSwitch(!isOff);
+    if (opensAt && !window.confirm('Open the website now, before the timer ends?')) return;
+    setControl(!isOff);
+  }
+
+  function stopTimer() {
+    if (!window.confirm('Stop the timer? The website stays off until you turn it on.')) return;
+    setControl(true);
   }
 
   return (
@@ -19,9 +28,11 @@ export default function KillSwitchPanel({ content, updateContent }) {
               {isOff ? 'Website is off' : 'Website is live'}
             </h2>
             <p className="admin-kill__desc">
-              {isOff
-                ? 'Visitors see only the Pragnotsav countdown. Sys Admin stays available.'
-                : 'Visitors see the full Pragnotsav 2K27 website.'}
+              {opensAt
+                ? 'It opens by itself when the launch timer ends. Sys Admin stays available.'
+                : isOff
+                  ? 'Visitors see only the Pragnotsav countdown. Sys Admin stays available.'
+                  : 'Visitors see the full Pragnotsav 2K27 website.'}
             </p>
           </div>
         </div>
@@ -42,9 +53,11 @@ export default function KillSwitchPanel({ content, updateContent }) {
         </div>
       </div>
 
+      <LaunchTimer opensAt={opensAt} onStart={(iso) => setControl(true, iso)} onStop={stopTimer} />
+
       <p className="admin-note">
-        Saved to Supabase automatically. Visitors get the change when they open or reload the
-        site, or come back to its tab.
+        Saved to Supabase automatically. Visitors get a change when they open or reload the site,
+        or come back to its tab. Those who wait at a countdown get it within two minutes.
       </p>
     </div>
   );

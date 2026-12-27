@@ -10,7 +10,7 @@ Website of the techno-cultural fest of ANITS, January 7 and 8, 2027. React 19, V
 | `npm run dev` | The site while working on it |
 | `npm run build` | The finished site in `dist` |
 | `npm run phone` | The finished site for phones on the same Wi-Fi, with the security headers of the live site |
-| `npm run film` | Records the intro and the flights again, after any change to the 3D college |
+| `npm run film` | Records the intro, the flights and the peeks of the launch countdown again, after any change to the 3D college or the bird |
 
 Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without them the site runs on the content in `src/data/festData.js`. Vercel needs the same two values.
 
@@ -42,7 +42,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 ## Sys Admin
 
-At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch turns the public site off and shows only the countdown. The kill switch hides the page in the browser; it does not keep the content secret.
+At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch turns the public site off and shows only the countdown. Its launch timer (for some hours, minutes and seconds, or until a time on the clock) shows a countdown with a teaser and opens the site by itself. The kill switch hides the page in the browser; it does not keep the content secret.
 
 What is typed there is saved and live at once. An entry without a name is not shown on the website yet (`src/content/finished.js`).
 
