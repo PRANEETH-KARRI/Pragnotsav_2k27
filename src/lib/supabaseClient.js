@@ -1,18 +1,8 @@
+/* The database for Sys Admin: signing in, saving and the view counts */
 import { createClient } from '@supabase/supabase-js';
-
-const SUPABASE_URL =
-  import.meta.env.NEXT_PUBLIC_SUPABASE_URL ||
-  import.meta.env.VITE_SUPABASE_URL ||
-  '';
-
-const SUPABASE_KEY =
-  import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  '';
+import { CONTENT_ROW_ID, SUPABASE_KEY, SUPABASE_URL, isMissingTableError, isSupabaseConfigured } from './liveContent';
 
 export const SYS_ADMIN_EMAIL = 'karripraneeth.23.cse@anits.edu.in';
-
-export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -82,67 +72,6 @@ export function onSysAdminAuthChange(callback) {
     callback(user);
   });
   return () => subscription.unsubscribe();
-}
-
-const CONTENT_ROW_ID = 'pragnotsav_2k27';
-
-function isMissingTableError(error) {
-  if (!error) return false;
-  const code = String(error.code || '');
-  const msg = String(error.message || '');
-  return (
-    code === '42P01' ||
-    code === 'PGRST205' ||
-    msg.includes('Could not find the table') ||
-    msg.includes('does not exist')
-  );
-}
-
-/**
- * Fetch live fest content from Supabase `fest_content` table.
- * Falls back cleanly if the table has not been created yet or the network is unavailable.
- */
-export async function fetchSiteContent() {
-  if (!supabase) {
-    return { status: 'unconfigured', payload: null, error: null };
-  }
-
-  const { data, error } = await supabase
-    .from('fest_content')
-    .select('payload, updated_at')
-    .eq('id', CONTENT_ROW_ID)
-    .maybeSingle();
-
-  if (error) {
-    return {
-      status: isMissingTableError(error) ? 'setup-needed' : 'error',
-      payload: null,
-      error: error.message || 'Supabase fetch failed',
-    };
-  }
-
-  return {
-    status: 'connected',
-    payload: data?.payload ?? null,
-    updatedAt: data?.updated_at ?? null,
-    error: null,
-  };
-}
-
-/* Only the kill switch: visitors ask for it each time they come back to the tab */
-export async function fetchSiteControl() {
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from('fest_content')
-    .select('siteControl:payload->siteControl')
-    .eq('id', CONTENT_ROW_ID)
-    .maybeSingle();
-  return data?.siteControl ?? null;
-}
-
-/* One more view of the website today. The database only keeps the number of each day */
-export async function countView() {
-  if (supabase) await supabase.rpc('count_view');
 }
 
 /* The views of each day, newest first; the database gives them to the Sys Admin only */

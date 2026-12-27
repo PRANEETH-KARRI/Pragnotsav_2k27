@@ -57,7 +57,6 @@ function easeAngle(cur, target, k) {
 function usePrefersReducedMotion() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReduce(mq.matches);
     const onChange = (e) => setReduce(e.matches);
@@ -1328,7 +1327,7 @@ function useRoamer({ brain, enabled, elRef, poseRef, reactRef, hotRef, onMood, o
 
     const s = { x: 0, y: 0, tx: 0, ty: 0, ox: 0, oy: 0, hop: 0, hv: 0, rot: 0, sx: 1, sy: 1, facing: 1, dirX: 0, t: 0, wait: 1 };
     const scrollState = {
-      y: typeof window !== 'undefined' ? window.scrollY || window.pageYOffset || 0 : 0,
+      y: window.scrollY,
       vy: 0,
       t: -99,
       seen: false,

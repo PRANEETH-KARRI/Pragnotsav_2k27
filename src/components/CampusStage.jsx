@@ -314,13 +314,15 @@ export default function CampusStage({ film, theme, active, onLive, onFilmEnd, on
     sight.observe(host);
     canvas.addEventListener('webglcontextlost', fail);
 
-    // Getting the 3D ready holds up the page for moments: never while the visitor scrolls or a film plays
+    // Getting the 3D ready holds up the page for moments: never while the visitor scrolls, a film plays or another page is open
     const calm = async () => {
-      while (!gone && !flat && (filming || touring || performance.now() < quietTill || performance.now() - scrolledAt < 250)) await new Promise((resolve) => setTimeout(resolve, 60));
+      while (!gone && !flat && (filming || touring || !live.current.active || performance.now() < quietTill || performance.now() - scrolledAt < 250)) await new Promise((resolve) => setTimeout(resolve, 60));
     };
     const start = async () => {
       if (filming) await filmRolls; // until then the film has the network to itself
-      if (gone) return;
+      // Only the home page shows it: whoever opens a department by its link does not load it
+      while (!live.current.active && !gone && !flat) await new Promise((resolve) => setTimeout(resolve, 250));
+      if (gone || flat) return;
       // Not decode(): browsers put that off while the tab is not on screen
       const load = (src) =>
         new Promise((resolve, reject) => {

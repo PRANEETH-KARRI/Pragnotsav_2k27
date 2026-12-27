@@ -8,7 +8,6 @@ import {
   BookmarkCheck,
   ChevronDown,
   Clock,
-  Mail,
   MapPin,
   Ticket,
   Trophy,
@@ -124,10 +123,6 @@ export default function DepartmentPage({
               <span className="branch-meta-pill">
                 <MapPin size={15} />
                 {dept.venue}
-              </span>
-              <span className="branch-meta-pill">
-                <Mail size={15} />
-                {dept.email || 'Email to be announced'}
               </span>
               {dept.instagram ? (
                 <a

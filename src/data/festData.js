@@ -315,14 +315,13 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
       { name: 'Ms. Y. Sruthi', role: 'Faculty Convener' },
     ],
-    fromPoster: 4,
+    fromPoster: 5,
     poster: {
       src: '/assets/posters/inventum.webp',
       width: 1600,
       height: 1066,
       line: 'A two-day national level tech fest',
     },
-    registerUrl: 'https://forms.gle/4aod6pm682W3Dkb76',
     registerNote: 'Event pass: INR 200 for CSI members, INR 250 for others.',
     websiteUrl: 'https://inventum-anits.vercel.app/',
     sponsors: [

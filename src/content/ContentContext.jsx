@@ -18,12 +18,7 @@ import { HOME_STATS } from '../data/statsData';
 import { DEPT_GALLERIES, FEST_GALLERY } from '../data/galleryData';
 import { GENERAL_RULES, PARTICIPATION_STEPS } from '../data/rulesData';
 import { SECTION_CARDS } from '../data/sectionCards';
-import {
-  fetchSiteContent,
-  fetchSiteControl,
-  isSupabaseConfigured,
-  saveSiteContent,
-} from '../lib/supabaseClient';
+import { fetchSiteContent, fetchSiteControl, isSupabaseConfigured } from '../lib/liveContent';
 import { finishedOnly } from './finished';
 
 const CONTENT_STORAGE_KEY = 'pragnotsav_2k27_content_v10';
@@ -279,6 +274,7 @@ export function ContentProvider({ children }) {
       return;
     }
     setSyncStatus('syncing');
+    const { saveSiteContent } = await import('../lib/supabaseClient'); // only Sys Admin saves
     const res = await saveSiteContent(content);
     if (res.status === 'synced') {
       setSyncStatus('synced');

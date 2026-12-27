@@ -8,7 +8,7 @@ import { ArrowUp } from 'lucide-react';
 import { useContent } from './content/ContentContext';
 import { eventsAndPrizes } from './data/eventTimes';
 import { createCampusSound, whenSoundIsAllowed } from './campus/film/campusSound';
-import { countView } from './lib/supabaseClient';
+import { countView } from './lib/liveContent';
 import AboutSection from './components/AboutSection';
 import CampusStage from './components/CampusStage';
 import Footer from './components/Footer';
@@ -27,6 +27,7 @@ import Hero from './components/home/Hero';
 
 const loadDepartmentPage = () => import('./components/DepartmentPage');
 const DepartmentPage = lazy(loadDepartmentPage);
+if (/^#\/fest\//i.test(window.location.hash)) loadDepartmentPage().catch(() => {}); // beside the live settings, not after them
 const FaqPage = lazy(() => import('./components/FaqPage'));
 const GalleryPage = lazy(() => import('./components/GalleryPage'));
 const CampusMapPage = lazy(() => import('./components/CampusMapPage'));
@@ -36,7 +37,6 @@ const SysAdminPage = lazy(() => import('./components/admin/SysAdminPage'));
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function getDeptIdFromHash(departments) {
-  if (typeof window === 'undefined') return null;
   const match = window.location.hash.match(/^#\/fest\/([a-z0-9-]+)$/i);
   if (!match) return null;
   const found = departments.find((d) => d.id === match[1].toLowerCase());
@@ -44,7 +44,6 @@ function getDeptIdFromHash(departments) {
 }
 
 function isSysAdminRoute() {
-  if (typeof window === 'undefined') return false;
   return (
     /^#\/sys-admin/i.test(window.location.hash) ||
     /^\/sys-admin\/?$/i.test(window.location.pathname)
@@ -70,7 +69,6 @@ function loadSavedEvents() {
 }
 
 function shouldShowIntro() {
-  if (typeof window === 'undefined') return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   // Do not cover a direct link to a department fest, the map, the FAQ or the planner, or the sys-admin area.
   if (isSysAdminRoute() || getSidePage() || /^#\/fest\//i.test(window.location.hash)) return false;
@@ -82,7 +80,6 @@ function shouldShowIntro() {
 }
 
 function getSystemTheme() {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
@@ -142,7 +139,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-color-scheme: light)');
     const onChange = (e) => {
       setSystemTheme(e.matches ? 'light' : 'dark');

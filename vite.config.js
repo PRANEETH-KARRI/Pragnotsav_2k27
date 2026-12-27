@@ -29,9 +29,19 @@ const filmMarks = () => {
   return Object.fromEntries(readdirSync(folder).map((name) => [name, mark(name)]));
 };
 
+/* Every visit asks Supabase for the live content: the connection is made while the code still loads */
+let database = '';
+const connectEarly = {
+  name: 'connect-early',
+  configResolved({ env }) {
+    database = env.NEXT_PUBLIC_SUPABASE_URL || env.VITE_SUPABASE_URL;
+  },
+  transformIndexHtml: () => (database ? [{ tag: 'link', attrs: { rel: 'preconnect', href: database, crossorigin: true }, injectTo: 'head-prepend' }] : []),
+};
+
 export default defineConfig({
   define: { __FILM_MARKS__: JSON.stringify(filmMarks()) },
-  plugins: [react(), inlineScriptIsAllowed],
+  plugins: [react(), inlineScriptIsAllowed, connectEarly],
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   build: {
     chunkSizeWarningLimit: 1000, // the 3D campus, loaded after the page

@@ -45,12 +45,6 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
       onCovered,
       onComplete,
     } = {}) => {
-      if (typeof window === 'undefined') {
-        onCovered?.();
-        onComplete?.();
-        return true;
-      }
-
       const reduced = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches;
@@ -127,8 +121,6 @@ const PageTransition = forwardRef(function PageTransition(_props, ref) {
   );
 
   useImperativeHandle(ref, () => ({ play }), [play]);
-
-  if (typeof document === 'undefined') return null;
 
   return createPortal(
     <div className="page-transition" ref={rootRef} aria-hidden="true">
