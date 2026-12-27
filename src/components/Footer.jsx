@@ -1,6 +1,6 @@
 import { Calendar, CircleHelp, Mail, MapPin } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
-import { COUNCIL_COORDINATOR, COUNCIL_TEAM } from '../data/collegePeople';
+import { CONTRIBUTORS, COUNCIL_COORDINATOR, COUNCIL_TEAM } from '../data/collegePeople';
 import PersonCard from './PersonCard';
 import { InstagramIcon, LinkedInIcon } from './SocialIcons';
 
@@ -119,23 +119,16 @@ export default function Footer({ home, onOpenFaq }) {
         {home && (
           <div className="footer-contribution">
             <span className="section-pill">Website contributions</span>
-            <div className="footer-contribution__people">
-              <div>
-                <h3>Praneeth Karri</h3>
-                <p>Computer Science and Engineering</p>
-                <p>Designed and built this website.</p>
-              </div>
-              <div>
-                <h3>Bada Teja</h3>
-                <p>Mechanical Engineering</p>
-                <p>Drew the mascot of this website.</p>
-              </div>
-              <div>
-                <h3>Penta Balaram Murthy</h3>
-                <p>Roll No. A24126511039</p>
-                <p>Took and shared 250+ photographs for this website.</p>
-              </div>
-            </div>
+            <ul>
+              {CONTRIBUTORS.map(({ role, name, regNo, note }) => (
+                <li key={name}>
+                  <span className="footer-contribution__role">{role}</span>
+                  <span>{regNo}</span>
+                  <strong>{name}</strong>
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

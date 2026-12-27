@@ -30,9 +30,9 @@ export default function HologramCrest({ resolvedTheme }) {
     },
     {
       id: 'meil',
-      src: '/assets/meil-logo.webp',
-      width: 720,
-      height: 209,
+      src: '/assets/meil-emblem.webp',
+      width: 960,
+      height: 210,
       alt: 'MEIL logo',
       title: 'MEIL',
       subtitle: 'Megha Engineering & Infrastructures Ltd',

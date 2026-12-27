@@ -34,7 +34,7 @@ export const COLLEGE_PEOPLE = [
 export const COUNCIL_COORDINATOR = {
   role: 'Coordinator, Student Council',
   name: 'Mr. Yogesh Bavana',
-  photo: '/assets/people/council-coordinator.webp',
+  photo: '/assets/people/council-coordinator.webp?v=2',
   about: 'Trainer for Verbal and Soft Skills in the Department of Training and Placements.',
 };
 
@@ -45,6 +45,13 @@ export const COUNCIL_TEAM = [
   { role: 'Joint Secretary', name: 'Sushmasri Ganni', photo: '/assets/people/council-joint-secretary.webp' },
   { role: 'Treasurer', name: 'M. Mohith Kumar', photo: '/assets/people/council-treasurer.webp' },
   { role: 'Joint Treasurer', name: 'Yamuna Patoju', photo: '/assets/people/council-joint-treasurer.webp' },
+];
+
+/* Who made this website, above the copyright line of the home page */
+export const CONTRIBUTORS = [
+  { role: 'Website Developer', name: 'Praneeth Karri', regNo: 'A126510088', note: 'Computer Science and Engineering' },
+  { role: 'Mascot Artist', name: 'Bada Teja', regNo: '', note: 'Mechanical Engineering' },
+  { role: 'Photographer', name: 'Penta Balaram Murthy', regNo: 'A24126511039', note: 'Information Technology, 250+ photographs' },
 ];
 
 /* The heads of the departments: a photograph shows only while Sys Admin still has the same name */

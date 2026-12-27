@@ -213,8 +213,8 @@
   object-fit: contain;
 }
 
-/* The white marks turn ANITS navy on the light card; a logo on its own plate keeps its colours */
-[data-theme="light"] .logo-slider__mark:not(.logo-slider__mark--plate) {
+/* The white marks turn ANITS navy on the light card */
+[data-theme="light"] .logo-slider__mark {
   filter: brightness(0) invert(14%) sepia(52%) saturate(2700%) hue-rotate(204deg);
 }
 

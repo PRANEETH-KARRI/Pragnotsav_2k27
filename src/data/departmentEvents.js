@@ -643,10 +643,41 @@ export const VINIRMITHI_EVENTS = [
   spot('Indiana Cube'),
 ];
 
-// The ELEKTRA poster; five of them with the banners and details the department sent
+// The ELEKTRA poster, with the banners and details the department sent
 const elektra = (file, height, students, faculty) => poster(`ece/${file}`, 640, height, students, faculty);
 export const ELEKTRA_EVENTS = [
-  ...['Vault Run', 'I-2-C', 'Business Combat', 'Tech Forge', 'Pitch Your Tech', 'Workshop'].map((title) => event(title, { type: TECH })),
+  event('Tech Forge', {
+    type: TECH,
+    day: DAY_1,
+    format: 'Engineering challenges that call for practical knowledge and new solutions',
+    studentCoordinators: 'Ramadurga Lokesh, T. Venkatesh, Geetha Madhuri, B. Lalitha',
+    facultyCoordinators: 'Mr. N. Srinivasa Naidu',
+  }),
+  event('Pitch Your Tech', {
+    type: TECH,
+    day: DAY_1,
+    teamSize: '1 - 3 Members',
+    fee: 'INR 100 for 1, INR 150 for 2, INR 200 for 3',
+    prize: '1st INR 3,000, 2nd INR 2,000, 3rd INR 1,000',
+    format: 'A paper presentation: an idea, a project or a technical solution, how it works and where it can be used',
+    ...elektra('pitch-your-tech', 452, 'N. Sowmya, D. Uma Srivalli, N. Saranya, Ch. Jyoshika', 'Prof. B. Somasekhar, Dr. Ch. Anoosha, Dr. B. Jena'),
+    registerUrl: form('1FAIpQLSf7VRbJUd9uvs6wKMxfFRaeryAasebH4IFLs4Ebz0QuR52C1Q'),
+  }),
+  early('Idea 2 IC', '2027-01-04', '', {
+    type: TECH,
+    fee: 'INR 300',
+    prize: 'INR 10,000 prize pool',
+    format: 'Digital logic and VLSI: solve logic problems, design the circuit and turn it into working hardware',
+    ...elektra('idea-2-ic', 452, 'N. Sowmya, D. Uma Srivalli, Shaik Sameer Gouse, N. Varateja', 'Dr. K. V. G. Srinivas, Dr. P. Devi Pradeep'),
+    registerUrl: form('1FAIpQLSe6L7C-RKJnZF8QXRDOfVtf9DiAor-NNsHToFbiplkTd70RQQ'),
+  }),
+  early('Vault Run', '2027-01-05', '', {
+    type: TECH,
+    format: 'Puzzles, brain teasers and technical questions, round after round, to crack the clues and open the vault',
+    studentCoordinators: 'V. Divya, R. Monika',
+    facultyCoordinators: 'Ms. D. Nagamani',
+  }),
+  ...['Business Combat', 'Workshop'].map((title) => event(title, { type: TECH })),
   event('Marathon', { type: NON_TECH }),
   early('Switch & Sketch', '2027-01-02', '', {
     type: NON_TECH,
