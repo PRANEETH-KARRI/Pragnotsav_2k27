@@ -159,7 +159,7 @@ export const DEPARTMENT_FESTS = [
   {
     id: 'chemical',
     deptCode: 'CHEMICAL',
-    deptName: 'Chemical Engineering',
+    deptName: 'Chemical Engineering & Biotechnology',
     festName: 'CHEM FLARE',
     accent: '#2E6BF5',
     accentInk: '#FFFFFF',
@@ -184,7 +184,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. D. Anjali', role: 'Faculty Co-ordinator' },
       { name: 'Prof. R. Srikanth', role: 'Convener' },
     ],
-    fromPoster: 2,
+    fromPoster: 3,
     poster: {
       src: '/assets/posters/chemflare.webp',
       width: 1600,
