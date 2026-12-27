@@ -88,17 +88,16 @@ export const DEPARTMENT_FESTS = [
     studentCoordinators: [
       { name: 'M. Thrilok', role: 'Student Convener' },
       { name: 'D. Vaishnavi', role: 'Student Convener' },
-      { name: 'G. Surya Teja', role: 'Student Convener' },
-      { name: 'S. Gowtham', role: 'Student Convener' },
+      { name: 'G. Surya Teja', role: 'Student Co-convener' },
+      { name: 'S. Gowtham', role: 'Student Co-convener' },
     ],
     facultyCoordinators: [
       { name: 'Dr. K. V. G. Srinivas', role: 'Co-convener' },
       { name: 'Dr. B. Deepa', role: 'Co-convener' },
       { name: 'Dr. P. Chaya Devi', role: 'Co-convener' },
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
-      { name: 'Dr. B. Jagadeesh', role: 'Convener' },
     ],
-    fromPoster: 6,
+    fromPoster: 7,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,
