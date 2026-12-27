@@ -59,8 +59,8 @@ export const DEPARTMENT_FESTS = [
     // A higher number gives them once more to copies saved before (see ContentContext)
     fromPoster: 7,
     poster: {
-      src: '/assets/posters/cursors.webp',
-      width: 1600,
+      src: '/assets/posters/cursors.webp?v=2',
+      width: 1599,
       height: 1131,
     },
     events: CURSORS_EVENTS,
