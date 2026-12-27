@@ -69,7 +69,7 @@ How the 3D college in `src/campus` was made, and what to watch when changing it.
 - When the sparrow has landed beside the lamp, at the end of the intro and home again from a department, the title screen of the fest falls (`handleFilmEnd` and `landTour` in `App.jsx`; words from the Home banner in Sys Admin). Also when the intro is skipped or its film does not come.
 - The gallery has its own page, `#/gallery` (`GalleryPage.jsx`), opened from the menu.
 - The FAQ has its own page, `#/faq` (`FaqPage.jsx`), opened from the footer.
-- The flat campus map has its own page, `#/map` (`CampusMapPage.jsx`), its places and ways from the gate are in `src/data/campusMapData.js`, in the units of the 3D campus. Its button saves the map with all the ways as a picture for use without internet (`src/lib/campusMapPicture.js`).
+- The flat campus map has its own page, `#/map` (`src/components/pages/CampusMapPage.jsx`), its places and ways from the gate are in `src/data/campusMapData.js`, in the units of the 3D campus. Its button saves the map with all the ways as a picture for use without internet (`src/lib/campusMapPicture.js`).
 - Browsers keep a film for a day. So its address carries a mark made from the file (`__FILM_MARKS__`, `vite.config.js`): a new film is a new address. Before this, phones showed the old flights after an update.
 - On the home page the header is always 80px high for the layout; on phones the second row of links hangs over the hero.
 - Theme follows the device, light or dark, also when it changes while the page is open. The theme button changes it for that visit only; nothing is stored.

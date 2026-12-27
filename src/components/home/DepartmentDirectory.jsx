@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useContent } from '../../content/ContentContext';
 import { countEvents } from '../../data/eventTimes';
-import DeptEmblem from '../DeptEmblem';
-import TiltedCard from '../TiltedCard';
+import DeptEmblem from '../shared/DeptEmblem';
+import TiltedCard from '../shared/TiltedCard';
 
 /* How many events, with the main one or the first two */
 function highlight(events) {

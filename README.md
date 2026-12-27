@@ -19,10 +19,18 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 | Folder | What is in it |
 | --- | --- |
 | `src/App.jsx` | Puts the pages together: home, department, gallery, map, FAQ, planner, Sys Admin |
-| `src/components` | Parts of the page; `home` for the home page, `admin` for Sys Admin |
-| `src/content` | The content of the site and saving it |
-| `src/data` | The starting content, and the moments of the films |
-| `src/lib` | Supabase and small helpers |
+| `src/components/layout` | On every page: header, footer, theme, install and back to top buttons |
+| `src/components/home` | The parts of the home page, in the order of `App.jsx` |
+| `src/components/department` | The page of a department and its event cards |
+| `src/components/pages` | FAQ, gallery, map, planner, and the countdown shown while the site is off |
+| `src/components/intro` | The campus film behind the home page, the flights and the title screens |
+| `src/components/doodles` | The doodle of each department, one file each |
+| `src/components/admin` | Sys Admin |
+| `src/components/shared` | Pieces used by more than one page |
+| `src/hooks` | Theme, sound, smooth scrolling, saved events, the flight of the sparrow |
+| `src/content` | The content of the site: what the code starts with, what is saved over it, and saving |
+| `src/data` | The starting content, with the events of each department in `events`, and the moments of the films |
+| `src/lib` | Supabase, page addresses and small helpers |
 | `src/styles` | One file for each part of the page, in the order of `main.css` |
 | `src/campus` | The 3D college: `places`, `statues`, `bird`, `scene` (light, grass, surfaces), `kit` (shared pieces), `film` (player and sound) |
 | `src/tools` | The film recorder and the campus viewer, not part of the site |
@@ -50,7 +58,7 @@ The day and slot of an event are the ones at the fest. Rounds before the fest ar
 
 What Pragnotsav itself holds before the fest is added in Sys Admin under Schedule, Before the fest. It is then in the schedule.
 
-The events the departments have published are in `src/data/departmentEvents.js`. After a department publishes new details there, raise its `fromPoster` number in `festData.js`: the saved copy in Supabase then gets them once, and later changes in Sys Admin count again. Phone numbers of people are not put on the site.
+The events the departments have published are in `src/data/events`, one file for each department. After a department publishes new details there, raise its `fromPoster` number in `festData.js`: the saved copy in Supabase then gets them once, and later changes in Sys Admin count again. Phone numbers of people are not put on the site.
 
 ## Security
 
@@ -73,6 +81,6 @@ Photographs: Penta Balaram Murthy. Mascot: drawn by Bada Teja, Mechanical Engine
 
 ## Still open
 
-- To be announced, and shown so on the site: the day, time and prize of the events of ARC, CHEM FLARE and VINIRMITHI and of most of ELEKTRA, the email of ARC and ELEKTRA, the Instagram page of VINIRMITHI, the sponsors of every department but CSM, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
+- To be announced, and shown so on the site: all details of the events of VINIRMITHI and its Instagram page, the fees and prizes of RADIAN, the fees of ARC and CHEM FLARE, some days and prizes of the other fests, the email of ELEKTRA, the sponsors of every department but CSM, the number of colleges, and the time of the valedictory. Fill them in in Sys Admin.
 - The LinkedIn link in the footer goes to the college, not to a Pragnotsav page.
 - Not yet tried on a real phone.

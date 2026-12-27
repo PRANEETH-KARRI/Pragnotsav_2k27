@@ -1,14 +1,12 @@
-import {
-  ARC_EVENTS,
-  CHEMFLARE_EVENTS,
-  CURSORS_EVENTS,
-  ELEKTRA_EVENTS,
-  IGNITION_EVENTS,
-  INVENTUM_EVENTS,
-  RADIAN_EVENTS,
-  SPIRIT_EVENTS,
-  VINIRMITHI_EVENTS,
-} from './departmentEvents';
+import { CHEMFLARE_EVENTS } from './events/chemical';
+import { VINIRMITHI_EVENTS } from './events/civil';
+import { SPIRIT_EVENTS } from './events/csd';
+import { CURSORS_EVENTS } from './events/cse';
+import { INVENTUM_EVENTS } from './events/csm';
+import { ELEKTRA_EVENTS } from './events/ece';
+import { ARC_EVENTS } from './events/eee';
+import { RADIAN_EVENTS } from './events/it';
+import { IGNITION_EVENTS } from './events/mech';
 
 export const FEST_META = {
   name: 'Pragnotsav 2K27',
