@@ -50,7 +50,7 @@ export const COUNCIL_TEAM = [
 /* Who made this website, above the copyright line of the home page */
 export const CONTRIBUTORS = [
   { role: 'Website Developer', name: 'Praneeth Karri', regNo: 'A126510088', note: 'Computer Science and Engineering' },
-  { role: 'Mascot Artist', name: 'Bada Teja', regNo: '', note: 'Mechanical Engineering' },
+  { role: 'Mascot Artist', name: 'Bada Teja', regNo: 'A23126520003', note: 'Mechanical Engineering' },
   { role: 'Photographer', name: 'Penta Balaram Murthy', regNo: 'A24126511039', note: 'Information Technology' },
 ];
 

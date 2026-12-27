@@ -255,6 +255,71 @@ export const RADIAN_EVENTS = [
   }),
 ];
 
+// The file of the department
+export const ARC_EVENTS = [
+  early('Ampere Arena', '2026-12-22', '10:00 AM to 03:00 PM', {
+    type: TECH,
+    prize: '1st INR 2,000, 2nd INR 1,500, 3rd INR 1,000',
+    format: 'The pre-fest hackathon: new ideas and solutions for problems of the real world',
+  }),
+  event('Project Expo', {
+    type: TECH,
+    day: BOTH,
+    prize: '1st INR 3,000, 2nd INR 2,000, 3rd INR 1,500',
+    format: 'Projects, working models and technical ideas, demonstrated and explained',
+  }),
+  event('Paper Presentation', {
+    type: TECH,
+    day: DAY_1,
+    teamSize: '2 Members',
+    prize: '1st INR 4,000, 2nd INR 3,000, 3rd INR 2,000',
+    format: 'Technical ideas and concepts presented with PowerPoint, then evaluated',
+    rules: ['Each prize is for the team of two, half of it for each member.'],
+  }),
+  event('Ensemble', {
+    type: TECH,
+    day: DAY_1,
+    prize: '1st INR 1,500, 2nd INR 1,200, 3rd INR 900',
+    format: 'The organizers show how a craft is made, then the participants make the same one',
+    rules: ['Watch the demonstration carefully.', 'The organizers provide the materials.'],
+  }),
+  event('Poster Presentation', {
+    type: TECH,
+    day: DAY_1,
+    prize: '1st INR 1,500, 2nd INR 1,200, 3rd INR 900',
+    format: 'New ideas, technical concepts and research topics, shown and explained on a poster',
+  }),
+  event('Technical Quiz', {
+    type: TECH,
+    day: DAY_2,
+    prize: '1st INR 1,500, 2nd INR 1,200, 3rd INR 900',
+    format: 'A quiz of technical knowledge, logical thinking and problem solving',
+  }),
+  event('Trouble Shooting', {
+    type: TECH,
+    day: DAY_2,
+    prize: '1st INR 1,500, 2nd INR 1,200, 3rd INR 900',
+    format: 'Find and solve technical problems of electrical systems',
+  }),
+  event('Circuit Debugging', {
+    type: TECH,
+    day: DAY_2,
+    prize: '1st INR 1,500, 2nd INR 1,200, 3rd INR 900',
+    format: 'Find the errors in electrical and electronic circuits and correct them',
+  }),
+  event('Treasure Hunt', {
+    type: NON_TECH,
+    day: DAY_2,
+    prize: 'Winner INR 1,500',
+    format: 'Teams solve clues and complete challenges to find the treasure',
+  }),
+  event('Artistic Event', {
+    type: NON_TECH,
+    prize: '1st INR 2,000, 2nd INR 1,000',
+    format: 'Artistic talent, creativity and imagination, expressed through art',
+  }),
+];
+
 // The file and the banners of the department, and inventum-anits.vercel.app
 const inventum = (file, height, students, faculty, width = 640) => poster(`csm/${file}-2`, width, height, students, faculty);
 export const INVENTUM_EVENTS = [
@@ -677,15 +742,44 @@ export const IGNITION_EVENTS = [
 ];
 
 // An event of which only the name and the kind are published
-const contest = (title, format) => event(title, { type: TECH, format });
+const contest = (title, format, details) => event(title, { type: TECH, format, ...details });
 
-// The CHEM FLARE poster
+// The CHEM FLARE poster and the file of the department
+const CHEMICAL_VENUE = 'Chemical Engineering Department';
 export const CHEMFLARE_EVENTS = [
-  contest('Resonate', 'Paper presentation'),
-  contest('Re-Vibe', 'Poster presentation'),
-  contest('Reflux', 'Model expo'),
+  contest('Resonate', 'Paper presentation', {
+    day: BOTH,
+    slot: 'Day 01 & Day 02, 09:30 AM to 12:30 PM',
+    venue: CHEMICAL_VENUE,
+    teamSize: '3 Members',
+    prize: 'INR 4,500 prize pool',
+    rules: ['A presentation takes 10 minutes at most.'],
+  }),
+  contest('Re-Vibe', 'Poster presentation', {
+    day: BOTH,
+    slot: 'Day 01 & Day 02, 01:00 PM to 03:30 PM',
+    venue: CHEMICAL_VENUE,
+    teamSize: '3 Members',
+    prize: 'INR 4,500 prize pool',
+    rules: ['A presentation takes 5 to 10 minutes.'],
+  }),
+  contest('Reflux', 'Model expo', {
+    day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:00 PM',
+    venue: CHEMICAL_VENUE,
+    teamSize: '2 - 4 Members',
+    prize: 'INR 4,500 prize pool',
+    rules: ['Working models only.'],
+  }),
   contest('Reminisce', 'Crosswords'),
-  contest('Resolve', 'Technical quiz'),
+  contest('Resolve', 'Technical quiz', {
+    day: DAY_2,
+    slot: 'Day 02, 10:30 AM to 12:30 PM',
+    venue: CHEMICAL_VENUE,
+    teamSize: '3 Members',
+    prize: 'INR 6,500 prize pool',
+    rules: ['Mobile phones are not allowed.'],
+  }),
 ];
 
 // The VINIRMITHI poster, with what each event is from its registration form

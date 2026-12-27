@@ -1,5 +1,5 @@
 import {
-  announced,
+  ARC_EVENTS,
   CHEMFLARE_EVENTS,
   CURSORS_EVENTS,
   ELEKTRA_EVENTS,
@@ -115,15 +115,15 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/arc.webp?v=2',
     shortDesc:
-      'ARC 2K27 brings a project expo, paper and poster presentations, circuit debugging, trouble shooting, a technical quiz and a treasure hunt.',
-    venue: 'EEE Block',
-    email: '',
-    instagram: '@_arc_2k27',
+      'ARC 2K27 is a platform for students to show their technical knowledge, creativity, new ideas and problem solving, with a project expo, paper and poster presentations, circuit debugging, trouble shooting, a technical quiz and a treasure hunt.',
+    venue: 'EEE Department',
+    email: 'anitsarc@gmail.com',
+    instagram: '@_arc_2k27_',
     hod: {
       name: 'Dr. J. Vijaya Kumar',
       role: 'Professor & Head of the Department',
       qualification: 'M.Tech (NITB), Ph.D (NITW)',
-      experience: '19.4 Years',
+      experience: '25 Years',
     },
     studentCoordinators: [
       { name: 'Ch. Uday Kiran', role: 'Student Co-ordinator' },
@@ -137,7 +137,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. S. Harish', role: 'Faculty Co-ordinator' },
       { name: 'Prof. J. Vijaya Kumar', role: 'Convener' },
     ],
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
       src: '/assets/posters/arc.webp',
       width: 1600,
@@ -145,16 +145,7 @@ export const DEPARTMENT_FESTS = [
       line: 'The 19th national level student technical symposium',
     },
     registerUrl: 'https://forms.gle/5yjgNEVuMP5nwris9',
-    events: announced(
-      'Project Expo',
-      'Poster Presentation',
-      'Ensemble',
-      'Trouble Shooting',
-      'Technical Quiz',
-      'Treasure Hunt',
-      'Paper Presentation',
-      'Circuit Debugging'
-    ),
+    events: ARC_EVENTS,
   },
   {
     id: 'chemical',
@@ -165,28 +156,28 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#FFFFFF',
     logo: '/assets/logos/chemflare.webp?v=2',
     shortDesc:
-      'CHEM FLARE 2K27 brings paper and poster presentations, a model expo, crosswords and a technical quiz.',
-    venue: 'Chemical Block',
+      'Excellence in every reaction: CHEM FLARE 2K27 brings paper and poster presentations, a model expo, crosswords and a technical quiz.',
+    venue: 'Chemical Engineering Department',
     email: 'chemflare@anits.edu.in',
     instagram: '@chemflare_2k27',
     hod: {
       name: 'Dr. R. Srikanth',
       role: 'Professor & Head of the Department',
       qualification: 'Ph.D',
-      experience: '26.0 Years',
+      experience: '26 Years',
     },
     studentCoordinators: [
-      { name: 'K. Sankar', role: 'Student Co-ordinator' },
-      { name: 'N. Mutyala Rao', role: 'Student Co-ordinator' },
+      { name: 'K. Sankar', role: 'Student Convener' },
+      { name: 'N. V. Mutyala Rao', role: 'Student Co-ordinator' },
       { name: 'M. Rohith', role: 'Student Co-ordinator' },
     ],
     facultyCoordinators: [
-      { name: 'Dr. D. Anjali', role: 'Faculty Co-ordinator' },
+      { name: 'Dr. Anjali Dasari', role: 'Faculty Co-ordinator' },
       { name: 'Prof. R. Srikanth', role: 'Convener' },
     ],
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
-      src: '/assets/posters/chemflare.webp',
+      src: '/assets/posters/chemflare-2.webp',
       width: 1600,
       height: 1132,
       line: 'A two-day national level tech fest',
