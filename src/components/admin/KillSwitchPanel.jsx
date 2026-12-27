@@ -1,5 +1,6 @@
 import { ExternalLink, Power, PowerOff } from 'lucide-react';
 import useSiteOff, { opensAtOf } from '../../hooks/useSiteOff';
+import Field from './Field';
 import LaunchTimer from './LaunchTimer';
 
 export default function KillSwitchPanel({ content, updateContent }) {
@@ -51,6 +52,17 @@ export default function KillSwitchPanel({ content, updateContent }) {
             <span>Open website</span>
           </a>
         </div>
+      </div>
+
+      <div className="admin-kill admin-kill--title">
+        <Field
+          label="Title above the countdown"
+          value={content.siteControl?.title}
+          onChange={(title) => updateContent('siteControl', (prev = {}) => ({ ...prev, title }))}
+          maxLength={60}
+          placeholder={content.meta.name}
+          hint={`Write any title, such as Banner Launch. Leave it empty to show ${content.meta.name}.`}
+        />
       </div>
 
       <LaunchTimer opensAt={opensAt} onStart={(iso) => setControl(true, iso)} onStop={stopTimer} />

@@ -1,4 +1,4 @@
-export default function Field({ label, value, onChange, onBlur, multiline = false, rows = 3, hint, type = 'text', max }) {
+export default function Field({ label, value, onChange, onBlur, multiline = false, rows = 3, hint, type = 'text', max, maxLength, placeholder }) {
   return (
     <label className="admin-field">
       <span className="admin-field__label">{label}</span>
@@ -12,6 +12,8 @@ export default function Field({ label, value, onChange, onBlur, multiline = fals
         <input
           type={type}
           max={max}
+          maxLength={maxLength}
+          placeholder={placeholder}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}

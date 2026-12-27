@@ -9,9 +9,10 @@ const ASK_EVERY_MS = 60_000; // and up to as much again, so that visitors do not
 const GET_INTRO_MS = 75_000; // before the launch, spread over the half of it
 
 /*
- * All that visitors get while the website is turned off: the name of the fest and a
- * countdown. With a launch timer (opensAt) the countdown is to the launch, and something
- * moves in the dark behind it. App shows the website when the time has come.
+ * All that visitors get while the website is turned off: the name of the fest, or the
+ * title written in Sys Admin, and a countdown. With a launch timer (opensAt) the countdown
+ * is to the launch, and something moves in the dark behind it. App shows the website when
+ * the time has come.
  */
 export default function KillScreen({ name, targetIso, opensAt, theme }) {
   const { checkSiteControl } = useContent();

@@ -447,6 +447,10 @@
   gap: 0.5rem;
 }
 
+.admin-kill--title .admin-field {
+  flex: 1;
+}
+
 .admin-launch .countdown-bar {
   grid-template-columns: none;
   grid-auto-flow: column;

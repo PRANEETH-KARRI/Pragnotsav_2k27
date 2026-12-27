@@ -42,7 +42,7 @@ Copy `.env.example` to `.env.local` and fill in the two Supabase values. Without
 
 ## Sys Admin
 
-At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch turns the public site off and shows only the countdown. Its launch timer (for some hours, minutes and seconds, or until a time on the clock) shows a countdown with a teaser and opens the site by itself. The kill switch hides the page in the browser; it does not keep the content secret.
+At `/sys-admin`, with a password only. All content of the site can be changed there, and the kill switch turns the public site off and shows only the countdown, under the name of the fest or a title of your own. Its launch timer (for some hours, minutes and seconds, or until a time on the clock) shows a countdown with a teaser and opens the site by itself. The kill switch hides the page in the browser; it does not keep the content secret.
 
 What is typed there is saved and live at once. An entry without a name is not shown on the website yet (`src/content/finished.js`).
 
