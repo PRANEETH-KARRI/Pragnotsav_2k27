@@ -406,18 +406,68 @@
 }
 
 /* Sponsors */
-/* Rows of three (two on a small screen); a row that is not full stays in the middle */
-.sponsors-grid {
-  --in-a-row: 3;
+/* Standing still, the cards wrap and stay in the middle */
+.sponsors-row {
+  --card: 280px;
   --gap: 1.25rem;
+}
+
+.sponsors-row__track {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--gap);
 }
 
+.sponsor-card--copy {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sponsors-row--moves {
+    overflow: hidden;
+    padding-block: 0.25rem 1.5rem;
+    cursor: grab;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  /* Each card brings its own gap, so that half of the row is exactly one round */
+  .sponsors-row--moves .sponsors-row__track {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0;
+    width: max-content;
+    animation: sponsors-pass var(--round) linear infinite;
+  }
+
+  .sponsors-row--moves .sponsor-card {
+    display: block;
+    margin-right: var(--gap);
+  }
+
+  .sponsors-row--moves.is-held {
+    cursor: grabbing;
+  }
+
+  .sponsors-row--moves.is-held .sponsors-row__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .sponsors-row--moves:hover .sponsors-row__track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes sponsors-pass {
+  from { transform: translateX(-50%); }
+  to { transform: none; }
+}
+
 .sponsor-card {
-  flex: 0 0 calc((100% - (var(--in-a-row) - 1) * var(--gap)) / var(--in-a-row));
+  flex: 0 0 var(--card);
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line-subtle);
