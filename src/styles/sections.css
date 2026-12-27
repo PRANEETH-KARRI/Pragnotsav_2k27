@@ -813,6 +813,12 @@
   border-bottom: 1px solid var(--line-subtle);
 }
 
+.footer-contribution__people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+
 .footer-contribution h3 {
   margin: 0 0 0.2rem;
   font-size: 1.15rem;

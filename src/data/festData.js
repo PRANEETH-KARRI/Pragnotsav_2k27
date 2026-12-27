@@ -1,4 +1,13 @@
-import { announced, CURSORS_EVENTS, IGNITION_EVENTS, INVENTUM_EVENTS, RADIAN_EVENTS, SPIRIT_EVENTS, VINIRMITHI_EVENTS } from './departmentEvents';
+import {
+  announced,
+  CHEMFLARE_EVENTS,
+  CURSORS_EVENTS,
+  IGNITION_EVENTS,
+  INVENTUM_EVENTS,
+  RADIAN_EVENTS,
+  SPIRIT_EVENTS,
+  VINIRMITHI_EVENTS,
+} from './departmentEvents';
 
 export const FEST_META = {
   name: 'Pragnotsav 2K27',
@@ -139,20 +148,35 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#FFFFFF',
     logo: '/assets/logos/chemflare.webp?v=2',
     shortDesc:
-      'CHEM FLARE 2K27 is the fest of the Department of Chemical Engineering. Its events will be announced here.',
+      'CHEM FLARE 2K27 brings paper and poster presentations, a model expo, crosswords and a technical quiz.',
     venue: 'Chemical Block',
-    email: '',
-    instagram: '',
+    email: 'chemflare@anits.edu.in',
+    instagram: '@chemflare_2k27',
     hod: {
       name: 'Dr. R. Srikanth',
       role: 'Professor & Head of the Department',
       qualification: 'Ph.D',
       experience: '26.0 Years',
     },
-    // Nothing published yet: the page says so
-    fromPoster: 1,
-    studentCoordinators: [],
-    events: [],
+    studentCoordinators: [
+      { name: 'K. Sankar', role: 'Student Co-ordinator' },
+      { name: 'N. Mutyala Rao', role: 'Student Co-ordinator' },
+      { name: 'M. Rohith', role: 'Student Co-ordinator' },
+    ],
+    facultyCoordinators: [
+      { name: 'Dr. D. Anjali', role: 'Faculty Co-ordinator' },
+      { name: 'Prof. R. Srikanth', role: 'Convener' },
+    ],
+    fromPoster: 2,
+    poster: {
+      src: '/assets/posters/chemflare.webp',
+      width: 1600,
+      height: 1132,
+      line: 'A two-day national level tech fest',
+    },
+    registerUrl: 'https://forms.gle/UpoR9UnqQTjGB1mX9',
+    registerNote: 'Entry fee: INR 400.',
+    events: CHEMFLARE_EVENTS,
   },
   {
     id: 'mech',

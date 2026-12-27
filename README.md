@@ -62,7 +62,7 @@ The events the departments have published are in `src/data/departmentEvents.js`.
 
 Music: "Lonesome Journey" by [Keys of Moon](https://keysofmoon.bandcamp.com/track/lonesome-journey), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), saved as m4a for this site. The licence asks for this credit.
 
-Photographs: Penta Balaram Murthy. The portraits of the principal, the dean, the coordinator and the heads of the departments: anits.org.
+Photographs: Penta Balaram Murthy. Mascot: drawn by Bada Teja, Mechanical Engineering. The portraits of the principal, the dean, the coordinator and the heads of the departments: anits.org.
 
 ## House rules
 

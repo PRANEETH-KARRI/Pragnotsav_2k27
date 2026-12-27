@@ -88,10 +88,19 @@ export default function Footer({ home, onOpenFaq }) {
 
         {home && (
           <div className="footer-contribution">
-            <span className="section-pill">Website contribution</span>
-            <h3>Penta Balaram Murthy</h3>
-            <p>Roll No. A24126511039</p>
-            <p>Took and shared 250+ photographs for this website.</p>
+            <span className="section-pill">Website contributions</span>
+            <div className="footer-contribution__people">
+              <div>
+                <h3>Penta Balaram Murthy</h3>
+                <p>Roll No. A24126511039</p>
+                <p>Took and shared 250+ photographs for this website.</p>
+              </div>
+              <div>
+                <h3>Bada Teja</h3>
+                <p>Mechanical Engineering</p>
+                <p>Drew the mascot of this website.</p>
+              </div>
+            </div>
           </div>
         )}
 

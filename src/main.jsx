@@ -12,6 +12,15 @@ else fonts?.addEventListener('load', () => (fonts.media = 'all'), { once: true }
 
 fixAppSize();
 
+// An update of the website removes the files of the page somebody has open. Load the new ones, once a minute at most
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('pragnotsav_reloaded'));
+  if (Date.now() - last < 60000) return;
+  event.preventDefault();
+  sessionStorage.setItem('pragnotsav_reloaded', Date.now());
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ContentProvider>

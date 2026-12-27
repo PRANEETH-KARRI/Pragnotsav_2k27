@@ -616,8 +616,19 @@ export const IGNITION_EVENTS = [
   early('Expert Session', '', '', { type: TECH, fee: 'Free', ...mech('expert-session', 'Vishnuvardhan') }),
 ];
 
-// The VINIRMITHI poster, with what each event is from its registration form
+// An event of which only the name and the kind are published
 const contest = (title, format) => event(title, { type: TECH, format });
+
+// The CHEM FLARE poster
+export const CHEMFLARE_EVENTS = [
+  contest('Resonate', 'Paper presentation'),
+  contest('Re-Vibe', 'Poster presentation'),
+  contest('Reflux', 'Model expo'),
+  contest('Reminisce', 'Crosswords'),
+  contest('Resolve', 'Technical quiz'),
+];
+
+// The VINIRMITHI poster, with what each event is from its registration form
 const spot = (title) => event(title, { type: 'Spot event' });
 export const VINIRMITHI_EVENTS = [
   contest('Texplora', 'Paper presentation'),
