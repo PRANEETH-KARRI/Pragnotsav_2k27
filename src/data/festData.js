@@ -304,7 +304,8 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener' },
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
     ],
-    fromPoster: 6,
+    fromPoster: 7,
+    prizeTotal: 'INR 60,500',
     poster: {
       src: '/assets/posters/inventum.webp',
       width: 1600,

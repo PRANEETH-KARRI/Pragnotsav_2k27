@@ -103,8 +103,9 @@ export const venueOf = (ev, dept) => ev.venue || dept.venue;
 
 export const countEvents = (departments) => departments.reduce((sum, dept) => sum + dept.events.length, 0);
 
-/* The prize pool of a fest: all the money its events name as prizes, '' while none does */
-export function prizePool({ events }) {
+/* The prize pool of a fest: the total its department gave, or else all the money its events name as prizes, '' while none does */
+export function prizePool({ events, prizeTotal }) {
+  if (prizeTotal) return prizeTotal;
   const money = events.flatMap((ev) => [...(ev.prize || '').matchAll(/(?:INR|Rs\.?|₹)\s*([\d,]+)/gi)].map((found) => Number(found[1].replace(/,/g, ''))));
   const sum = money.reduce((all, one) => all + one, 0);
   if (!sum) return '';

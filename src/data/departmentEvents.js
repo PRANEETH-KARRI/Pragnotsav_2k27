@@ -382,8 +382,8 @@ export const INVENTUM_EVENTS = [
     day: DAY_1,
     slot: 'Day 01, 09:30 AM',
     venue: 'I Block, Lab 3 and Lab 4',
-    teamSize: 'Individual',
-    fee: 'INR 49',
+    teamSize: '1 - 2 Members',
+    fee: 'INR 50 for 1, INR 80 for 2',
     prize: '1st INR 2,000, 2nd INR 1,000',
     format: 'Pseudocode in no particular programming language',
     rules: [
@@ -419,7 +419,7 @@ export const INVENTUM_EVENTS = [
     slot: 'Day 01 & Day 02, 09:30 AM onwards',
     venue: 'I Block, I-104',
     teamSize: '2 Members',
-    fee: 'INR 50',
+    fee: 'INR 50 per team',
     prize: '1st INR 2,000, 2nd INR 1,250, 3rd INR 750',
     format: 'Ludo on a giant floor board, with a Dice Roller and a Token Player in each team',
     rules: [
@@ -455,7 +455,7 @@ export const INVENTUM_EVENTS = [
     slot: 'Day 01, 09:30 AM onwards',
     venue: 'I Block, I-305',
     teamSize: '1 - 2 Members',
-    fee: 'INR 40 for 1, INR 60 for 2',
+    fee: 'INR 50 per person',
     prize: '1st INR 1,500, 2nd INR 1,000, 3rd INR 500',
     format: 'Spin a wheel, then answer its question or take its challenge',
     rules: [
@@ -474,7 +474,7 @@ export const INVENTUM_EVENTS = [
     slot: 'Day 01, 09:30 AM onwards',
     venue: 'I Block, I-303',
     teamSize: 'Individual',
-    fee: 'INR 49',
+    fee: 'INR 50',
     prize: '1st INR 1,500, 2nd INR 1,000',
     format: 'Two mini games of speed, focus and control',
     rules: [

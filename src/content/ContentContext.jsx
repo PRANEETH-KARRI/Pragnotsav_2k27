@@ -130,6 +130,8 @@ function mergeContentSnapshot(base, saved) {
           // The logos are files of the site, never saved data
           next.logo = def.logo;
           next.logoWide = def.logoWide;
+          // The total prize money a department gave is kept in the code
+          next.prizeTotal = def.prizeTotal;
           // The posters are files of the site too
           next.poster = def.poster;
           // A copy saved before the department published its details gets them once; from the
