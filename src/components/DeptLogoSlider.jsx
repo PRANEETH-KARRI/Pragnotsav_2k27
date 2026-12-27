@@ -4,13 +4,14 @@ import DeptEmblem from './DeptEmblem';
 
 const SLIDE_MS = 3600;
 
-/* Department logo, then ANITS, then the Student Council, sliding in turn or by a swipe. */
+/* Department logo, then ANITS, MEIL and the Student Council, sliding in turn or by a swipe. */
 export default function DeptLogoSlider({ dept }) {
   const [paused, setPaused] = useState(false);
 
   const slides = [
     { id: 'dept', label: dept.festName },
     { id: 'anits', label: 'ANITS', src: '/assets/anits-emblem.webp' },
+    { id: 'meil', label: 'MEIL', src: '/assets/meil-logo.webp', plate: true },
     { id: 'council', label: 'ANITS Student Council', src: '/assets/student-council-holo.webp' },
   ];
 
@@ -38,7 +39,7 @@ export default function DeptLogoSlider({ dept }) {
           {slides.map((slide, i) => (
             <div key={slide.id} className="logo-slider__slide" style={slideStyle(i)} aria-hidden={i !== index}>
               {slide.src ? (
-                <img className="logo-slider__mark" src={slide.src} alt={slide.label} decoding="async" />
+                <img className={`logo-slider__mark${slide.plate ? ' logo-slider__mark--plate' : ''}`} src={slide.src} alt={slide.label} decoding="async" />
               ) : (
                 <div className={`branch-holo-panel__emblem ${dept.logo ? 'has-logo' : ''}`}>
                   <DeptEmblem dept={dept} />

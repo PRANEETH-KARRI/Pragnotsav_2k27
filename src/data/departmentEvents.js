@@ -653,16 +653,17 @@ export const ELEKTRA_EVENTS = [
     fee: 'INR 40',
     prize: '1st INR 1,500, 2nd INR 1,000',
     format: 'An art contest: finish what you did not start',
-    ...elektra('switch-and-sketch', 405),
+    ...elektra('switch-and-sketch-2', 466, 'M. Leela Rani, V. Hemalatha', 'Mr. P. Rajesh, Ms. V. Shireesha'),
     registerUrl: form('1FAIpQLSfLwDLXU32yxDhitJh0T2qq8BxZlawldIiIj-ritkdGIBoGyg'),
   }),
   event('Pixel Arena', {
     type: NON_TECH,
     day: DAY_1,
+    venue: 'ECE-108',
     teamSize: 'Solo, duo or squad',
     fee: 'INR 30 for 1, INR 50 for 2, INR 100 for a squad',
     format: 'A gaming contest',
-    ...elektra('pixel-arena', 455, 'J.S.K. Chethan, K. Bhanu Prakash', 'Mr. B. Chandra Mouli'),
+    ...elektra('pixel-arena-2', 453, 'J.S.K. Chethan, K. Bhanu Prakash', 'Mr. B. Chandra Mouli'),
     registerUrl: form('1FAIpQLScbJITULh6v_GRFDGz3uxxJQidWWFj9ig_uiEAruPV11GifHA'),
   }),
   event('Sound Wave', {
@@ -671,7 +672,7 @@ export const ELEKTRA_EVENTS = [
     fee: 'INR 100',
     prize: 'INR 5,000+ prize pool',
     format: 'A music event',
-    ...elektra('sound-wave', 454, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
+    ...elektra('sound-wave-2', 453, 'Dhavala Prasad, David Raj', 'Dr. D. Anil Prasad'),
     registerUrl: form('1FAIpQLScXTPzo8d_yw-C8HfFaRSBUSzQ5xqycs4ezFee1uOjKJsnZ0A'),
   }),
   event('Infinity Wars', {
@@ -681,7 +682,7 @@ export const ELEKTRA_EVENTS = [
     teamSize: '2 - 4 Members',
     fee: 'INR 100 for 2, INR 150 for 3 or 4',
     prize: '1st INR 1,000, 2nd INR 700, 3rd INR 500',
-    ...elektra('infinity-wars', 448, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
+    ...elektra('infinity-wars-2', 453, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
     registerUrl: form('1FAIpQLSf8M4qL9tdHB4HqxSoXDoB9StkX2tOWB9ZkREv45v-xqMMvNQ'),
   }),
   event('Scene Stealer', {
@@ -689,7 +690,7 @@ export const ELEKTRA_EVENTS = [
     fee: 'INR 50',
     prize: 'INR 3,000+ prize pool',
     format: 'A film-themed event',
-    ...elektra('scene-stealer', 453, 'B. Dileep, G. Deekshith Sai', 'Mr. S. Ravi Kumar'),
+    ...elektra('scene-stealer-2', 453, 'B. Dileep, G. Deekshith Sai', 'Mr. S. Ravi Kumar'),
     registerUrl: form('1FAIpQLSczwsrVzxNxQrB3CdHvvhPxkfSIQq3SBTs9_jwlyDQ012pl2Q'),
   }),
 ];

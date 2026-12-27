@@ -354,4 +354,5 @@
   font-size: 0.8rem;
   color: var(--ink-muted);
   margin-top: 0.25rem;
+  text-wrap: balance;
 }

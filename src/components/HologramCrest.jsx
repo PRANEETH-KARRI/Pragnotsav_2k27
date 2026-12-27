@@ -5,7 +5,7 @@ import { useSwipe } from '../lib/useSwipe';
 const SLIDE_DURATION_MS = 4000;
 
 /*
- * Every emblem of the fest, one at a time and in order: ANITS, the Student
+ * Every emblem of the fest, one at a time and in order: ANITS, MEIL, the Student
  * Council, then the departments. It stands under the numbers on the home page.
  * They change by themselves, by a swipe or by the markers below.
  */
@@ -26,6 +26,16 @@ export default function HologramCrest({ resolvedTheme }) {
       alt: 'ANITS emblem',
       title: 'ANITS',
       subtitle: 'Host of Pragnotsav 2K27',
+      accentColor: resolvedTheme === 'light' ? '#0284C7' : '#22D3EE',
+    },
+    {
+      id: 'meil',
+      src: '/assets/meil-logo.webp',
+      width: 720,
+      height: 209,
+      alt: 'MEIL logo',
+      title: 'MEIL',
+      subtitle: 'Megha Engineering & Infrastructures Ltd',
       accentColor: resolvedTheme === 'light' ? '#0284C7' : '#22D3EE',
     },
     {
@@ -89,7 +99,7 @@ export default function HologramCrest({ resolvedTheme }) {
   return (
     <aside
       className="holo-stage holo-stage--wide swipe-area"
-      aria-label="ANITS, Student Council and department logos"
+      aria-label="ANITS, MEIL, Student Council and department logos"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       {...area}

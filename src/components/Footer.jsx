@@ -1,25 +1,55 @@
 import { Calendar, CircleHelp, Mail, MapPin } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
+import { COUNCIL_COORDINATOR, COUNCIL_TEAM } from '../data/collegePeople';
+import PersonCard from './PersonCard';
 import { InstagramIcon, LinkedInIcon } from './SocialIcons';
 
 export default function Footer({ home, onOpenFaq }) {
   const { content } = useContent();
   const { meta, socials, departments } = content;
+  const intro = (
+    <>
+      <span className="section-pill">Central organizing body</span>
+      <h2 className="council-title">
+        Organized by {meta.organizer}
+      </h2>
+      <p className="council-desc">
+        Pragnotsav 2K27 is organized by the Student Council of{' '}
+        <strong>{meta.institution}</strong>, uniting all{' '}
+        {departments.length} engineering departments to deliver their
+        respective departmental fests under one celebration.
+      </p>
+    </>
+  );
+
   return (
     <footer id="council" className="council-section">
       <div className="container">
+        {home && (
+          <>
+            {intro}
+            <div className="council-coordinator">
+              <PersonCard person={COUNCIL_COORDINATOR} />
+            </div>
+            <div className="core-team">
+              <span className="section-pill">Core team</span>
+              <h3 className="core-team__title">Executive Body of the Student Council</h3>
+              <ul className="core-team__list">
+                {COUNCIL_TEAM.map(({ role, name, photo }) => (
+                  <li key={role}>
+                    <img src={photo} alt="" width="240" height="240" loading="lazy" decoding="async" />
+                    <strong>{name}</strong>
+                    <span>{role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
+
         <div className="council-grid">
           <div className="council-copy">
-            <span className="section-pill">Central organizing body</span>
-            <h2 className="council-title">
-              Organized by {meta.organizer}
-            </h2>
-            <p className="council-desc">
-              Pragnotsav 2K27 is organized by the Student Council of{' '}
-              <strong>{meta.institution}</strong>, uniting all{' '}
-              {departments.length} engineering departments to deliver their
-              respective departmental fests under one celebration.
-            </p>
+            {!home && intro}
 
             <div className="council-facts">
               <div className="council-fact">
@@ -91,14 +121,19 @@ export default function Footer({ home, onOpenFaq }) {
             <span className="section-pill">Website contributions</span>
             <div className="footer-contribution__people">
               <div>
-                <h3>Penta Balaram Murthy</h3>
-                <p>Roll No. A24126511039</p>
-                <p>Took and shared 250+ photographs for this website.</p>
+                <h3>Praneeth Karri</h3>
+                <p>Computer Science and Engineering</p>
+                <p>Designed and built this website.</p>
               </div>
               <div>
                 <h3>Bada Teja</h3>
                 <p>Mechanical Engineering</p>
                 <p>Drew the mascot of this website.</p>
+              </div>
+              <div>
+                <h3>Penta Balaram Murthy</h3>
+                <p>Roll No. A24126511039</p>
+                <p>Took and shared 250+ photographs for this website.</p>
               </div>
             </div>
           </div>

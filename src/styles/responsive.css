@@ -53,7 +53,20 @@
   .about-grid,
   .council-grid {
     grid-template-columns: 1fr;
+  }
+
+  .council-grid {
     gap: 2.25rem;
+  }
+
+  .about-legacy {
+    padding-right: 0;
+  }
+
+  .about-legacy,
+  .principal-card,
+  .principal-card:first-child {
+    grid-column: auto;
   }
 
   .dept-grid {

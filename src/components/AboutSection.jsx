@@ -1,5 +1,6 @@
 import { useContent } from '../content/ContentContext';
 import { COLLEGE_PEOPLE } from '../data/collegePeople';
+import PersonCard from './PersonCard';
 
 export default function AboutSection() {
   const { content } = useContent();
@@ -27,17 +28,8 @@ export default function AboutSection() {
             </p>
           </div>
           <div className="about-people">
-            {people.map(({ role, name, photo, about }) => (
-              <div key={role} className="principal-card">
-                {photo && (
-                  <img className="principal-card__photo" src={photo} alt={name} width="320" height="320" loading="lazy" decoding="async" />
-                )}
-                <div className="principal-card__name">
-                  <span className="section-pill">{role}</span>
-                  <h3>{name}</h3>
-                </div>
-                {about && <p>{about}</p>}
-              </div>
+            {people.map((person) => (
+              <PersonCard key={person.role} person={person} />
             ))}
           </div>
         </div>
