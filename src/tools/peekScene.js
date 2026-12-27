@@ -146,6 +146,9 @@ export function createPeekScene({ canvas, width, height, dpr }) {
     bird.setPixel((2 * Math.tan((FOV * Math.PI) / 360)) / (height * dpr * scale));
   };
 
+  const level = new THREE.Matrix4();
+  const [up, ahead, away] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+
   /*
    * What is seen of it in each shot. t: seconds since it began, long: how long it is,
    * s: -1 at the left side, 1 at the right, edge: where the picture ends there. On a phone
@@ -160,10 +163,10 @@ export function createPeekScene({ canvas, width, height, dpr }) {
       const sing = Math.max(...chirps.map((at) => Math.max(bump(now, at, 0.1), bump(now, at + 0.14, 0.09), bump(now, at + 0.27, 0.18))));
       const show = (phone ? 0.09 : 0.078) * (out - wary * 0.5) - 0.025; // how much of the beak is in the picture
       const lean = 0.3; // stretches forward, so that its breast stays out of the picture
-      const [ahead, high] = [0.45 * Math.cos(lean) + 0.75 * Math.sin(lean), 0.75 * Math.cos(lean) - 0.45 * Math.sin(lean)];
+      const [front, high] = [0.45 * Math.cos(lean) + 0.75 * Math.sin(lean), 0.75 * Math.cos(lean) - 0.45 * Math.sin(lean)];
       const y = phone ? (s < 0 ? 0.24 : -0.26) : 0;
       air.uAt.value.y = y;
-      put(edge - s * size * (show - ahead), y - 0.14 - high * size + 0.02 * Math.sin(t * 1.3), 0, size, [lean, -s * (Math.PI * 0.5 + 0.12), 0]);
+      put(edge - s * size * (show - front), y - 0.14 - high * size + 0.02 * Math.sin(t * 1.3), 0, size, [lean, -s * (Math.PI * 0.5 + 0.12), 0]);
       bird.pose({ nod: 0.05 - lean * 0.8 + 0.05 * Math.sin(t * 2.1) + 0.08 * bump(t, 2.2, 0.35), sing: Math.max(sing, 0.02) });
       return out;
     },
@@ -171,7 +174,7 @@ export function createPeekScene({ canvas, width, height, dpr }) {
     wing(t, long, s, edge) {
       const size = phone ? 0.8 : 1.15;
       const out = visit(t, long, 1.1, 0.5);
-      put(edge + s * size * (1.42 - 0.56 * out), (phone ? -0.12 : 0.06) - 0.5 * size, 0, size, [1.05, 0, s * 0.18]);
+      put(edge + s * size * (1.42 - (phone ? 0.52 : 0.46) * out), (phone ? -0.19 : 0.04) - 0.5 * size, 0, size, [1.05, 0, s * 0.18]);
       bird.pose({ open: 1, pitch: 1, amp: 0.1 + 0.5 * ease((t - 1.2) / 0.4) * (1 - ease((t - 2.1) / 0.5)), phase: (t - 1.3) * WING_RATE * Math.PI * 2 });
       return out;
     },
@@ -183,13 +186,17 @@ export function createPeekScene({ canvas, width, height, dpr }) {
       bird.pose({ open: 1, pitch: 0.55, amp: 1.05, phase: (t - 0.1) * WING_RATE * Math.PI * 2 });
       return out;
     },
-    // The end of the tail, that flicks
+    // The tail from above, that opens like a fan. The wings are spread, or with
+    // their tips beside it the two would look like a beak
     tail(t, long, s, edge) {
-      const size = phone ? 1.15 : 1.5;
-      const out = visit(t, long, 0.8, 0.3);
-      const flick = bump(t, 1.4, 0.16) + bump(t, 1.72, 0.16) + 0.7 * bump(t, 2.5, 0.2);
-      put(edge + s * size * (0.66 - 0.23 * out), (phone ? 0.36 : 0.12) - 0.2 * size, 0, size, [0, s * Math.PI * 0.5, 0]);
-      bird.pose({ wag: flick * 0.35, fan: flick * 0.4, crouch: 0.2 });
+      const size = phone ? 0.46 : 0.78;
+      const out = visit(t, long, 0.8, 0.35);
+      const fan = 0.08 + (phone ? 0.24 : 0.36) * (bump(t, 1.1, 0.5) + bump(t, 1.75, 0.45) + 0.8 * bump(t, 2.6, 0.45));
+      const y = phone ? 0.36 : 0.02;
+      air.uAt.value.y = y;
+      put(edge + s * size * (0.93 - 0.42 * out), y, 0, size, [0, 0, 0]);
+      bird.group.quaternion.setFromRotationMatrix(level.makeBasis(up.set(0, s, 0), ahead.set(0, 0, 1), away.set(s, 0, 0)));
+      bird.pose({ open: 1, pitch: 1, amp: 0, fan, twist: 0.12 * Math.sin(t * 3) });
       return out;
     },
   };
@@ -208,12 +215,12 @@ export function createPeekScene({ canvas, width, height, dpr }) {
       const long = shot.to - shot.from;
       let light;
       if (feather.visible) {
-        // It rocks down from side to side, as a feather does
+        // It rocks down from side to side, as a feather does. On a phone the air takes it out before the title
         const k = at / long;
         const swing = Math.sin(at * 1.9);
-        const size = phone ? 0.3 : 0.5;
+        const size = phone ? 0.28 : 0.42;
         light = visit(at, long, 1.4, 1.4);
-        feather.position.set(edge - s * (phone ? 0.05 : 0.34) + swing * (phone ? 0.035 : 0.07), 0.62 - 1.44 * k + 0.035 * Math.cos(at * 3.8), 0.1);
+        feather.position.set(edge - s * (phone ? 0.24 - 0.46 * k * k : 0.15) + swing * (phone ? 0.035 : 0.06), (phone ? 0.57 - 0.32 * k : 0.62 - 1.24 * k) + 0.035 * Math.cos(at * 3.8), 0.1);
         feather.rotation.copy(turn.set(0.35 * Math.cos(at * 1.9), 0.5 + 0.45 * Math.sin(at * 1.1), -1.25 + 0.4 * Math.cos(at * 1.9), 'ZXY'));
         feather.scale.set(size * 0.24, size, size);
         air.uAt.value.set(feather.position.x, feather.position.y * 0.7, 0);
