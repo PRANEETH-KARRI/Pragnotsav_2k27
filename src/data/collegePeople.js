@@ -50,9 +50,9 @@ export const COUNCIL_TEAM = [
 /* Who made this website, above the copyright line of the home page */
 export const CONTRIBUTORS = [
   { role: 'Website Developer', name: 'Praneeth Karri', regNo: 'A23126510088', note: 'Computer Science and Engineering' },
+  { role: 'Website Planner', name: 'Md. Sheihjadi', regNo: 'A23126510098', note: 'Computer Science and Engineering' },
   { role: 'Mascot Artist', name: 'Bada Teja', regNo: 'A23126520003', note: 'Mechanical Engineering' },
   { role: 'Photographer', name: 'Penta Balaram Murthy', regNo: 'A24126511039', note: 'Information Technology' },
-  { role: 'Website Planner', name: 'Md. Sheihjadi', regNo: 'A23126510098', note: 'Computer Science and Engineering' },
 ];
 
 /* The heads of the departments: a photograph shows only while Sys Admin still has the same name */
