@@ -51,7 +51,7 @@ export const COUNCIL_TEAM = [
 export const CONTRIBUTORS = [
   { role: 'Website Developer', name: 'Praneeth Karri', regNo: 'A126510088', note: 'Computer Science and Engineering' },
   { role: 'Mascot Artist', name: 'Bada Teja', regNo: '', note: 'Mechanical Engineering' },
-  { role: 'Photographer', name: 'Penta Balaram Murthy', regNo: 'A24126511039', note: 'Information Technology, 250+ photographs' },
+  { role: 'Photographer', name: 'Penta Balaram Murthy', regNo: 'A24126511039', note: 'Information Technology' },
 ];
 
 /* The heads of the departments: a photograph shows only while Sys Admin still has the same name */
