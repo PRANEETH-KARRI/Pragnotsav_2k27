@@ -14,6 +14,20 @@
     <script>
       // The device's light or dark, before anything is drawn. vercel.json allows this script by its hash.
       document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
+      // In the seconds of an update the page can ask for a file that is not there. Ask again past the
+      // browser's own copy, which would keep the "not found", and load the page anew, for half a minute at most.
+      let asked = false;
+      addEventListener('error', ({ target }) => {
+        const file = target.src || target.href;
+        if (asked || !/\/assets\/[^/]+\.(js|css)$/.test(file)) return;
+        const since = Date.now() - Number(sessionStorage.getItem('pragnotsav_missing'));
+        if (since > 30000 && since < 300000) return;
+        if (since >= 300000) sessionStorage.setItem('pragnotsav_missing', Date.now());
+        asked = true;
+        const again = () => location.reload();
+        setTimeout(() => fetch(file, { cache: 'reload' }).then(again, again), 1500);
+      }, true);
     </script>
     <meta property="og:title" content="Pragnotsav 2K27 | ANITS Techno-Cultural Fest" />
     <meta
