@@ -31,7 +31,7 @@ function feeColumns(fee) {
   const parts = list.split(/, (?=INR )/).map((part) => part.match(/^(INR [\d,]+) for (?:a )?(.+)$/));
   if (parts.length < 2 || parts.includes(null)) return null;
   return parts.map(([, amount, who]) => ({
-    who: who === '1' ? 'Individual' : /^\d+$/.test(who) ? `${who} members` : who[0].toUpperCase() + who.slice(1),
+    who: who === '1' ? 'Individual' : /^\d+( or \d+)?$/.test(who) ? `${who} members` : who[0].toUpperCase() + who.slice(1),
     amount: `${amount} ${per}`.trim(),
   }));
 }

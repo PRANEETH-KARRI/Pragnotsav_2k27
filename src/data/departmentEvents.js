@@ -643,6 +643,57 @@ export const VINIRMITHI_EVENTS = [
   spot('Indiana Cube'),
 ];
 
+// The ELEKTRA poster; five of them with the banners and details the department sent
+const elektra = (file, height, students, faculty) => poster(`ece/${file}`, 640, height, students, faculty);
+export const ELEKTRA_EVENTS = [
+  ...['Vault Run', 'I-2-C', 'Business Combat', 'Tech Forge', 'Pitch Your Tech', 'Workshop'].map((title) => event(title, { type: TECH })),
+  event('Marathon', { type: NON_TECH }),
+  early('Switch & Sketch', '2027-01-02', '', {
+    type: NON_TECH,
+    fee: 'INR 40',
+    prize: '1st INR 1,500, 2nd INR 1,000',
+    format: 'An art contest: finish what you did not start',
+    ...elektra('switch-and-sketch', 405),
+    registerUrl: form('1FAIpQLSfLwDLXU32yxDhitJh0T2qq8BxZlawldIiIj-ritkdGIBoGyg'),
+  }),
+  event('Pixel Arena', {
+    type: NON_TECH,
+    day: DAY_1,
+    teamSize: 'Solo, duo or squad',
+    fee: 'INR 30 for 1, INR 50 for 2, INR 100 for a squad',
+    format: 'A gaming contest',
+    ...elektra('pixel-arena', 455, 'J.S.K. Chethan, K. Bhanu Prakash', 'Mr. B. Chandra Mouli'),
+    registerUrl: form('1FAIpQLScbJITULh6v_GRFDGz3uxxJQidWWFj9ig_uiEAruPV11GifHA'),
+  }),
+  event('Sound Wave', {
+    type: NON_TECH,
+    day: DAY_1,
+    fee: 'INR 100',
+    prize: 'INR 5,000+ prize pool',
+    format: 'A music event',
+    ...elektra('sound-wave', 454, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
+    registerUrl: form('1FAIpQLScXTPzo8d_yw-C8HfFaRSBUSzQ5xqycs4ezFee1uOjKJsnZ0A'),
+  }),
+  event('Infinity Wars', {
+    type: NON_TECH,
+    day: DAY_2,
+    venue: 'ECE-301',
+    teamSize: '2 - 4 Members',
+    fee: 'INR 100 for 2, INR 150 for 3 or 4',
+    prize: '1st INR 1,000, 2nd INR 700, 3rd INR 500',
+    ...elektra('infinity-wars', 448, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
+    registerUrl: form('1FAIpQLSf8M4qL9tdHB4HqxSoXDoB9StkX2tOWB9ZkREv45v-xqMMvNQ'),
+  }),
+  event('Scene Stealer', {
+    type: NON_TECH,
+    fee: 'INR 50',
+    prize: 'INR 3,000+ prize pool',
+    format: 'A film-themed event',
+    ...elektra('scene-stealer', 453, 'B. Dileep, G. Deekshith Sai', 'Mr. S. Ravi Kumar'),
+    registerUrl: form('1FAIpQLSczwsrVzxNxQrB3CdHvvhPxkfSIQq3SBTs9_jwlyDQ012pl2Q'),
+  }),
+];
+
 // The form of the CSE department, with the fees, days and team sizes of its posters
 const CURSORS_PRIZE = '1st INR 1,000, 2nd INR 500';
 const cursors = (type, fee, teamSize, format, more) => ({ type, fee, teamSize, format, prize: CURSORS_PRIZE, ...more });

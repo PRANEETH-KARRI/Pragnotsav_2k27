@@ -2,6 +2,7 @@ import {
   announced,
   CHEMFLARE_EVENTS,
   CURSORS_EVENTS,
+  ELEKTRA_EVENTS,
   IGNITION_EVENTS,
   INVENTUM_EVENTS,
   RADIAN_EVENTS,
@@ -74,7 +75,7 @@ export const DEPARTMENT_FESTS = [
     accentInk: '#050814',
     logo: '/assets/logos/elektra.webp',
     shortDesc:
-      'ELEKTRA 2K27 is the fest of the Department of Electronics & Communication Engineering. Its events will be announced here.',
+      'ELEKTRA 2K27 brings technical contests, a workshop, a marathon, music, gaming, art and film events.',
     venue: 'ECE Block',
     email: '',
     instagram: '',
@@ -84,10 +85,27 @@ export const DEPARTMENT_FESTS = [
       qualification: 'B.E., M.E., Ph.D., FIE, FIETE, MIEEE',
       experience: '24.0 Years',
     },
-    // Nothing published yet: the page says so
-    fromPoster: 1,
-    studentCoordinators: [],
-    events: [],
+    studentCoordinators: [
+      { name: 'M. Thrilok', role: 'Student Convener' },
+      { name: 'D. Vaishnavi', role: 'Student Convener' },
+      { name: 'G. Surya Teja', role: 'Student Convener' },
+      { name: 'S. Gowtham', role: 'Student Convener' },
+    ],
+    facultyCoordinators: [
+      { name: 'Dr. K. V. G. Srinivas', role: 'Co-convener' },
+      { name: 'Dr. B. Deepa', role: 'Co-convener' },
+      { name: 'Dr. P. Chaya Devi', role: 'Co-convener' },
+      { name: 'Mr. P. Rajesh', role: 'Co-convener' },
+      { name: 'Dr. B. Jagadeesh', role: 'Convener' },
+    ],
+    fromPoster: 2,
+    poster: {
+      src: '/assets/posters/elektra.webp',
+      width: 1280,
+      height: 720,
+      line: 'A two-day national level tech fest',
+    },
+    events: ELEKTRA_EVENTS,
   },
   {
     id: 'eee',
