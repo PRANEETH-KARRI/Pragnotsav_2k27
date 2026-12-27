@@ -98,7 +98,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
       { name: 'Dr. B. Jagadeesh', role: 'Convener' },
     ],
-    fromPoster: 5,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,

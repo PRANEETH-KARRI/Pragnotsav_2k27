@@ -649,9 +649,11 @@ export const ELEKTRA_EVENTS = [
   event('Tech Forge', {
     type: TECH,
     day: DAY_1,
+    fee: 'INR 300',
+    prize: '1st INR 7,000, 2nd INR 5,000, 3rd INR 3,000',
     format: 'Engineering challenges that call for practical knowledge and new solutions',
-    studentCoordinators: 'Ramadurga Lokesh, T. Venkatesh, Geetha Madhuri, B. Lalitha',
-    facultyCoordinators: 'Mr. N. Srinivasa Naidu',
+    ...elektra('tech-forge', 452, 'N. Sowmya, D. Uma Srivalli, Ramadurga Lokesh, B. Geetha Madhuri, T. Venkatesh, B. Lalitha', 'Mr. N. Srinivasa Naidu'),
+    registerUrl: form('1FAIpQLSdbWLhsknGoyEC2cKTirS3PCMhPZlxGcMv61Xf9tgucEPL5bA'),
   }),
   event('Pitch Your Tech', {
     type: TECH,
@@ -673,9 +675,12 @@ export const ELEKTRA_EVENTS = [
   }),
   early('Vault Run', '2027-01-05', '', {
     type: TECH,
+    teamSize: '1 - 4 Members',
+    fee: 'INR 50 per person',
+    prize: '1st INR 2,500, 2nd INR 1,500, 3rd INR 1,000',
     format: 'Puzzles, brain teasers and technical questions, round after round, to crack the clues and open the vault',
-    studentCoordinators: 'V. Divya, R. Monika',
-    facultyCoordinators: 'Ms. D. Nagamani',
+    ...elektra('vault-run', 483, 'N. Sowmya, D. Uma Srivalli, V. Divya, R. Monika', 'Ms. D. Nagamani'),
+    registerUrl: form('1FAIpQLSfS1y3aTAj5VrH8X_FRR6OhjTQeKq57DrHC-7lfQZKqSjGJuQ'),
   }),
   ...['Business Combat', 'Workshop'].map((title) => event(title, { type: TECH })),
   event('Marathon', { type: NON_TECH }),
