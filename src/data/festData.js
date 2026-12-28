@@ -56,7 +56,7 @@ export const DEPARTMENT_FESTS = [
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 9,
+    fromPoster: 10,
     poster: {
       src: '/assets/posters/cursors.webp?v=2',
       width: 1599,
