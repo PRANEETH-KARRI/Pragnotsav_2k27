@@ -12,9 +12,9 @@ const GET_INTRO_MS = 75_000; // before the launch, spread over the half of it
  * All that visitors get while the website is turned off: the name of the fest, or the
  * title written in Sys Admin, and a countdown. With a launch timer (opensAt) the countdown
  * is to the launch, and something moves in the dark behind it. App shows the website when
- * the time has come.
+ * the time has come. With hideTime there is only the title, and no time.
  */
-export default function KillScreen({ name, targetIso, opensAt, theme }) {
+export default function KillScreen({ name, targetIso, opensAt, hideTime, theme }) {
   const { checkSiteControl } = useContent();
 
   // Sys Admin may start, change or stop the timer while people wait here
@@ -48,10 +48,10 @@ export default function KillScreen({ name, targetIso, opensAt, theme }) {
   }, [opensAt, theme]);
 
   return (
-    <main className={`kill-screen${opensAt ? ' is-launch' : ''}`} data-lenis-prevent aria-label={`Countdown to ${name}`}>
+    <main className={`kill-screen${opensAt ? ' is-launch' : ''}`} data-lenis-prevent aria-label={hideTime ? name : `Countdown to ${name}`}>
       {opensAt > 0 && <LaunchFilm key={theme} theme={theme} />}
       <h1 className="kill-screen__name">{name}</h1>
-      <CountdownBar targetIso={opensAt || targetIso} short={opensAt > 0} />
+      {!hideTime && <CountdownBar targetIso={opensAt || targetIso} short={opensAt > 0} />}
     </main>
   );
 }

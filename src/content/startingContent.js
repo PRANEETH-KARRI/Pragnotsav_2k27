@@ -62,7 +62,8 @@ export function startingContent() {
       Object.entries(SECTION_CARDS).map(([id, card]) => [id, { ...card }])
     ),
     // Sys Admin kill switch: when on, visitors see only the countdown to the fest
-    // opensAt: when the launch timer opens it, an ISO time. title: above the countdown, else the name of the fest
-    siteControl: { killSwitch: false, opensAt: null, title: '' },
+    // opensAt: when the launch timer opens it, an ISO time. title: what visitors see while it is off,
+    // else the name of the fest. hideTime: only the title, no countdown
+    siteControl: { killSwitch: false, opensAt: null, title: '', hideTime: false },
   };
 }

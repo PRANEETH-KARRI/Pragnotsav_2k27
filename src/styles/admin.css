@@ -448,7 +448,7 @@
 }
 
 .admin-kill--title .admin-field {
-  flex: 1;
+  flex: 1 1 100%;
 }
 
 .admin-launch .countdown-bar {

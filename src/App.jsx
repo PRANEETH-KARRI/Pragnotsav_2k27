@@ -338,7 +338,7 @@ export default function App() {
   }
 
   if (remoteReady && siteState === 'off') {
-    return <KillScreen name={siteControl?.title?.trim() || meta.name} targetIso={meta.targetIso} opensAt={opensAtOf(siteControl)} theme={resolvedTheme} />;
+    return <KillScreen name={siteControl?.title?.trim() || meta.name} targetIso={meta.targetIso} opensAt={opensAtOf(siteControl)} hideTime={siteControl?.hideTime} theme={resolvedTheme} />;
   }
 
   // The intro starts at once and hides the wait for the live Supabase settings.

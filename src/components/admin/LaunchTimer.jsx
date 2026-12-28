@@ -28,9 +28,9 @@ const nextTime = (time) => {
 /*
  * Launches the website: visitors see a countdown until then, and it opens by itself.
  * For so long (hours, minutes, seconds), or until a time on the clock.
- * onStart(iso) sets when, onStop() takes it away.
+ * onStart(iso) sets when, onStop() takes it away. With hideTime visitors do not see the time.
  */
-export default function LaunchTimer({ opensAt, onStart, onStop }) {
+export default function LaunchTimer({ opensAt, hideTime, onStart, onStop }) {
   const [long, setLong] = useState({ hours: '', minutes: '', seconds: '' });
   const [time, setTime] = useState('');
   const longMs = (Number(long.hours) * 3600 + Number(long.minutes) * 60 + Number(long.seconds)) * 1000;
@@ -38,7 +38,7 @@ export default function LaunchTimer({ opensAt, onStart, onStop }) {
   async function start(whenOpens) {
     await readClock();
     const at = whenOpens();
-    if (!window.confirm(`Start the launch timer? The website opens by itself in ${inWords(at - siteNow())}, at ${clockTime(at)}. Until then visitors see only the countdown.`)) return;
+    if (!window.confirm(`Start the launch timer? The website opens by itself in ${inWords(at - siteNow())}, at ${clockTime(at)}. Until then visitors see ${hideTime ? 'only the title' : 'the title and the countdown'}.`)) return;
     onStart(new Date(whenOpens()).toISOString()); // from now, not from when the question came up
   }
   const startFor = (ms) => start(() => siteNow() + ms);
@@ -48,7 +48,7 @@ export default function LaunchTimer({ opensAt, onStart, onStop }) {
       <div className="admin-kill admin-launch">
         <div>
           <h2 className="admin-kill__title">Launch timer</h2>
-          <p className="admin-kill__desc">The website opens by itself at {clockTime(opensAt)}. Visitors see this countdown, with the teaser behind it.</p>
+          <p className="admin-kill__desc">The website opens by itself at {clockTime(opensAt)}. {hideTime ? 'Visitors see only the title, not this time' : 'Visitors see this countdown'}, with the teaser behind it.</p>
         </div>
         <CountdownBar targetIso={opensAt} short />
         <button type="button" className="btn btn--outline btn--sm" onClick={onStop}>
@@ -63,7 +63,7 @@ export default function LaunchTimer({ opensAt, onStart, onStop }) {
     <div className="admin-kill admin-launch">
       <div>
         <h2 className="admin-kill__title">Launch timer</h2>
-        <p className="admin-kill__desc">Visitors see the countdown and a teaser of the bird. At zero the website opens by itself, with the intro.</p>
+        <p className="admin-kill__desc">Visitors see {hideTime ? 'the title' : 'the countdown'} and a teaser of the bird. {hideTime ? 'When the time is over' : 'At zero'} the website opens by itself, with the intro.</p>
       </div>
       <div className="admin-kill__actions">
         {QUICK.map((minutes) => (
