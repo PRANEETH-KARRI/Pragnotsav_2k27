@@ -6,15 +6,25 @@ import LaunchTimer from './LaunchTimer';
 export default function KillSwitchPanel({ content, updateContent }) {
   const isOff = useSiteOff(content.siteControl) !== 'on';
   const opensAt = isOff ? opensAtOf(content.siteControl) : 0;
-  const { title, hideTime = false } = content.siteControl || {};
+  const { title, hideTime = false, begin = false } = content.siteControl || {};
   const sees = hideTime ? 'only the title' : 'only the title and the countdown';
   const change = (part) => updateContent('siteControl', (prev = {}) => ({ ...prev, ...part }));
-  const setControl = (killSwitch, opens = null) => change({ killSwitch, opensAt: opens });
+  const waitsForBegin = isOff && begin;
+  const setControl = (killSwitch, opens = null) => change({ killSwitch, opensAt: opens, begin: waitsForBegin });
 
   function toggle() {
     if (!isOff && !window.confirm(`Turn the website off? Visitors will see ${sees} instead of it.`)) return;
     if (opensAt && !window.confirm('Open the website now, before the timer ends?')) return;
-    setControl(!isOff);
+    change({ killSwitch: !isOff, opensAt: null, begin: false });
+  }
+
+  function toggleBegin() {
+    if (waitsForBegin) {
+      change({ begin: false });
+      return;
+    }
+    if (!isOff && !window.confirm(`Turn the website off until Begin is pressed? Visitors will see ${sees} instead of it.`)) return;
+    change({ begin: true, killSwitch: true, opensAt: opensAt ? content.siteControl.opensAt : null });
   }
 
   function stopTimer() {
@@ -32,11 +42,13 @@ export default function KillSwitchPanel({ content, updateContent }) {
               {isOff ? 'Website is off' : 'Website is live'}
             </h2>
             <p className="admin-kill__desc">
-              {opensAt
-                ? 'It opens by itself when the launch timer ends. Sys Admin stays available.'
-                : isOff
-                  ? `Visitors see ${sees}. Sys Admin stays available.`
-                  : 'Visitors see the full Pragnotsav 2K27 website.'}
+              {waitsForBegin
+                ? `Visitors see ${sees}. It opens when Begin is pressed${opensAt ? ', or when the launch timer ends' : ''}.`
+                : opensAt
+                  ? 'It opens by itself when the launch timer ends. Sys Admin stays available.'
+                  : isOff
+                    ? `Visitors see ${sees}. Sys Admin stays available.`
+                    : 'Visitors see the full Pragnotsav 2K27 website.'}
             </p>
           </div>
         </div>
@@ -74,6 +86,21 @@ export default function KillSwitchPanel({ content, updateContent }) {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="admin-kill">
+        <div className="admin-kill__text">
+          <h2 className="admin-kill__title" id="begin-title">Principal opens the website</h2>
+          <p className="admin-kill__desc">
+            Shows a Begin button on the website. Press it, and the website opens for everybody, with the intro.
+            Only a device signed in to Sys Admin shows the button, so no visitor can press it: sign in on the
+            device of the ceremony and press Open website above.
+          </p>
+        </div>
+        <button type="button" role="switch" className="admin-switch" aria-checked={waitsForBegin} aria-labelledby="begin-title" onClick={toggleBegin}>
+          <span className="admin-switch__track" aria-hidden="true" />
+          <span>{waitsForBegin ? 'On' : 'Off'}</span>
+        </button>
       </div>
 
       <LaunchTimer opensAt={opensAt} hideTime={hideTime} onStart={(iso) => setControl(true, iso)} onStop={stopTimer} />

@@ -74,7 +74,7 @@ export default function App() {
   const [stillOnly] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // At the launch everybody who waited for it sees the intro, from its beginning
-  const launching = remoteReady && siteState === 'off' && opensAtOf(siteControl) > 0;
+  const launching = remoteReady && siteState === 'off' && (opensAtOf(siteControl) > 0 || Boolean(siteControl.begin));
   useEffect(() => {
     if (!launching || stillOnly || !onHome || isSysAdmin) return;
     setStageState('loading');
@@ -338,7 +338,7 @@ export default function App() {
   }
 
   if (remoteReady && siteState === 'off') {
-    return <KillScreen name={siteControl?.title?.trim() || meta.name} targetIso={meta.targetIso} opensAt={opensAtOf(siteControl)} hideTime={siteControl?.hideTime} theme={resolvedTheme} />;
+    return <KillScreen name={siteControl?.title?.trim() || meta.name} targetIso={meta.targetIso} opensAt={opensAtOf(siteControl)} hideTime={siteControl?.hideTime} begin={siteControl?.begin} theme={resolvedTheme} />;
   }
 
   // The intro starts at once and hides the wait for the live Supabase settings.

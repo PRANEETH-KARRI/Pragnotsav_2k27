@@ -47,6 +47,29 @@
   font-size: 0.95rem;
 }
 
+.kill-screen__begin {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.kill-screen__begin .btn {
+  min-width: 12rem;
+  min-height: 64px;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.kill-screen__begin p {
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink-primary);
+}
+
 /* The launch countdown: the teaser film fills the screen behind it */
 .kill-screen.is-launch {
   background: linear-gradient(#120a16, #26110f);
