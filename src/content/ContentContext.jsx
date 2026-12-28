@@ -105,23 +105,6 @@ export function ContentProvider({ children }) {
     if (control) setContent((prev) => ({ ...prev, siteControl: { ...prev.siteControl, ...control } }));
   }, []);
 
-  // The Begin button: opens the website for everybody. It changes nothing else, also when the
-  // content was edited on another device since this page was loaded.
-  const openSite = useCallback(async () => {
-    try {
-      const { status, payload } = await fetchSiteContent();
-      if (status !== 'connected' || !payload) return false;
-      const siteControl = { ...payload.siteControl, killSwitch: false, opensAt: null, begin: false };
-      const { saveSiteContent } = await import('../lib/supabaseClient');
-      const saved = await saveSiteContent({ ...payload, siteControl });
-      if (saved.status !== 'synced') return false;
-      setContent((prev) => ({ ...prev, siteControl: { ...prev.siteControl, ...siteControl } }));
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
-
   // When a visitor comes back to the tab, pick up a kill switch change.
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
@@ -194,9 +177,8 @@ export function ContentProvider({ children }) {
       remoteNeedsSeed,
       remoteReady,
       checkSiteControl,
-      openSite,
     }),
-    [content, finished, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady, checkSiteControl, openSite]
+    [content, finished, updateContent, resetContent, syncStatus, syncError, syncNow, remoteNeedsSeed, remoteReady, checkSiteControl]
   );
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;

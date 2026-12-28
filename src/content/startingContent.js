@@ -63,8 +63,7 @@ export function startingContent() {
     ),
     // Sys Admin kill switch: when on, visitors see only the countdown to the fest
     // opensAt: when the launch timer opens it, an ISO time. title: what visitors see while it is off,
-    // else the name of the fest. hideTime: only the title, no countdown.
-    // begin: a Begin button opens it, on the device where the Sys Admin is signed in
-    siteControl: { killSwitch: false, opensAt: null, title: '', hideTime: false, begin: false },
+    // else the name of the fest. hideTime: only the title, no countdown
+    siteControl: { killSwitch: false, opensAt: null, title: '', hideTime: false },
   };
 }
