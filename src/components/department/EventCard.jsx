@@ -9,7 +9,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { earlyRounds, festSlot, onlyEarly } from '../../data/eventTimes';
+import { earlyRounds, festSlot, LAUNCH, onlyEarly } from '../../data/eventTimes';
 
 /* 'INR 50 for 1, INR 80 for 2' as a column for each team size; null for a fee that is one text */
 function feeColumns(fee) {
@@ -30,7 +30,14 @@ export default function EventCard({ ev, saved, onToggleSave, open, onToggleOpen 
   const rounds = single ? [] : [...early];
   if (rounds.length && !onlyEarly(ev)) rounds.push({ name: 'Final round', when: festSlot(ev) });
   const venue = single?.venue || ev.venue;
-  const fees = feeColumns(ev.fee || '');
+  // A flash mob is only an event: it asks no fee, gives no prize and names people only when they are known
+  const launch = ev.type === LAUNCH;
+  const fee = launch ? '' : ev.fee || '';
+  const fees = feeColumns(fee);
+  const people = [
+    ['Student coordinators', ev.studentCoordinators],
+    ['Faculty coordinators', ev.facultyCoordinators],
+  ].filter(([, names]) => names || !launch);
 
   return (
     <article className={`branch-event-card ${open ? 'is-expanded' : ''}`}>
@@ -75,9 +82,9 @@ export default function EventCard({ ev, saved, onToggleSave, open, onToggleOpen 
                 <MapPin size={13} /> {venue}
               </span>
             )}
-            {ev.fee && !fees && (
+            {fee && !fees && (
               <span>
-                <Ticket size={13} /> Entry: {ev.fee}
+                <Ticket size={13} /> Entry: {fee}
               </span>
             )}
           </div>
@@ -118,10 +125,12 @@ export default function EventCard({ ev, saved, onToggleSave, open, onToggleOpen 
         </div>
 
         <div className="branch-event-card__right">
-          <span className="event-prize">
-            <Trophy size={15} />
-            {ev.prize || 'Prize to be announced'}
-          </span>
+          {!launch && (
+            <span className="event-prize">
+              <Trophy size={15} />
+              {ev.prize || 'Prize to be announced'}
+            </span>
+          )}
           <div className="branch-event-card__btns">
             <button
               type="button"
@@ -192,16 +201,16 @@ export default function EventCard({ ev, saved, onToggleSave, open, onToggleOpen 
               ))}
             </ul>
           )}
-          <dl className="branch-event-people">
-            <div>
-              <dt>Student coordinators</dt>
-              <dd>{ev.studentCoordinators || 'To be announced'}</dd>
-            </div>
-            <div>
-              <dt>Faculty coordinators</dt>
-              <dd>{ev.facultyCoordinators || 'To be announced'}</dd>
-            </div>
-          </dl>
+          {people.length > 0 && (
+            <dl className="branch-event-people">
+              {people.map(([title, names]) => (
+                <div key={title}>
+                  <dt>{title}</dt>
+                  <dd>{names || 'To be announced'}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       )}
     </article>

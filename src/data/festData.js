@@ -51,12 +51,12 @@ export const DEPARTMENT_FESTS = [
       { name: 'T. Bhuvana Sri Lakshmi', role: 'Student Co-convener' },
     ],
     facultyCoordinators: [
-      { name: 'Dr. B. Mahesh', role: 'Faculty Convener' },
-      { name: 'Mrs. G. Pranitha', role: 'Faculty Convener' },
+      { name: 'Dr. B. Mahesh', role: 'Faculty Convener, Associate Professor' },
+      { name: 'Mrs. G. Pranitha', role: 'Faculty Convener, Assistant Professor' },
     ],
     // The fest's poster. fromPoster: this list has the people and events the department published.
     // A higher number gives them once more to copies saved before (see ContentContext)
-    fromPoster: 10,
+    fromPoster: 11,
     poster: {
       src: '/assets/posters/cursors.webp?v=2',
       width: 1599,
@@ -95,7 +95,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. P. Chaya Devi', role: 'Co-convener' },
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
     ],
-    fromPoster: 9,
+    fromPoster: 10,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,
@@ -165,15 +165,15 @@ export const DEPARTMENT_FESTS = [
       experience: '26 Years',
     },
     studentCoordinators: [
-      { name: 'K. Sankar', role: 'Student Convener' },
-      { name: 'N. V. Mutyala Rao', role: 'Student Co-ordinator' },
-      { name: 'M. Rohith', role: 'Student Co-ordinator' },
+      { name: 'K. Sankar', role: 'Student Convener, RACE President' },
+      { name: 'N. V. Mutyala Rao', role: 'Student Co-ordinator, RACE Vice President' },
+      { name: 'M. Rohith', role: 'Student Co-ordinator, RACE Secretary' },
     ],
     facultyCoordinators: [
-      { name: 'Dr. Anjali Dasari', role: 'Faculty Co-ordinator' },
+      { name: 'Dr. Anjali Dasari', role: 'Faculty Co-ordinator, Assistant Professor' },
       { name: 'Prof. R. Srikanth', role: 'Convener' },
     ],
-    fromPoster: 5,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/chemflare-3.webp',
       width: 1280,
@@ -216,7 +216,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. J.V. BhanuTej', role: 'Faculty Co-ordinator' },
       { name: 'Prof. B. NagaRaju', role: 'Convener' },
     ],
-    fromPoster: 7,
+    fromPoster: 8,
     poster: {
       src: '/assets/posters/ignition.webp?v=2',
       width: 1476,
@@ -261,7 +261,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. Reddi Prasadu', role: 'Assistant Professor' },
       { name: 'Mr. A. Durga Praveen', role: 'Assistant Professor' },
     ],
-    fromPoster: 5,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/radian.webp',
       width: 1600,
@@ -298,11 +298,11 @@ export const DEPARTMENT_FESTS = [
       { name: 'Yagna Sri Namala', role: 'Student Co-convener' },
     ],
     facultyCoordinators: [
-      { name: 'Mrs. Ch. Sowndarya Lahari', role: 'Faculty Convener' },
-      { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener' },
-      { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
+      { name: 'Mrs. Ch. Sowndarya Lahari', role: 'Faculty Convener, Assistant Professor' },
+      { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener, Assistant Professor' },
+      { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener, Assistant Professor' },
     ],
-    fromPoster: 8,
+    fromPoster: 9,
     prizeTotal: 'INR 60,500',
     poster: {
       src: '/assets/posters/inventum.webp',
@@ -354,7 +354,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Uday Bhaskar', role: 'Assistant Professor, M.Tech' },
       { name: 'Mrs. K. Sowjanya Naidu', role: 'Assistant Professor, M.Tech, (Ph.D)' },
     ],
-    fromPoster: 8,
+    fromPoster: 9,
     poster: {
       src: '/assets/posters/spirit.webp',
       width: 1600,
@@ -396,7 +396,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. K. Satya Eswar', role: 'Faculty Co-ordinator' },
       { name: 'Dr. J. Vikranth', role: 'Convener' },
     ],
-    fromPoster: 3,
+    fromPoster: 4,
     poster: {
       src: '/assets/posters/vinirmithi.webp',
       width: 1600,

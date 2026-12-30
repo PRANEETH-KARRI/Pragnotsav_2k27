@@ -1,9 +1,11 @@
 import { BEFORE_FEST } from '../eventTimes';
-import { DAY_1, early, event, form, NON_TECH, poster, TECH } from './kit';
+import { DAY_1, early, event, flashMob, form, NON_TECH, poster, TECH } from './kit';
 
 // The form of the CSE department, with the fees, days, team sizes and registration forms of its posters
 const CURSORS_PRIZE = '1st INR 1,000, 2nd INR 500';
 const cursors = (type, fee, teamSize, format, more) => ({ type, fee, teamSize, format, prize: CURSORS_PRIZE, ...more });
+// The codes on the banners of these two events open the same form
+const TAMBOLA_AND_TRIVIA_FORM = form('1FAIpQLSc1RHvchFcd2lpo3xuLoP2xvk40C1izPBesMfM1SHrRWbNX7Q');
 export const CURSORS_EVENTS = [
   event('Hacknova 2K27', {
     type: TECH,
@@ -53,6 +55,7 @@ export const CURSORS_EVENTS = [
   event('Technical Tambola', cursors(TECH, 'INR 30', '2 Members', 'Tambola in which the answers to tech questions are marked on the ticket', {
     ...poster('cse/technical-tambola-3', 640, 427, 'T. Indravalli, D. Indu, S. Nikitha, R. Ashwitha', 'K. Rachitha, S. Tanuja'),
     prize: 'INR 2,000 prize pool',
+    registerUrl: TAMBOLA_AND_TRIVIA_FORM,
   })),
   event('Shark Tank', cursors(TECH, 'INR 30 per team', '2 Members', 'Pitch a business idea to a panel of judges and defend it in a question round', {
     ...poster('cse/shark-tank-3', 640, 427, 'K. Gnana Vardhan, U. Manoj, G. Sai Manikanta, M. Neehar', 'Dr. A. Rohini, N. Preeti'),
@@ -64,6 +67,7 @@ export const CURSORS_EVENTS = [
   })),
   event('Tech Trivia', cursors(TECH, 'INR 30', 'Individual', 'A quiz of three rounds of 30 minutes each on Python, Java, C, logical reasoning and aptitude', {
     ...poster('cse/tech-trivia-3', 640, 427, 'Gagana Sri Velagu, V. Vandhana, K. Richita, S. Chaitanya', 'Dr. Ch. Babi, Dr. Ch. Lakshmi Narayana'),
+    registerUrl: TAMBOLA_AND_TRIVIA_FORM,
   })),
   event('Paper Presentation', cursors(TECH, 'INR 30 per person', 'Individual', 'Present a research paper on a technical topic and answer the judges', {
     ...poster('cse/paper-presentation-3', 640, 482, 'T. Dharanish Kumar, Md. M. Fathima, Md. Mehadi Abbas', 'Dr. R. V. V. Murali Krishna, Dr. B. Meena'),
@@ -108,9 +112,8 @@ export const CURSORS_EVENTS = [
     ...poster('cse/arts-and-crafts-3', 640, 427, 'V. Nagalaxmi, K. Princy, T. Prasanthi', 'M. Jyothi, D. Lalitha'),
     registerUrl: form('1FAIpQLSfq5sPs-pP10rW_zFGOGbd7aGczgoezSNw348MC4DA06e2yew'),
   })),
-  early('Flash Mob', '2026-12-31', '02:00 PM', {
+  flashMob('Flash Mob', '2026-12-31', '02:00 PM', {
     ...poster('cse/flash-mob-2', 640, 800),
-    type: 'Launch event',
     venue: 'ANITS Open Auditorium',
   }),
 ];

@@ -56,6 +56,7 @@ export const IGNITION_EVENTS = [
   early('Screening', '2027-01-06', '01:00 PM', solo(NON_TECH, 'INR 50', {
     venue: 'Seminar Hall',
     prize: 'No prize money',
+    format: 'A show on the big screen, watched together',
     rules: ['Entry is with a valid pass only.', 'Phones are on silent.', 'Recording the screen is strictly prohibited.'],
     ...mech('screening', 'L. Shivatej, K. Hari Karthik, K. Charan Raj', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
   })),
@@ -67,6 +68,7 @@ export const IGNITION_EVENTS = [
     ...mech('arts-and-crafts', 'R. Sri Ram', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
   })),
   early('Mind Clash', '2027-01-05', '01:00 PM', solo(TECH, 'Free', {
+    format: 'A contest of ideas: speak on a topic, then answer the questions',
     venue: 'U Too Can Student Club',
     prize: 'Certificate',
     rules: [
@@ -136,6 +138,7 @@ export const IGNITION_EVENTS = [
     ),
   }),
   early('Debate', '2027-01-04', '', solo(TECH, 'INR 50', {
+    format: 'Speak for or against a topic and answer the other side',
     prize: 'Certificate',
     rules: [
       'Keep to the time for speaking and for answering.',
@@ -261,10 +264,11 @@ export const IGNITION_EVENTS = [
     registerUrl: ROBOTICS_FORM,
   }),
   early('Technical Quiz', '2027-01-05', '10:00 AM', solo(TECH, 'INR 50', {
+    format: 'A quiz on engineering and technology',
     venue: 'New CAD Lab',
     prize: 'Certificate',
     rules: ['Gadgets are not allowed.', 'The decision of the quizmaster is final.'],
     ...mech('technical-quiz', 'M. Kesava'),
   })),
-  early('Expert Session', '', '', { type: TECH, fee: 'Free', ...mech('expert-session', 'Vishnuvardhan') }),
+  early('Expert Session', '', '', { type: TECH, fee: 'Free', format: 'A talk by an expert, with time for questions', ...mech('expert-session', 'Vishnuvardhan') }),
 ];

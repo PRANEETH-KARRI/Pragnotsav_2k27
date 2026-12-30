@@ -7,6 +7,8 @@
  * The schedule, the planner and the department pages all ask here, so they always agree.
  */
 export const BEFORE_FEST = 'Before the fest';
+// The kind of the flash mobs: only an event, without a fee or a prize
+export const LAUNCH = 'Launch event';
 export const NOT_FIXED = 'To be announced';
 
 const PARTS_OF_DAY = { morning: 9 * 60, forenoon: 9 * 60, afternoon: 14 * 60, evening: 17 * 60 };

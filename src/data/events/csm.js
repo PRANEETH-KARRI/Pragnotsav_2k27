@@ -32,6 +32,7 @@ export const INVENTUM_EVENTS = [
     format: 'Research papers in IEEE format, sent in online and presented on campus',
     rules: [
       'Papers are sent in online by January 6, 2027.',
+      'Spot registration is also open.',
       'Those shortlisted present the same topic with slides.',
       'The top four give a final presentation.',
       'Judged on originality, depth of research, accuracy, clarity and presentation.',
@@ -138,7 +139,7 @@ export const INVENTUM_EVENTS = [
     teamSize: '1 - 2 Members',
     fee: 'INR 50 per person',
     prize: '1st INR 1,500, 2nd INR 1,000, 3rd INR 500',
-    format: 'Spin a wheel, then answer its question or take its challenge',
+    format: 'Spin a wheel, then answer its question or take its challenge: movies, puzzles, riddles, technology and fun tasks',
     rules: [
       'Open to students of all departments and years.',
       'The Opening Spin: three spins with easy questions.',
