@@ -1,11 +1,16 @@
 import { DAY_1, DAY_2, early, event, form, NON_TECH, poster, TECH } from './kit';
 
 // The ELEKTRA poster, with the banners and details the department sent
+const ROOM = 'ECE Classroom';
+const HALL = 'ECE Seminar Hall';
 const elektra = (file, height, students, faculty) => poster(`ece/${file}`, 640, height, students, faculty);
 export const ELEKTRA_EVENTS = [
   event('Tech Forge', {
     type: TECH,
     day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
+    venue: ROOM,
+    teamSize: '2 Members',
     fee: 'INR 300',
     prize: '1st INR 7,000, 2nd INR 5,000, 3rd INR 3,000',
     format: 'Engineering challenges that call for practical knowledge and new solutions',
@@ -15,6 +20,8 @@ export const ELEKTRA_EVENTS = [
   event('Pitch Your Tech', {
     type: TECH,
     day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
+    venue: ROOM,
     teamSize: '1 - 3 Members',
     fee: 'INR 100 for 1, INR 150 for 2, INR 200 for 3',
     prize: '1st INR 3,000, 2nd INR 2,000, 3rd INR 1,000',
@@ -22,16 +29,19 @@ export const ELEKTRA_EVENTS = [
     ...elektra('pitch-your-tech', 452, 'N. Sowmya, D. Uma Srivalli, N. Saranya, Ch. Jyoshika', 'Prof. B. Somasekhar, Dr. Ch. Anoosha, Dr. B. Jena'),
     registerUrl: form('1FAIpQLSf7VRbJUd9uvs6wKMxfFRaeryAasebH4IFLs4Ebz0QuR52C1Q'),
   }),
-  early('Idea 2 IC', '2027-01-04', '', {
+  early('Idea 2 IC', '2027-01-04', '10:00 AM', {
     type: TECH,
+    venue: ROOM,
+    teamSize: '1 - 4 Members',
     fee: 'INR 300',
     prize: 'INR 10,000 prize pool',
     format: 'Digital logic and VLSI: solve logic problems, design the circuit and turn it into working hardware',
     ...elektra('idea-2-ic', 452, 'N. Sowmya, D. Uma Srivalli, Shaik Sameer Gouse, N. Varateja', 'Dr. K. V. G. Srinivas, Dr. P. Devi Pradeep'),
     registerUrl: form('1FAIpQLSe6L7C-RKJnZF8QXRDOfVtf9DiAor-NNsHToFbiplkTd70RQQ'),
   }),
-  early('Vault Run', '2027-01-05', '', {
+  early('Vault Run', '2027-01-05', '10:00 AM', {
     type: TECH,
+    venue: ROOM,
     teamSize: '1 - 4 Members',
     fee: 'INR 50 per person',
     prize: '1st INR 2,500, 2nd INR 1,500, 3rd INR 1,000',
@@ -39,47 +49,73 @@ export const ELEKTRA_EVENTS = [
     ...elektra('vault-run', 483, 'N. Sowmya, D. Uma Srivalli, V. Divya, R. Monika', 'Ms. D. Nagamani'),
     registerUrl: form('1FAIpQLSfS1y3aTAj5VrH8X_FRR6OhjTQeKq57DrHC-7lfQZKqSjGJuQ'),
   }),
-  ...['Business Combat', 'Workshop'].map((title) => event(title, { type: TECH })),
+  early('Business Combat', '2027-01-04', '10:00 AM, until January 5', {
+    type: TECH,
+    venue: HALL,
+    teamSize: '1 - 4 Members',
+    fee: 'INR 100 to 400',
+    prize: 'INR 20,000 prize pool',
+    format: 'Pitch a business idea',
+    studentCoordinators: 'D. Uma Srivalli',
+    facultyCoordinators: 'Dr. S. Srinivas, Mr. V. V. K. Raju',
+  }),
+  early('Workshop', '2027-01-02', '10:00 AM', {
+    type: TECH,
+    venue: HALL,
+    fee: 'INR 100',
+    format: 'A workshop on FPGA',
+    studentCoordinators: 'P. Sai Suma, Ch. Tanuja',
+    facultyCoordinators: 'Dr. K. V. G. Srinivas',
+  }),
   event('Marathon', { type: NON_TECH }),
-  early('Switch & Sketch', '2027-01-02', '', {
+  early('Switch & Sketch', '2027-01-02', '10:00 AM', {
     type: NON_TECH,
+    venue: ROOM,
+    teamSize: '2 Members',
     fee: 'INR 40',
     prize: '1st INR 1,500, 2nd INR 1,000',
-    format: 'An art contest: finish what you did not start',
+    format: 'A drawing competition: finish what you did not start',
     ...elektra('switch-and-sketch-2', 466, 'M. Leela Rani, V. Hemalatha', 'Mr. P. Rajesh, Ms. V. Shireesha'),
     registerUrl: form('1FAIpQLSfLwDLXU32yxDhitJh0T2qq8BxZlawldIiIj-ritkdGIBoGyg'),
   }),
   event('Pixel Arena', {
     type: NON_TECH,
     day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
     venue: 'ECE-108',
     teamSize: 'Solo, duo or squad',
     fee: 'INR 30 for 1, INR 50 for 2, INR 100 for a squad',
-    format: 'A gaming contest',
+    format: 'A contest of online games',
     ...elektra('pixel-arena-2', 453, 'J.S.K. Chethan, K. Bhanu Prakash', 'Mr. B. Chandra Mouli'),
     registerUrl: form('1FAIpQLScbJITULh6v_GRFDGz3uxxJQidWWFj9ig_uiEAruPV11GifHA'),
   }),
   event('Sound Wave', {
     type: NON_TECH,
     day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
+    venue: ROOM,
+    teamSize: '1 - 4 Members',
     fee: 'INR 100',
     prize: 'INR 5,000+ prize pool',
-    format: 'A music event',
+    format: 'A music competition',
     ...elektra('sound-wave-2', 453, 'Dhavala Prasad, David Raj', 'Dr. D. Anil Prasad'),
     registerUrl: form('1FAIpQLScXTPzo8d_yw-C8HfFaRSBUSzQ5xqycs4ezFee1uOjKJsnZ0A'),
   }),
   event('Infinity Wars', {
     type: NON_TECH,
     day: DAY_2,
+    slot: 'Day 02, 10:00 AM',
     venue: 'ECE-301',
     teamSize: '2 - 4 Members',
     fee: 'INR 100 for 2, INR 150 for 3 or 4',
     prize: '1st INR 1,000, 2nd INR 700, 3rd INR 500',
+    format: 'A Marvel-themed event',
     ...elektra('infinity-wars-2', 453, 'Rahman SK, D. Navneeth', 'Ms. P.S.M. Veena'),
     registerUrl: form('1FAIpQLSf8M4qL9tdHB4HqxSoXDoB9StkX2tOWB9ZkREv45v-xqMMvNQ'),
   }),
   event('Scene Stealer', {
     type: NON_TECH,
+    venue: 'Online',
     fee: 'INR 50',
     prize: 'INR 3,000+ prize pool',
     format: 'A film-themed event',

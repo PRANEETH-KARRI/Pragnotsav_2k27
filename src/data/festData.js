@@ -95,7 +95,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. P. Chaya Devi', role: 'Co-convener' },
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
     ],
-    fromPoster: 7,
+    fromPoster: 8,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,
@@ -216,7 +216,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. J.V. BhanuTej', role: 'Faculty Co-ordinator' },
       { name: 'Prof. B. NagaRaju', role: 'Convener' },
     ],
-    fromPoster: 5,
+    fromPoster: 6,
     poster: {
       src: '/assets/posters/ignition.webp?v=2',
       width: 1476,
@@ -396,7 +396,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. K. Satya Eswar', role: 'Faculty Co-ordinator' },
       { name: 'Dr. J. Vikranth', role: 'Convener' },
     ],
-    fromPoster: 2,
+    fromPoster: 3,
     poster: {
       src: '/assets/posters/vinirmithi.webp',
       width: 1600,

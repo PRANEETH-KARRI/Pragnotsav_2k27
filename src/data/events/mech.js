@@ -1,6 +1,7 @@
 import { BOTH, DAY_1, early, event, form, NON_TECH, poster, TECH } from './kit';
 
-// ignition2k27.in, club by club; the faculty and the banners are those of its event posters
+// ignition2k27.in, club by club; the faculty and the banners are those of its event posters;
+// dates, times and rooms from the corrected schedule of the department
 const mech = (file, students, faculty, height = 360) => poster(`mech/${file}`, 640, height, students, faculty);
 const solo = (type, fee, more) => ({ type, fee, teamSize: 'Individual', ...more });
 const IIC_STUDENTS = 'P. Hari Krishna, J. Nithin Reddy, P. Uma Maheshwararao';
@@ -12,6 +13,7 @@ export const IGNITION_EVENTS = [
     type: NON_TECH,
     day: DAY_1,
     slot: 'Day 01, 10:00 AM',
+    venue: 'Seminar Hall',
     teamSize: '1 - 2 Members',
     fee: 'INR 50 per person or pair',
     prize: 'Memento',
@@ -23,7 +25,8 @@ export const IGNITION_EVENTS = [
     ],
     ...mech('telugu-ammayi-telugu-abbayi', 'D. Chaitanya', 'Dr. M. Vinod Babu, Dr. V. Bindu Neeharika'),
   }),
-  early('The Last Clue', '2027-01-05', '09:30 AM', {
+  early('The Last Clue', '2027-01-05', '10:00 AM', {
+    venue: 'U Too Can Student Club',
     type: NON_TECH,
     teamSize: '2 - 4 Members',
     fee: 'INR 100 per team',
@@ -33,13 +36,15 @@ export const IGNITION_EVENTS = [
     studentCoordinators: 'Balaji Gella',
     facultyCoordinators: 'Dr. D. S. S. Ravi Kiran',
   }),
-  early('Mock Parliament', '2027-01-04', '', solo(TECH, 'Free', {
+  early('Mock Parliament', '2027-01-04', '01:00 PM', solo(TECH, 'Free', {
+    venue: 'U Too Can Student Club',
     prize: 'Memento',
     format: 'A debate as in Parliament, in any official Indian language',
     rules: ['Formal or traditional attire is preferred.', 'Keep to the time and to the manners of Parliament.'],
     ...mech('mock-parliament', 'L. Mourya Sai', 'P. Bala Divya'),
   })),
   early('E-Sports', '2027-01-05', '10:00 AM, until January 6', {
+    venue: 'Department of Mechanical Engineering',
     type: NON_TECH,
     teamSize: '4 Members',
     fee: 'INR 100 per team',
@@ -48,19 +53,21 @@ export const IGNITION_EVENTS = [
     rules: ['Emulators and triggers are not allowed.', 'Hacks, or teaming up with another squad, disqualify at once.'],
     ...mech('e-sports', 'Venkatesh'),
   }),
-  early('Screening', '2027-01-06', '', solo(NON_TECH, 'INR 50', {
+  early('Screening', '2027-01-06', '01:00 PM', solo(NON_TECH, 'INR 50', {
+    venue: 'Seminar Hall',
     prize: 'No prize money',
     rules: ['Entry is with a valid pass only.', 'Phones are on silent.', 'Recording the screen is strictly prohibited.'],
     ...mech('screening', 'L. Shivatej, K. Hari Karthik, K. Charan Raj', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
   })),
-  event('Arts and Crafts', solo(TECH, 'INR 50', {
-    day: DAY_1,
+  early('Arts and Crafts', '2027-01-04', '01:00 PM', solo(TECH, 'INR 50', {
+    venue: 'Drawing Hall',
     prize: 'Memento',
     format: 'Beyond the Canvas: arts and crafts on a technical theme',
     rules: ['A3 sheets are given. Bring your own stationery.', 'The artwork has to match the theme.'],
     ...mech('arts-and-crafts', 'R. Sri Ram', 'Dr. Ch. Maheswara Rao, Dr. B. Krishna Prafulla', 558),
   })),
-  early('Mind Clash', '2027-01-05', '', solo(TECH, 'Free', {
+  early('Mind Clash', '2027-01-05', '01:00 PM', solo(TECH, 'Free', {
+    venue: 'U Too Can Student Club',
     prize: 'Certificate',
     rules: [
       'Keep to the time for speaking and for answering.',
@@ -69,27 +76,32 @@ export const IGNITION_EVENTS = [
     ],
     ...mech('mind-clash', 'Gowri Shankar'),
   })),
-  early('CAD Clash', '2027-01-04', '', solo(TECH, 'INR 50', {
+  early('CAD Clash', '2027-01-04', '10:00 AM', solo(TECH, 'INR 50', {
+    venue: 'New CAD Lab',
     prize: 'Certificate',
     format: 'Model the drawing you are given, in the time given',
     rules: ['The computers of the college are used. USB drives are not allowed.', 'Judged on accuracy and speed.'],
     ...mech('cad-clash', 'B. Gautham'),
   })),
-  early('Guess the Logo', '2027-01-03', '', solo(NON_TECH, 'INR 30', {
+  event('Guess the Logo', solo(NON_TECH, 'INR 30', {
+    day: DAY_1,
+    slot: 'Day 01, 10:00 AM',
+    venue: 'New CAD Lab',
     prize: 'Certificate',
     format: 'A quiz on cars and their logos',
     rules: ['Phones and gadgets are not allowed.', 'The decision of the quizmaster is final.'],
     ...mech('guess-the-logo', 'J. Prabhas, Ch. Emmanuel', 'Dr. Behera V. Ravi Teja'),
   })),
-  event('Guess the Components', solo(TECH, 'INR 30', {
-    day: DAY_1,
+  early('Guess the Components', '2027-01-02', '10:00 AM', solo(TECH, 'INR 30', {
+    venue: 'Mechanical Garage',
     prize: 'Certificate',
     format: 'Name mechanical parts in the time given',
     rules: ['Phones and reference material are not allowed.', 'Saying what a part does earns bonus points.'],
     ...mech('guess-the-components', 'J. Hemachalam, Raj Kumar', 'Dr. S. Krishna Kireeti'),
   })),
-  early('Innovation Pitching on Go Karts', '2027-01-04', '', {
+  early('Innovation Pitching on Go Karts', '2027-01-04', '01:00 PM', {
     type: TECH,
+    venue: 'New CAD Lab',
     teamSize: '1 - 4 Members',
     fee: 'Free',
     prize: 'Memento',
@@ -99,15 +111,18 @@ export const IGNITION_EVENTS = [
   }),
   event('Project Expo', {
     type: TECH,
-    day: DAY_1,
+    day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:30 PM',
+    venue: 'Portico, Mechanical Department',
     teamSize: '2 - 4 Members',
     fee: 'INR 50 per team',
     prize: 'Certificate',
     rules: ['A working prototype and an abstract are a must.', 'Judged on innovation and the live demonstration.'],
     ...mech('project-expo', 'Gowthami', 'Dr. V. Bindu Neeharika'),
   }),
-  early('Paper Presentations', '2027-01-03', '', {
+  early('Paper Presentations', '2027-01-05', '01:00 PM', {
     type: TECH,
+    venue: 'Old CAD Lab',
     teamSize: '1 - 4 Members',
     fee: 'Free',
     prize: 'Certificate',
@@ -128,13 +143,14 @@ export const IGNITION_EVENTS = [
     ],
     ...mech('debate', 'Sagar', 'Dr. V. Bindu Neeharika'),
   })),
-  early('Workshop', '2027-01-06', '', solo(TECH, 'Free', {
+  early('Workshop', '2027-01-06', '10:00 AM', solo(TECH, 'Free', {
+    venue: 'Seminar Hall',
     prize: 'Certificate of participation',
     format: 'By the Entrepreneurship Development Club',
     ...mech('workshop', 'Mahendra'),
   })),
   early('Unscripted ’27', '2026-12-29', '10:00 AM to 01:00 PM', solo('Talk', 'Free', {
-    venue: 'Mechanical Department',
+    venue: 'Seminar Hall',
     prize: 'Certificate of participation',
     format: 'Five entrepreneurs in a live panel discussion, with questions and networking. 300 seats, register by December 28, 2026',
     ...mech('unscripted', IIC_STUDENTS, 'R. Varaprasad', 453),
@@ -156,8 +172,8 @@ export const IGNITION_EVENTS = [
     ...mech('the-barter-race', IIC_STUDENTS, 'R. Varaprasad', 453),
     registerUrl: ignitionPage('the-barter-race'),
   }),
-  early('BizQuest', '2027-01-05', '10:00 AM', solo('Business', 'INR 39', {
-    venue: 'Mechanical Department',
+  early('BizQuest', '2027-01-05', '01:00 PM', solo('Business', 'INR 39', {
+    venue: 'Seminar Hall',
     format: 'An innovation and startup quiz. 200 seats, register by January 4, 2027',
     rules: [
       'Guess the Innovation: name products from close-ups, silhouettes or clues.',
@@ -171,6 +187,8 @@ export const IGNITION_EVENTS = [
   event('Robo FIFA', {
     type: TECH,
     day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:00 PM',
+    venue: 'Amphitheater',
     teamSize: '1 - 3 Members',
     fee: 'INR 300 per team',
     format: 'Football between robots',
@@ -181,6 +199,8 @@ export const IGNITION_EVENTS = [
   event('Line Follower', {
     type: TECH,
     day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:00 PM',
+    venue: 'Amphitheater',
     teamSize: '2 - 3 Members',
     fee: 'INR 300 per team',
     rules: ['The robot runs on its own, without manual control.', 'The fastest accurate run wins.'],
@@ -189,12 +209,17 @@ export const IGNITION_EVENTS = [
   }),
   event('Robo Race', solo(TECH, 'INR 300', {
     day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:00 PM',
+    venue: 'Amphitheater',
     rules: ['One robot and one operator.', 'Touching the robot by hand costs time.', 'The fastest run on the track wins.'],
     ...mech('robo-race', 'P. Harish, R. Varun', 'Dr. K. Satyanarayana'),
     registerUrl: ROBOTICS_FORM,
   })),
   event('Pick and Place', {
     type: TECH,
+    day: BOTH,
+    slot: 'Day 01 & Day 02, 09:00 AM to 03:00 PM',
+    venue: 'Amphitheater',
     teamSize: 'Team',
     fee: 'Free',
     format: 'Move blocks with a robotic arm in the time given',
@@ -202,13 +227,15 @@ export const IGNITION_EVENTS = [
     ...mech('pick-and-place', 'K. Sai Harshith, O. Anu Sri', 'Dr. Srinivasa Rao Mallipudi'),
     registerUrl: ROBOTICS_FORM,
   }),
-  early('CAD Workshop', '2027-01-05', '', solo(TECH, 'INR 200', {
+  early('CAD Workshop', '2027-01-05', '10:00 AM', solo(TECH, 'INR 200', {
+    venue: 'Seminar Hall',
     format: '2D sketching and 3D modelling. No CAD experience is needed',
     ...mech('cad-workshop', 'N. Lakshminath, Mohit', 'Dr. J. V. Bhanu Tej'),
     registerUrl: ROBOTICS_FORM,
   })),
-  early('Design Challenge', '2027-01-05', '', {
+  early('Design Challenge', '2027-01-05', '01:00 PM', {
     type: TECH,
+    venue: 'New CAD Lab',
     teamSize: '1 - 4 Members',
     fee: 'INR 100 per team',
     format: 'A CAD competition',
@@ -220,7 +247,8 @@ export const IGNITION_EVENTS = [
     ...mech('design-challenge', 'P. Vinay, Ahad Khan', 'Dr. V. Bindu Neeharika'),
     registerUrl: ROBOTICS_FORM,
   }),
-  early('Technical Quiz', '2027-01-05', '', solo(TECH, 'INR 50', {
+  early('Technical Quiz', '2027-01-05', '10:00 AM', solo(TECH, 'INR 50', {
+    venue: 'New CAD Lab',
     prize: 'Certificate',
     rules: ['Gadgets are not allowed.', 'The decision of the quizmaster is final.'],
     ...mech('technical-quiz', 'M. Kesava'),
