@@ -40,11 +40,11 @@ export const COUNCIL_COORDINATOR = {
 
 export const COUNCIL_TEAM = [
   { role: 'President', name: 'B. Pranathi Hiranmayi', photo: '/assets/people/council-president.webp' },
-  { role: 'Vice President', name: 'Praneeth Karri', photo: '/assets/people/council-vice-president.webp' },
-  { role: 'Secretary', name: 'Md. Sheihjadi', photo: '/assets/people/council-secretary.webp' },
-  { role: 'Joint Secretary', name: 'Sushmasri Ganni', photo: '/assets/people/council-joint-secretary.webp' },
-  { role: 'Treasurer', name: 'M. Mohith Kumar', photo: '/assets/people/council-treasurer.webp' },
-  { role: 'Joint Treasurer', name: 'Yamuna Patoju', photo: '/assets/people/council-joint-treasurer.webp' },
+  { role: 'Vice President', name: 'Praneeth Karri', photo: '/assets/people/council-vice-president.webp?v=2' },
+  { role: 'Secretary', name: 'Md. Sheihjadi', photo: '/assets/people/council-secretary.webp?v=2' },
+  { role: 'Joint Secretary', name: 'Sushmasri Ganni', photo: '/assets/people/council-joint-secretary.webp?v=2' },
+  { role: 'Treasurer', name: 'M. Mohith Kumar', photo: '/assets/people/council-treasurer.webp?v=2' },
+  { role: 'Joint Treasurer', name: 'Yamuna Patoju', photo: '/assets/people/council-joint-treasurer.webp?v=2' },
 ];
 
 /* Who made this website, above the copyright line of the home page */
