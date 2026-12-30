@@ -16,6 +16,7 @@ export const INVENTUM_EVENTS = [
       'Round 3: turn the model into a working product and demonstrate it.',
       'All three rounds are completed within the 20 hours.',
       'Themes: MedAI, AgriTech, Smart Cities, EdTech & Accessibility, FinTech & Cybersecurity, Computer Vision.',
+      'Participants get Wi-Fi, snacks and goodies. There is a campfire, a DJ night, a movie night and games.',
     ],
     ...inventum('neuro-night-hackathon', 360, 'P. Harsha Vardhan, T. Saketh, V. Govardhan, K. Mahitha, L. Divya, T. Suvarna', 'Dr. D. Karun Kumar Reddy, Mr. Viswanathasarma Ch., Ms. Y. Sruthi'),
     registerUrl: 'https://mlquest.mlquest-anits.workers.dev/register',

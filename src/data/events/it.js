@@ -40,7 +40,8 @@ export const RADIAN_EVENTS = [
     teamSize: '2 - 3 Members',
     format: 'Make something useful or beautiful out of waste',
   }),
-  ...announced('Voxora', 'Innovision', 'Ink-Novate', 'Canvas Clash', 'E-Sports Arena'),
+  ...announced('Voxora', 'Innovision', 'Ink-Novate', 'Canvas Clash'),
+  event('E-Sports Arena', { format: 'A gaming contest' }),
   early('Grand Flashmob', '2026-12-29', '01:00 PM onwards', {
     type: 'Launch event',
     venue: 'ANITS Open Auditorium',

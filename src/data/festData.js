@@ -95,7 +95,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. P. Chaya Devi', role: 'Co-convener' },
       { name: 'Mr. P. Rajesh', role: 'Co-convener' },
     ],
-    fromPoster: 8,
+    fromPoster: 9,
     poster: {
       src: '/assets/posters/elektra.webp',
       width: 1280,
@@ -216,7 +216,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Dr. J.V. BhanuTej', role: 'Faculty Co-ordinator' },
       { name: 'Prof. B. NagaRaju', role: 'Convener' },
     ],
-    fromPoster: 6,
+    fromPoster: 7,
     poster: {
       src: '/assets/posters/ignition.webp?v=2',
       width: 1476,
@@ -261,7 +261,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. Reddi Prasadu', role: 'Assistant Professor' },
       { name: 'Mr. A. Durga Praveen', role: 'Assistant Professor' },
     ],
-    fromPoster: 4,
+    fromPoster: 5,
     poster: {
       src: '/assets/posters/radian.webp',
       width: 1600,
@@ -302,7 +302,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Santosh Kumar', role: 'Faculty Convener' },
       { name: 'Mrs. Ch. Sravanthi Sowdanya', role: 'Faculty Convener' },
     ],
-    fromPoster: 7,
+    fromPoster: 8,
     prizeTotal: 'INR 60,500',
     poster: {
       src: '/assets/posters/inventum.webp',
@@ -354,7 +354,7 @@ export const DEPARTMENT_FESTS = [
       { name: 'Mr. P. Uday Bhaskar', role: 'Assistant Professor, M.Tech' },
       { name: 'Mrs. K. Sowjanya Naidu', role: 'Assistant Professor, M.Tech, (Ph.D)' },
     ],
-    fromPoster: 7,
+    fromPoster: 8,
     poster: {
       src: '/assets/posters/spirit.webp',
       width: 1600,

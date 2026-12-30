@@ -138,7 +138,7 @@ export const SPIRIT_EVENTS = [
     teamSize: '3 - 5 Members',
     fee: 'INR 100 for 3, INR 130 for 4, INR 170 for 5',
     prize: 'Up to INR 2,000',
-    format: 'Five games: bottle snatching, paper unfolding, missing lyrics, balloon popping and balloon cups',
+    format: 'Five games: Bottle Blitz (bottle snatching), Unfold the Twist (paper unfolding), Lyric Lock (missing lyrics), Balloon Battle (balloon popping) and Balloon Lift (balloon cups)',
     rules: ['Follow the host, whose decision is final.', 'Cheating and help from outside are not allowed.'],
     ...poster('csd/funtopia', 640, 360, 'G. Meghana, B. Tejaswini', 'Mr. N. Seetayya, Mr. J. Chaitanya'),
     registerUrl: form('1FAIpQLSc-tZktFrq6AAeh8LSgGOhFtmxVQT9Ik71mZiRSdYuRLkRECA'),

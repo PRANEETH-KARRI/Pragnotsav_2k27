@@ -67,7 +67,7 @@ export const ELEKTRA_EVENTS = [
     studentCoordinators: 'P. Sai Suma, Ch. Tanuja',
     facultyCoordinators: 'Dr. K. V. G. Srinivas',
   }),
-  event('Marathon', { type: NON_TECH }),
+  event('Marathon', { type: NON_TECH, format: 'A running event' }),
   early('Switch & Sketch', '2027-01-02', '10:00 AM', {
     type: NON_TECH,
     venue: ROOM,
